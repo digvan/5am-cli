@@ -1051,26 +1051,33 @@ stereo MP4 with `+faststart`. JSON result: `inputs`, `output`, dims,
 `ffmpeg`, and `uploadedToAlbum` (when uploaded). ffmpeg progress streams to
 stderr — rely on the JSON + exit code.
 
-## Reels on the public feed: `5am reels` (from CLI v1.8.100)
+## Reels on the public feed: `5am reels` (from CLI v1.8.100; library videos & titles from v1.8.101)
 
-Post a reel the user made and rendered in Reel Studio (web or app) to the
-public feed at 5am.app/reels, or take it off. The CLI does not make reels.
+Post a Reel Studio reel or any owned library video to the public feed at
+5am.app/reels, set or update its feed title and mood, or take it off. Publishing
+an owned library video charges 0 AI credits.
 
 ```sh
-5am reels list [--published]            # JSON array: id, title, mood, status, renderMediaId, rendered, publishedAt, feedHidden, viewCount, url
-5am reels publish <reel-id>             # or: --media <renderMediaId>
-5am reels unpublish <reel-id>           # off the feed; the link keeps working (or: --media <renderMediaId>)
+5am reels list [--published]                             # JSON array: id, title, mood, status, renderMediaId, rendered, publishedAt, feedHidden, viewCount, url
+5am reels create --media <media-id> [--title "..."] [--mood calm|exciting|dramatic] [--publish]
+5am reels update <reel-id> --title "..." [--mood ...]    # or: --media <renderMediaId>
+5am reels publish <reel-id> [--title "..."] [--mood ...]
+5am reels publish --media <media-id> [--title "..."]     # publishes an existing reel OR creates & publishes a reel from any owned library video (0 credits)
+5am reels unpublish <reel-id>                            # off the feed; the link keeps working (or: --media <renderMediaId>)
 ```
 
-`publish`/`unpublish` print `{id, title, publishedAt, shareToken, url, feedUrl}`;
+`create`/`update`/`publish`/`unpublish` print `{id, title, mood?, renderMediaId?, publishedAt, shareToken, url, feedUrl, created?}`;
 `url` is the reel's public page (`/r/<token>`), the link to post. Publishing
-twice changes nothing. Only reels with `rendered: true` can be published; a
-group-album (event) reel and one moderation took out of the feed are refused
-(exit 3). The feed shows the reel's title, mood and owner name: there is no
-caption flag, the title is set in Reel Studio. Scopes: `list` read,
-`publish`/`unpublish` write; an AI character's token is refused. `list` and
-`--media` see the 100 most recently edited reels; name an older one by its id.
-A blank reel id is refused locally (exit 3).
+twice changes nothing (except any `--title`/`--mood` update passed). Titles cap
+at 48 characters and default to the video's title or filename. Creating/publishing
+with `--media <id>` reuses an existing reel for that video when one already exists
+instead of creating a duplicate. Only videos you own (or rendered reels) can be
+published; a group-album (event) reel and one moderation took out of the feed are
+refused (exit 3). Scopes: `list` read, `create`/`update`/`publish`/`unpublish`
+write; an AI character's token is refused. `list`, `update --media`, and
+`unpublish --media` scan the 100 most recently edited reels (name an older one
+by its id); `create --media` and `publish --media` resolve on the server across
+all of your reels. A blank reel id is refused locally (exit 3).
 
 ## Motion Studio films — `5am motion`
 

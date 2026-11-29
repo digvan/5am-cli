@@ -591,7 +591,7 @@ Match the face to the brief's voice (a poster face for hype, a serif for editori
 
 `generate --sound` and `revise --sound` set it.
 
-**The intro.** A film of 3 scenes or more whose first scene is 4 beats or shorter opens with a quiet intro over that scene: a pad fades in and the drums start on the next scene (about 2 seconds at 120 BPM). For a Short that must grab at once, `"sound": { "style": "pulse", "intro": false }` (from CLI v1.8.100) starts the groove on the first beat, with a hit there.
+**The intro.** A film of 3 scenes or more whose first scene is 4 beats or shorter opens with a quiet intro over that scene: a pad fades in and the drums start on the next scene (about 2 seconds at 120 BPM). For a Short that must grab at once, `"sound": { "style": "pulse", "intro": false }` (from CLI v1.8.100) starts the groove on the first beat with a hit there, and (from CLI v1.8.101) lands the opening scene's `start: 0` layers settled on frame 0 so the hook shows immediately instead of fading or rising in from blank. Independently (from CLI v1.8.101), a `"pop"` entrance on scene 0 at `start: 0` starts from 65% scale rather than 0, so a pop-in hook stays visible on frame 0 while still punching into place.
 
 #### Feel
 
@@ -660,7 +660,7 @@ A scene's `enter` reveals it over the end of the scene before, landing on its fi
 | `iris` | six camera blades close, then open on the new scene (about 1 beat, often right after a click) | `x`, `y` (default the centre), `color` (default `ink`) |
 | `fly` | from CLI v1.5.1: one layer of the previous scene flies through the camera while this scene is already in place underneath, so the headline or the logo becomes the cut (0.8 to 1.2 beats) | `from` (the id of a top-level layer of the previous scene; by default its biggest words) |
 
-Give a flying layer room to grow (centred, big) and the new scene something to land on. Morphs and floods carry photos too: an image of the same photo as an image or a tile of the previous scene glides out of it, and a flood `into` a framed image lands as the finished print. Use transitions on about half the scenes; plain cuts are strong.
+Give a flying layer room to grow (centred, big) and the new scene something to land on. Morphs and floods carry photos too: an image of the same photo as an image or a tile of the previous scene glides out of it (from CLI v1.8.101, photo morphs smoothly interpolate the crop between `contain` and `cover`, carry outgoing `focus`, `zoom`, `scrim` and `grade` across the transition, and scale tile corner radius with the tile), and a flood `into` a framed image lands as the finished print. Use transitions on about half the scenes; plain cuts are strong.
 
 ### Camera
 
@@ -758,7 +758,7 @@ Big type that animates by letter, word or line: headlines, subheads, labels and 
 | `dot` | `{ "color", "at", "hop" }`, or `true` | none | A round period that drops in after the text (default `accent`). With `"hop": true` (one line only) it hops across the letters, each letter entering as the dot reaches it, and lands as the period. |
 | `backColor` | colour | | The back face of letters that `spin-y`. |
 | `valign` | `top`, `middle`, `baseline`, `bottom` | `middle` | From CLI v1.8.94: which point of the block sits at the layer's `y`: its cap-height top, its middle, its first line's baseline, or its last line's. With `align`, one of nine anchors. |
-| `fit` | `shrink`, `none` | `shrink` | From CLI v1.8.94: `shrink` makes text that would not fit its `maxWidth` or the frame smaller; `none` keeps `size` exact, and `lint` reports an overflow as a fix. |
+| `fit` | `shrink`, `none` | omit (wrap) | From CLI v1.8.94 (refined in CLI v1.8.101): omitted wraps at `maxWidth` and shrinks only unbreakable words or height overflow; explicit `"fit": "shrink"` keeps each line intact (no auto-wrapping; use `\n` for explicit breaks) and shrinks `size` to fit `maxWidth` and the frame (`fitScale < 1`); `"none"` keeps `size` exact and `lint` reports an overflow as a fix. |
 | `box` | `true`, or `{ "color", "padding", "radius", "opacity" }` | none | From CLI v1.8.94: a plate behind the block (default `paper`), `padding` design units around its cap-height box (one number, or `[x, y]`; default 45% of the cap height); the words take the ink that reads on its colour, whatever its opacity (on a faint box, set the text's `color`). From CLI v1.8.97 `lint` reads the words on the box as it shows, its colour at its `opacity` (and the colour's own alpha) over what is behind it, and never on the scene behind the box; before, a box under 0.5 opacity was ignored and its words were judged on the scene. In a transparent film a box counts at 0.5 or more. |
 | `data`, `row` | a table, its row | none | From CLI v1.8.94: `{field}` in `text` takes that row's field (see [The film timeline](#the-film-timeline-tables-tracks-and-overlays)). |
 
@@ -1056,18 +1056,19 @@ Its `color` defaults to `accent`.
 
 #### `dial`: progress dials
 
-An arc that fills to a percent, with markers inside that light up in turn, a fine tick ring, a centre dot and a readout: loading, uploads, goals, "almost there".
+An arc that fills across a `0..max` scale, with markers inside that light up in turn, a fine tick ring, a centre dot and a readout: loading, uploads, goals, "almost there".
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
-| `to` | percent, -1000 to 1000 | 100 | Where the fill ends. |
-| `from` | percent | 0 | Where it starts. |
+| `to` | value, -1,000,000 to 1,000,000 | `max` | Where the fill ends (defaults to `max`, e.g. `10` for `readout: "0.0/10"`, else `100`). |
+| `from` | value | 0 | Where it starts. |
+| `max` | > 0 up to 1,000,000 | denominator of `readout` (e.g. `10` for `0.0/10`), else `100` | From CLI v1.8.101: the full-circle value, so `to: 5.7, readout: "0.0/10"` fills 57% of the ring and displays `5.7/10`. |
 | `fill` | `[start, end]` beats | from 0.5 to 80% of the layer | When it fills. |
 | `ease` | an ease | `inOut` | How it fills. |
 | `radius` | 60 to 480 | 230 | 150 to 320 reads well. |
-| `markers` | 0 to 48 | 12 | Markers that light in turn (0 hides them). |
-| `ticks` | 0 to 180 | 72 | The fine ticks (0 hides them). |
-| `readout` | a counter format, or `false` | `0%` | The number under the dial. |
+| `markers` | 0 to 48 (rounded) | 12 | Markers that light in turn (0 hides them). |
+| `ticks` | 0 to 180 (rounded) | 72 | The fine ticks (0 hides them). |
+| `readout` | a counter format (including `/10` denominators from CLI v1.8.101), or `false` | `0%` | The number under the dial. |
 | `label` | up to 40 characters | none | A line under the readout. |
 | `dot` | colour, or `false` | `accent` | The centre dot. |
 | `accent` | colour | `accent` | The fill and the lit markers. |
@@ -1085,7 +1086,8 @@ Two modes: easing curves in a curve editor (`curves`, morphing one into the next
 | `labelSize` | 8 to 80 design units | 15, grown with the chart | From CLI v1.8.100: the size of the labels under the chart; the values over the bars are a little larger, in step. Without it, a chart larger than 640 x 400 grows its words with it (by the smaller of its width over 640 and its height over 400), so a big 9:16 chart's labels stay readable; a chart at the default size draws as before. |
 | `format` | a counter's number pattern (`0.00`, `0%`, `$0,000`, `0.0k`) | `0` for whole numbers, `0.0` for others, `0,000` from 1000 | From CLI v1.8.100: how the values over the bars (or a line's last point) are written, so 3.79 can show as `3.79` with `0.00`. See the counter's `format`. |
 | `data`, `field`, `labelField` | a table and two of its fields | none | From CLI v1.8.94: the values are `field` of every row, the labels `labelField`. |
-| `highlight` | a track's name, or a value's number | none | From CLI v1.8.94: that row's bar (or a dot on the line) and label take `accent`, gliding as the track glides. |
+| `highlight` | a track's name, matching label (exact then case-insensitive), matching value, or 0-based index | none | From CLI v1.8.94 (label and value matching from CLI v1.8.101): that row's bar (or a dot on the line) and label take `accent`, gliding as a track glides. Precedence: strings check `tracks`, then exact label, then case-insensitive label; finite numbers check an exact value in `values` before falling back to a 0-based position `0..n-1` (so `highlight: 2` on `[1, 2, 3]` marks value `2` at index `1`; use a label or track when a value collides with a bar index). |
+| `yScale` | `linear`, `log` | `linear` | From CLI v1.8.101: base-10 logarithmic y-axis for positive values (`log: true` and `logScale: true` are accepted aliases), so wide spans like 17,000 vs 1,000,000 stay readable. |
 | `style` | `line`, `area`, `bars` | `line` | How values are drawn. |
 | `width`, `height` | 120 to 1800, 80 to 1600 | 640, 400 | The chart's box. |
 | `draw` | `[start, end]` beats | `[0.3, 1.3]` | The line draws on, or the bars grow. |
@@ -1350,15 +1352,17 @@ A film can show your own photos and video clips. Each is listed once in a table 
 
 #### `image`: one photo
 
-A photo in a rounded box: a hero shot, a print on a wall, a before and after.
+A photo in a rounded box: a hero shot, a print on a wall, a before and after, or, with `bleed: true` (from CLI v1.8.101), filling the whole frame as the scene's backdrop.
 
-A photo (or a photo set) that covers the whole frame is the scene's backdrop: words may sit on it (from CLI v1.8.100; before, `lint` made every caption on it a fix). `lint` cannot see the photo, so it names, as a `note`, only words with nothing of their own under them (no text `box`, no shape, pill or bar behind them): check those on a still, or give them a box.
+A photo (or a photo set) that covers the whole frame is the scene's backdrop: words may sit on it (from CLI v1.8.100; before, `lint` made every caption on it a fix). From CLI v1.8.101, add `scrim` (0.3 to 0.5) so words read on it cleanly; without a scrim of at least 0.25, `lint` names as a `note` any words with nothing of their own under them (no text `box`, no shape, pill or bar behind them).
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
 | `photo` | a photo's id (**required**) | | Which photo. |
+| `bleed` | `true`, `false` | `false` | From CLI v1.8.101: fills the whole frame (then no box, radius, frame or shadow; only `fit`, `focus`, `zoom`, `grade`, `amount` and `scrim` apply). Photo `morph` transitions into or out of a `bleed` or `scrim` photo interpolate smoothly with no boundary jump. |
+| `scrim` | 0 to 1 | none | From CLI v1.8.101: lays the scene's background over the photo so words on it read (0.3 to 0.5). |
 | `width`, `height` | 40 to 2400 | 560 on the long side | Its box; give one side and the other follows the photo (a hero is 800 to 1000 wide where the frame allows). |
-| `fit` | `cover`, `contain` | `cover` | How the photo fills the box. |
+| `fit` | `cover`, `contain` | `cover` | How the photo fills the box. From CLI v1.8.101, photo `morph` transitions between `contain` and `cover` interpolate the drawn crop smoothly from the outgoing frame to the incoming frame. |
 | `radius` | 0 to 400 | 18 | Corner radius. |
 | `focus` | `[fx, fy]`, 0 to 1 across and down | `[0.5, 0.5]` | The point kept in view when the box crops it, a face for instance. |
 | `zoom` | *Num*, 0.2 to 6 | 1 | The photo inside its box: `[[0, 1], [8, 1.08]]` is a slow push-in. |
