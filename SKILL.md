@@ -1201,6 +1201,13 @@ Agent rules:
   `render --audio-only` writes the sound alone (`<film>.m4a`, or `-o x.wav`): free, local.
   A full-frame photo is a backdrop (lint notes only bare captions on it); `maxWidth` up to
   1.2; a graph's `labelSize`, and its words grow with a chart larger than 640 x 400.
+- **From CLI v1.8.102:**
+  - **Native 3D / WebGL (`webgl`, aliases `three`/`threejs`/`canvas`) — Chrome only (does not run on Skia):** declarative Three.js `scene` (`box`, `sphere`, `cylinder`, `plane`, `instancedBoxes` up to 4,096, `gltf`) or CLI-local JS hook (`script: "file:scene.mjs"` with `setup`/`init` + `draw`, `THREE`, `project()`, `anchors`, isolated in a sandboxed iframe). Automatically switches to headless Chrome WebGL2 (SwiftShader fallback on CPU boxes, including when `FIVEAM_MOTION_ENGINE=skia` is set in workflows); explicit `--engine skia` refuses it.
+  - **Pure-2D shaded 3D in `mesh` — runs on both Skia and Chrome:** `render: "shaded" | "solid"`, `boxes` (512), `voxels` (1024), and `model` (`file:*.obj`, `file:*.glb`, or inline vertices/faces).
+  - **2D anchors & placement units:** `units: "frame" | "screen" | "px"` (doc or layer), live anchors from `webgl`/`mesh`, inline `anchors` or `anchorsSrc: "file:anchors.json"`, and `follow: { anchor, dx, dy }`.
+  - **Retro FX & audio:** `grain: false | 0..0.15`, `motionBlur: false`, `pixelated: true` on `image`/`video`, doc/scene `effects` (`pixelate`, `posterize`, `palette`, `bayer4`/`bayer8`, `crt`); `sound.style: "chiptune"`, `house` immediate frame-0 downbeat, `sound.sfx: true` with `style: "none"`, and custom `sound.src: "file:bed.wav"` (LUFS-normalized + SFX + ducking).
+  - **Charts, dials, shapes, layout & caps:** `shape: "rect"` (`width`, `height`, `radius`, `fills: ["none"]`), `graph` `style: "blocks"`, 32-char `labels`, per-value `format` array + `#` optional decimals, `dial.readoutScale`, `dial` always-accent partial arc, `counter` `box`/`maxWidth`/`group`, `text.maxWidth` `0.1..1.5`, `press-start-2p` true cap height, `watermarkCorner`, caps raised to **64 layers/scene**, **24 overlays**, **12 clips**, and **2 s** minimum duration for lint/stills/sheet/preview/`--draft` (paid exports stay 6 s).
+  - **Lint, clips & credits:** `lint --strict` catches bar-chart label collisions, missing `file:` asset paths, mid-scene text swaps, dial-ring overlaps, and watermark collisions; fractional-bar hand-authored films preserve exact scene beats; `file:` clips auto-probe missing `width`/`height`/`duration` via `ffprobe`; `5am credits` / `5am keys list` keep whole-number `*_credits` fields and add `*_credits_exact` / `summary_exact` when fractional; `motion render --dry-run` prints the full bucket breakdown (`totalCredits`, `allowanceCredits`, `purchasedCredits`, `lifetimeCredits`, `maxSingleChargeCredits`, `canAfford`).
 - **Overwriting:** `generate`, `revise -o`, `stills`, `sheet` and `render`
   refuse an existing file unless `--overwrite` (`revise --in-place` replaces
   its film by design).
@@ -1225,9 +1232,9 @@ Agent rules:
   up to 12. On `revise`, `--photo` REPLACES the film's photos. Local photos are
   stored as `file:<path relative to the film>`: keep them beside the film.
   Local photos are described with Gemini once (cached) unless `--no-describe`.
-- **Video clips:** `--clip <file>` or `--clip media:<id>`, up to 4, on `generate`
-  and `revise` (where it REPLACES the film's clips). A film plays at most 4; for more
-  footage, `5am media concat` the clips into one file, cast it once and give each
+- **Video clips:** `--clip <file>` or `--clip media:<id>`, up to 12 (from CLI v1.8.102; 4 before), on `generate`
+  and `revise` (where it REPLACES the film's clips). Local `file:` clips may omit `width`/`height`/`duration`
+  (auto-probed via `ffprobe` from CLI v1.8.102). For more than 12 clips, `5am media concat` them into one file, cast it once and give each
   video layer its part with `in`/`out` (seconds into the joined file). Needs the server's video flag
   (`video clips in Motion films are not enabled on this server` otherwise). Skia
   reads clips through ffmpeg (ProRes and HEVC included); with `--engine chrome`,
@@ -1689,8 +1696,13 @@ minutes (`--valid-for` up to `24h`) and the credits always go to this account.
 Nobody is charged until someone pays on that page.
 
 Reading `5am credits`: every `*_micros` field is the raw ledger amount and its
-`*_credits` twin the number to show (`ai_credits.credit_micros` micros per
-credit, 1000 today); `held_*` is what calls in flight have reserved and
+`*_credits` twin the backwards-compatible rounded display string (`ai_credits.credit_micros`
+micros per credit, 1000 today; `"less than 1 credit"` when strictly between 0 and 1);
+from CLI v1.8.102, whenever a field is fractional, an additive `*_credits_exact` twin
+(`balance_credits_exact`, `total_credits_exact`, `allowance_credits_exact`,
+`overdrawn_credits_exact`, `held_credits_exact`, `used_credits_exact`) and
+`ai_credits.summary_exact` are also emitted with exact decimals (omitted when the
+value is already a whole number); `held_*` is what calls in flight have reserved and
 `used_*` what this period has spent (see "Where the credits went").
 `purchased_total_micros` only grows with a purchase: it is the baseline
 `credits wait --since` compares against. `agent_payments` (with its `how`
