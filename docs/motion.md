@@ -1,6 +1,6 @@
 # Motion graphics with `5am motion`
 
-`5am motion` makes motion-graphics films from a brief: kinetic type, shapes, counters, dials, charts, 3D point clouds and your own photos and video clips, cut on a beat grid with a composed score and, if you like, a narrator. It runs the same engine as [Motion Studio](https://5am.app/ai-studio?mode=motion) on 5am.app, so a film made in the terminal is the same document, and renders the same pixels, as one made on the web.
+`5am motion` makes motion-graphics films from a brief: kinetic type, shapes, counters, dials, charts, 3D point clouds, shaded voxels, native WebGL / Three.js 3D scenes, and your own photos and video clips, cut on a beat grid with a composed score and, if you like, a narrator. It runs the same engine as [Motion Studio](https://5am.app/ai-studio?mode=motion) on 5am.app, so a film made in the terminal is the same document, and renders the same pixels, as one made on the web.
 
 A film is a **MotionDoc**: a small JSON file (`*.motion.json`). You can generate one, revise it in plain language, edit it by hand, narrate it, watch it play in your browser and look at it frame by frame for free, and export it as an MP4. Sample films with contact sheets: [`examples/motion/`](../examples/motion/README.md).
 
@@ -38,7 +38,14 @@ Skia isn't installed: <reason>. Run `5am update --runtime-only` again, or render
 
 Fix the reason and run `5am update --runtime-only` again. Nothing switches to Chrome on its own.
 
-**Chrome is the fallback.** `--engine chrome` on `stills`, `sheet` and `render`, or `FIVEAM_MOTION_ENGINE=chrome` for every command (the flag wins), draws with headless Chrome instead, as CLI v1.6.2 and earlier did. `skia` and `chrome` are the only engines. Whatever the engine, `5am motion preview` plays the film in your browser and opens its video clips in Chrome. Otherwise a computer that renders with Skia needs no Chrome at all.
+**Chrome is the fallback — and required for `webgl` layers.** `--engine chrome` on `stills`, `sheet` and `render`, or `FIVEAM_MOTION_ENGINE=chrome` for every command (the flag wins), draws with headless Chrome instead, as CLI v1.6.2 and earlier did. `skia` and `chrome` are the only engines. From CLI v1.8.102, [`webgl`](#webgl-3d-and-threejs-scenes) layers **do not run on Skia** (Skia is a 2D CPU canvas with no WebGL2 context): when a film includes a `webgl` layer, the CLI automatically switches that render to headless Chrome WebGL2 (using GPU when available, or SwiftShader on CPU-only machines) — including when `FIVEAM_MOTION_ENGINE=skia` is set in workflow environments. Only passing `--engine skia` explicitly refuses the render with an actionable error. If you need a Skia-only 3D render with no Chrome, use [`mesh`](#mesh-3d-point-clouds-voxels-and-models) instead:
+
+| Layer kind | What it uses | Runs on Skia? | Runs on Chrome? |
+|---|---|---|---|
+| `webgl` (`three`, `threejs`, `canvas`) | Real Three.js / WebGL2 (declarative JSON scenes or local `.mjs` scripts) | **No** (auto-switches to Chrome; refused if `--engine skia` is passed) | **Yes** (GPU or SwiftShader CPU fallback) |
+| `mesh` (`boxes`, `voxels`, `.obj`/`.glb` `model`) | Software-projected 2D polygons with flat directional shading | **Yes** | **Yes** |
+
+Whatever the engine, `5am motion preview` plays the film in your browser and opens its video clips in Chrome. Otherwise a computer that renders 2D and `mesh` films with Skia needs no Chrome at all.
 
 Fonts download from the 5AM fonts CDN on first use, checked against a hash, and are cached in `~/.5am/cache/motion/fonts`. To render without a network connection, download them all once and name the folder:
 
@@ -82,6 +89,370 @@ Local photos are described with Gemini once (one small call each, cached), unles
 On AI credits, each model call first reserves the most it could cost and then settles at what it used; `5am credits` shows what calls still running have reserved, and `5am credits history` lists each call.
 
 **Looking is free; the MP4 is what you pay for.** `stills` and `sheet` draw frames exactly as the export does, with the same "Made with 5AM.app" mark, and `preview` plays the film with its sound. From CLI v1.8.94, `render --draft` writes a free MP4 to check timing and sound: 360 pixels on the short side, no motion blur, and DRAFT across the frame. What the export adds is the full-size MP4 file itself: every frame encoded, with the composed score and the narration mixed into its sound track. `render --dry-run` checks the film and prints the price without charging anything.
+
+## Sample films
+
+Four showcase films, each with its MotionDoc and a contact sheet, are in [`examples/motion/`](../examples/motion/README.md). The three specs below, from CLI v1.8.102, show the 3D and WebGL layers; copy them as they are. Every one passes `5am motion lint --strict`.
+
+### Example: Pure-2D shaded 3D voxels (`mesh`)
+
+From CLI v1.8.102. Uses `kind: "mesh"` with `render: "shaded"`, directional lighting, instanced `boxes`, CRT scanlines, a `chiptune` score, and `follow` text labels anchored to each bar's projected top (`podium:y24`, `podium:y25`, `podium:y26`). Because `mesh` is pure 2D math, this renders on **Skia** by default with zero GPU or Chrome required.
+
+Watch it with sound: [MP4, 1.5 MB](https://assets.5am.app/blog-assets/cli-motion-mesh-voxels.mp4).
+
+Save as `mesh-voxels.motion.json`:
+
+```json
+{
+  "version": 1,
+  "title": "3D Voxels in Skia",
+  "format": "1:1",
+  "duration": 8,
+  "tempo": 120,
+  "grain": false,
+  "motionBlur": false,
+  "watermarkCorner": "top-right",
+  "palette": {
+    "bg": "#0A0E1A",
+    "ink": "#FFFFFF",
+    "paper": "#0A0E1A",
+    "accent": "#55FFFF",
+    "accent2": "#FF55FF"
+  },
+  "fonts": {
+    "display": "press-start-2p",
+    "body": "jetbrains-mono",
+    "mono": "jetbrains-mono"
+  },
+  "sound": { "style": "chiptune" },
+  "effects": { "crt": { "scanlines": 0.14, "vignette": 0.2 } },
+  "scenes": [
+    {
+      "id": "voxels",
+      "beats": 16,
+      "bg": "#0A0E1A",
+      "layers": [
+        {
+          "kind": "mesh",
+          "id": "podium",
+          "render": "shaded",
+          "x": 0,
+          "y": 0.24,
+          "size": 145,
+          "tilt": 18,
+          "spinY": 5,
+          "light": [0.45, -0.75, -0.5],
+          "ambient": 0.34,
+          "stroke": "#05070E",
+          "boxes": [
+            { "id": "y24", "x": -1.35, "y": 0.45, "z": 0, "w": 0.72, "h": 0.9, "d": 0.72, "color": "#55FFFF" },
+            { "id": "y25", "x": 0, "y": 0.1, "z": 0, "w": 0.72, "h": 1.6, "d": 0.72, "color": "#FF55FF" },
+            { "id": "y26", "x": 1.35, "y": -0.35, "z": 0, "w": 0.72, "h": 2.5, "d": 0.72, "color": "#FFFF55" }
+          ]
+        },
+        {
+          "kind": "text",
+          "text": "3D VOXELS IN SKIA",
+          "x": 0,
+          "y": -0.78,
+          "size": 36,
+          "fit": "shrink",
+          "color": "#55FFFF",
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "PURE-2D SHADED MESH · ZERO WEBGL",
+          "font": "mono",
+          "x": 0,
+          "y": -0.64,
+          "size": 20,
+          "fit": "shrink",
+          "color": "#AAAAAA",
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "2024",
+          "font": "mono",
+          "size": 24,
+          "color": "#55FFFF",
+          "follow": { "anchor": "podium:y24", "dy": -50 },
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "2025",
+          "font": "mono",
+          "size": 24,
+          "color": "#FF55FF",
+          "follow": { "anchor": "podium:y25", "dy": -52 },
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "2026",
+          "font": "mono",
+          "size": 28,
+          "color": "#FFFF55",
+          "follow": { "anchor": "podium:y26", "dy": -58 },
+          "unitEnter": "none"
+        }
+      ]
+    }
+  ]
+}
+```
+
+```sh
+5am motion lint mesh-voxels.motion.json --strict
+5am motion render mesh-voxels.motion.json --draft
+```
+
+### Example: Declarative Three.js 3D bars (`webgl`)
+
+From CLI v1.8.102. Uses `kind: "webgl"` with a pure-JSON `scene` (`camera`, `lights`, a wireframe `plane`, and `instancedBoxes` rendered via `THREE.InstancedMesh`). Each bar's height and position animate on the beat clock while exporting live screen-space anchors (`stage:q1` through `stage:q4`) for crisp 2D labels. Automatically routes to headless Chrome WebGL2 (with SwiftShader fallback when no GPU is present).
+
+Watch it with sound: [MP4, 0.9 MB](https://assets.5am.app/blog-assets/cli-motion-webgl-bars.mp4).
+
+Save as `webgl-bars.motion.json`:
+
+```json
+{
+  "version": 1,
+  "title": "Declarative Three.js 3D Bars",
+  "format": "16:9",
+  "duration": 8,
+  "tempo": 120,
+  "grain": false,
+  "motionBlur": false,
+  "watermarkCorner": "top-right",
+  "palette": {
+    "bg": "#080C18",
+    "ink": "#F8FAFC",
+    "paper": "#080C18",
+    "accent": "#2DD4BF",
+    "accent2": "#F472B6"
+  },
+  "sound": { "style": "house" },
+  "scenes": [
+    {
+      "id": "bars3d",
+      "beats": 16,
+      "bg": "#080C18",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "stage",
+          "scene": {
+            "background": "transparent",
+            "camera": {
+              "fov": 40,
+              "pos": [
+                [[0, -3.0], [16, 3.0]],
+                [[0, 4.8], [16, 5.2]],
+                [[0, 12.6], [16, 12.0]]
+              ],
+              "lookAt": [0, 2.3, 0]
+            },
+            "lights": [
+              { "kind": "ambient", "color": "#FFFFFF", "intensity": 0.55 },
+              { "kind": "directional", "color": "#FFFFFF", "intensity": 1.3, "pos": [6, 10, 8] },
+              { "kind": "point", "color": "#2DD4BF", "intensity": 1.2, "pos": [-5, 4, 4] }
+            ],
+            "objects": [
+              {
+                "kind": "plane",
+                "pos": [0, 0, 0],
+                "rot": [-90, 0, 0],
+                "size": [18, 18, 1],
+                "color": "#1E293B",
+                "wireframe": true
+              },
+              {
+                "kind": "instancedBoxes",
+                "instances": [
+                  { "id": "q1", "x": -3.0, "y": [[0, 0.2], [6, 0.55]], "z": 0, "w": 1.05, "h": [[0, 0.4], [6, 1.1]], "d": 1.05, "color": "#38BDF8" },
+                  { "id": "q2", "x": -1.0, "y": [[0, 0.2], [8, 0.95]], "z": 0, "w": 1.05, "h": [[0, 0.4], [8, 1.9]], "d": 1.05, "color": "#2DD4BF" },
+                  { "id": "q3", "x": 1.0, "y": [[0, 0.2], [10, 1.35]], "z": 0, "w": 1.05, "h": [[0, 0.4], [10, 2.7]], "d": 1.05, "color": "#F472B6" },
+                  { "id": "q4", "x": 3.0, "y": [[0, 0.2], [12, 1.8]], "z": 0, "w": 1.05, "h": [[0, 0.4], [12, 3.6]], "d": 1.05, "color": "#FACC15" }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "text",
+          "text": "DECLARATIVE THREE.JS IN JSON",
+          "x": 0,
+          "y": -0.80,
+          "size": 50,
+          "fit": "shrink",
+          "color": "#F8FAFC",
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "LIVE 3D-PROJECTED ANCHORS · ZERO CUSTOM JS",
+          "font": "mono",
+          "x": 0,
+          "y": -0.65,
+          "size": 21,
+          "fit": "shrink",
+          "color": "#94A3B8",
+          "unitEnter": "none"
+        },
+        { "kind": "text", "text": "Q1 · 1.4M", "font": "mono", "size": 23, "color": "#38BDF8", "follow": { "anchor": "stage:q1", "dy": -44 }, "unitEnter": "none" },
+        { "kind": "text", "text": "Q2 · 2.3M", "font": "mono", "size": 23, "color": "#2DD4BF", "follow": { "anchor": "stage:q2", "dy": -44 }, "unitEnter": "none" },
+        { "kind": "text", "text": "Q3 · 3.2M", "font": "mono", "size": 23, "color": "#F472B6", "follow": { "anchor": "stage:q3", "dy": -44 }, "unitEnter": "none" },
+        { "kind": "text", "text": "Q4 · 4.5M", "font": "mono", "size": 26, "color": "#FACC15", "follow": { "anchor": "stage:q4", "dy": -48 }, "unitEnter": "none" }
+      ]
+    }
+  ]
+}
+```
+
+```sh
+5am motion lint webgl-bars.motion.json --strict
+5am motion render webgl-bars.motion.json --draft
+```
+
+### Example: Custom Three.js script with live anchors (`webgl` and `.mjs`)
+
+From CLI v1.8.102. Pairs `"units": "screen"` (`0..1` coordinates) with a CLI-local ES module (`"script": "file:scenes/neon_pillars.mjs"`) that runs inside an isolated WebGL2 sandbox on Motion's exact frame clock. The script exports `setup(THREE, info)` and `draw(state, frame)` and calls `project([x, y, z])` to publish live 2D anchors (`stage:a`, `stage:b`, `stage:c`) for Motion's 2D text layers.
+
+Watch it with sound: [MP4, 2.7 MB](https://assets.5am.app/blog-assets/cli-motion-webgl-script-pillars.mp4).
+
+Save as `webgl-script-pillars.motion.json`:
+
+```json
+{
+  "version": 1,
+  "title": "Custom Three.js Script Pillars",
+  "format": "9:16",
+  "duration": 8,
+  "tempo": 120,
+  "units": "screen",
+  "grain": false,
+  "motionBlur": false,
+  "watermarkCorner": "top-right",
+  "palette": {
+    "bg": "#060814",
+    "ink": "#FFFFFF",
+    "paper": "#060814",
+    "accent": "#55FFFF",
+    "accent2": "#FF55FF"
+  },
+  "fonts": {
+    "display": "press-start-2p",
+    "body": "jetbrains-mono",
+    "mono": "jetbrains-mono"
+  },
+  "sound": { "style": "chiptune" },
+  "scenes": [
+    {
+      "id": "neon",
+      "beats": 16,
+      "bg": "#060814",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "stage",
+          "script": "file:scenes/neon_pillars.mjs"
+        },
+        {
+          "kind": "text",
+          "text": "CUSTOM THREE.JS HOOK",
+          "x": 0.5,
+          "y": 0.11,
+          "size": 34,
+          "fit": "shrink",
+          "color": "#55FFFF",
+          "unitEnter": "none"
+        },
+        {
+          "kind": "text",
+          "text": "SANDBOXED WEBGL2 + LIVE 2D ANCHORS",
+          "font": "mono",
+          "x": 0.5,
+          "y": 0.16,
+          "size": 20,
+          "fit": "shrink",
+          "color": "#AAAAAA",
+          "unitEnter": "none"
+        },
+        { "kind": "text", "text": "2024", "font": "mono", "size": 24, "color": "#55FFFF", "follow": { "anchor": "stage:a", "dy": -28 }, "unitEnter": "none" },
+        { "kind": "text", "text": "2025", "font": "mono", "size": 24, "color": "#FF55FF", "follow": { "anchor": "stage:b", "dy": -28 }, "unitEnter": "none" },
+        { "kind": "text", "text": "2026", "font": "mono", "size": 30, "color": "#FFFF55", "follow": { "anchor": "stage:c", "dy": -36 }, "unitEnter": "none" }
+      ]
+    }
+  ]
+}
+```
+
+Save beside it as `scenes/neon_pillars.mjs`:
+
+```js
+export function setup(THREE, { width, height }) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 100);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.35);
+  key.position.set(6, 12, 9);
+  scene.add(key);
+
+  const grid = new THREE.GridHelper(24, 24, 0xff55ff, 0x1e293b);
+  scene.add(grid);
+
+  const specs = [
+    { id: 'a', x: -1.6, target: 1.7, color: 0x55ffff },
+    { id: 'b', x: 0.0, target: 2.8, color: 0xff55ff },
+    { id: 'c', x: 1.6, target: 4.2, color: 0xffff55 },
+  ];
+  const geo = new THREE.BoxGeometry(0.95, 1, 0.95);
+  const bars = specs.map((s) => {
+    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: s.color, roughness: 0.35, metalness: 0.2 }));
+    mesh.position.set(s.x, 0.5, 0);
+    scene.add(mesh);
+    return { ...s, mesh };
+  });
+
+  const crown = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.38, 0),
+    new THREE.MeshStandardMaterial({ color: 0xffff55, emissive: 0xaa5500, roughness: 0.25 }),
+  );
+  scene.add(crown);
+
+  return { scene, camera, bars, crown };
+}
+
+export function draw(state, { t, duration = 8, project }) {
+  const p = Math.min(1, Math.max(0, t / 3.5));
+  const ease = 1 - (1 - p) ** 3;
+  const angle = -0.3 + (t / duration) * 0.6;
+  state.camera.position.set(Math.sin(angle) * 13.8, 5.2, Math.cos(angle) * 13.8);
+  state.camera.lookAt(0, 2.7, 0);
+  state.camera.updateMatrixWorld();
+
+  const anchors = {};
+  for (const b of state.bars) {
+    const h = Math.max(0.15, b.target * ease);
+    b.mesh.scale.y = h;
+    b.mesh.position.y = h / 2;
+    anchors[b.id] = project([b.x, h + 0.15, 0]);
+  }
+  const topC = Math.max(0.15, state.bars[2].target * ease);
+  state.crown.position.set(1.6, topC + 0.65, 0);
+  state.crown.rotation.y = t * 2.4;
+  anchors.c = project([1.6, topC + 1.25, 0]);
+  return { anchors };
+}
+```
+
+```sh
+5am motion lint webgl-script-pillars.motion.json --strict
+5am motion render webgl-script-pillars.motion.json --draft
+```
 
 ## Commands
 
@@ -128,7 +499,7 @@ Sends the film and your request to the model. `--format` and `--duration` re-lay
 
 ### Video clips
 
-`--clip` adds video clips (up to 4), on `generate` or `revise`, from files or your library:
+`--clip` adds video clips (up to 12 from CLI v1.8.102; 4 before), on `generate` or `revise`, from files or your library:
 
 ```sh
 5am motion generate --brief "A product demo built around the screen recording" --clip ./demo.mov -o demo.motion.json
@@ -137,8 +508,9 @@ Sends the film and your request to the model. `--format` and `--duration` re-lay
 
 - **Any format FFmpeg reads.** Skia reads each clip through FFmpeg and the `ffprobe` beside it, ProRes and HEVC included. With `--engine chrome`, the CLI opens each clip in Chrome first, and a clip Chrome cannot play as it is (ProRes, some HEVC, an unusual sound track) gets a copy made with FFmpeg, cached in `~/.5am/cache/motion/proxies`; the film still names your file.
 - **Stored like photos:** local clips as paths relative to the film, library clips by their id.
+- **Auto-probed dimensions and duration (from CLI v1.8.102):** for hand-written `file:` clips, `width`, `height`, and `duration` may be omitted — `lint`, `inspect`, `stills`, `sheet`, and `render` auto-fill them with `ffprobe` and warn when hand-written values disagree with the file on disk.
 - **On `revise`**, `--clip` replaces the film's clips.
-- **Four at most.** A film plays up to 4 clips, and `lint` warns about the rest, which are dropped with every layer that plays them (from CLI v1.8.100, the warning names them). For more footage, join the clips into one file with `5am media concat a.mp4 b.mp4 c.mp4 d.mp4 e.mp4 --output all.mp4`, cast that one file, and give each video layer its part with `in` and `out`, in seconds into the joined file.
+- **Twelve at most.** A film plays up to 12 clips (from CLI v1.8.102; 4 before), and `lint` warns about the rest, which are dropped with every layer that plays them (from CLI v1.8.100, the warning names them). For even more footage, join clips into one file with `5am media concat a.mp4 b.mp4 ... --output all.mp4`, cast that one file, and give each video layer its part with `in` and `out`, in seconds into the joined file.
 - **Their sound** is muted unless the clip's layer sets a `volume` (0 to 1), as in Motion Studio: ask for it in the brief or a `revise`, or edit the film.
 
 ### `narrate`
@@ -281,6 +653,16 @@ A fix that moves a layer names both fields that place it (from CLI v1.8.100): `d
 
 From CLI v1.8.100, a `note` names the characters a layer's face cannot draw, as drawn (a text in capitals checks the capitals), for example `"✓" (U+2713) is not in Anton (the display font), so it draws in Inter; set fonts.display to a face that has it (inter, ...)`. The character still draws, in Inter (JetBrains Mono for the mono role), or as an empty box when no face the film loads has it. Emoji are never named, and a font file only once the CLI has read it.
 
+From CLI v1.8.102, `lint` also checks:
+
+- **Bar-chart category label collisions (`fix`):** flags adjacent chart labels under `bars`/`blocks` that touch or overlap, naming both labels, the overlap in units, and a suggested `labelSize` or chart `width`.
+- **Missing local `file:` assets (`fix`):** verifies local `file:` clips, photos, `webgl` scripts, `mesh` models, `sound.src` audio beds, and `anchorsSrc` sidecars on disk so `lint --strict` catches broken paths before rendering.
+- **Mid-scene text swaps (`fix`):** flags any two overlapping text layers whose on-screen windows overlap by more than 0 beats (previously a 0.25-beat grace hid accidental swap collisions).
+- **Dial-ring collisions (`fix`):** checks text boxes against a dial's actual ring circle (`radius` + ring thickness), not just its readout.
+- **Non-cascading column shifts:** when three or more stacked layers collide, suggests cumulative shifts that resolve the whole stack together and notes when a shift reaches the frame edge or a neighbour.
+- **Headline wraps and shrink scaling (`note`):** reports when a headline at `size >= 40` wraps to 2+ lines (using the real font metrics) or when `fit: "shrink"` scales text down below 98%.
+- **Watermark safe area (`fix`/`note`):** flags layers overlapping the reserved "Made with 5AM.app" corner box (respecting `watermarkCorner`).
+
 It exits 0 even with issues; read `fixes`. With `--strict` (from CLI v1.8.94; also on `inspect` and `render`) it prints the same and exits 3 when there is any unknown field, any warning or any `fix` issue, so a script stops before an export of a film that is not what you wrote. A `note` passes.
 
 ### `inspect`
@@ -354,9 +736,9 @@ An export, in this order:
 
 Ctrl-C, a stop signal (SIGTERM) or a failed render releases the reservation. A render killed outright (a command timeout that kills the process, a restart) cannot, so its reservation stays for 24 hours; see [`finalize`](#finalize) for releasing it sooner.
 
-`--dry-run` does step 1 and prints the price, size, frame count and whether the film has sound, without rendering or charging anything. It needs no `-o` (from CLI v1.8.100); with one, it also checks that the file is free to write. From CLI v1.8.100 it also prints the normalizer's `warnings` and `balanceCredits`, what the account can spend on one export (an export is paid from one of its credit buckets: the plan's allowance or the purchased credits). When that is less than the price, `note` says so and `next` is `5am credits buy`. With `--alpha`, a film longer than 15 seconds is refused (pass `--duration 15` to retime it) instead of being squeezed to 15 seconds.
+`--dry-run` does step 1 and prints the price, size, frame count and whether the film has sound, without rendering or charging anything. It needs no `-o` (from CLI v1.8.100); with one, it also checks that the file is free to write. From CLI v1.8.100 it also prints the normalizer's `warnings` and `balanceCredits`, what the account can spend on one export (an export is paid from a single credit bucket: the plan's allowance or purchased credits). From CLI v1.8.102 it also prints the full bucket breakdown (`totalCredits`, `allowanceCredits`, `purchasedCredits`, `lifetimeCredits`, `maxSingleChargeCredits`, and `canAfford`) so it reconciles directly with `5am credits` (which also emits additive `*_credits_exact` and `summary_exact` fields whenever balances are fractional from CLI v1.8.102). When `maxSingleChargeCredits` is less than the price, `note` explains the single-bucket rule and `next` is `5am credits buy`. With `--alpha`, a film longer than 15 seconds is refused (pass `--duration 15` to retime it) instead of being squeezed to 15 seconds.
 
-The MP4 is H.264 and AAC, 1080 pixels on the short side by default (1440 with `--resolution 1440p`), at 60 fps by default. Every frame has motion blur, film grain and a small "Made with 5AM.app" mark in the bottom-right corner. Don't add a "made with" line of your own: the film would show two, and `lint` flags one. With Skia on an Apple M1 Max, a 15-second 9:16 film at 1080x1920 rendered in 42 to 54 seconds at 60 fps (17 to 22 frames a second) and in about 33 seconds at 30 fps, measured while other work was running on the computer; a smaller computer takes longer. `--workers` sets how many workers draw at once (Skia's threads, or Chrome's pages with `--engine chrome`); the default suits the machine's cores and memory.
+The MP4 is H.264 and AAC, 1080 pixels on the short side by default (1440 with `--resolution 1440p`), at 60 fps by default. Every frame has motion blur (disable with `"motionBlur": false` from CLI v1.8.102), film grain (disable with `"grain": false` or set a custom intensity `0..0.15` from CLI v1.8.102) and a small "Made with 5AM.app" mark in the bottom-right corner (move to any corner with `"watermarkCorner"` from CLI v1.8.102). Don't add a "made with" line of your own: the film would show two, and `lint` flags one. With Skia on an Apple M1 Max, a 15-second 9:16 film at 1080x1920 rendered in 42 to 54 seconds at 60 fps (17 to 22 frames a second) and in about 33 seconds at 30 fps, measured while other work was running on the computer; a smaller computer takes longer. `--workers` sets how many workers draw at once (Skia's threads, or Chrome's pages with `--engine chrome`); the default suits the machine's cores and memory.
 
 **The sound's peak.** The mix is limited to -2 dBTP before it is encoded; AAC's encode then lands it at about -1 dBTP. `--true-peak` (from CLI v1.8.100), a limit from -9 to -0.1 dBTP such as `--true-peak -1.5`, measures the encoded file itself and, when its sound peaks higher, encodes the sound again a little quieter (the picture is copied as it is, so nothing else changes), until it is at or under the limit. The result's `truePeak` says what happened: `limitDbtp`, `encodedDbtp` (before), `finalDbtp` (delivered) and `trimDb` (how far the sound was turned down; 0 when it was already under). It works on an export, a draft and `--audio-only`, and changes nothing about the price.
 
@@ -437,11 +819,22 @@ A MotionDoc is plain JSON, saved as `*.motion.json`. `generate` and `revise` wri
 ### Units and coordinates
 
 - **Beats.** Time is counted in beats, four to a bar, and each scene counts its own beats from 0. A beat lasts 60 / BPM seconds (0.5 s at 120 BPM).
-- **Tempo.** `tempo` is a target. The engine takes the whole number of bars nearest to `duration x tempo / 240`, keeps the tempo between 84 and 160 BPM, and nudges it so those bars fill the duration exactly: 6 s at 120 BPM is 3 bars (12 beats), 10 s at 120 is 5 bars (20 beats), 15 s at 128 is 8 bars (32 beats). The scenes' `beats` should add up to that total. When they do not, every scene is stretched or squeezed to fit, on a half-beat grid, with a warning, and the beat fields inside each scene move with it.
-- **Design units.** Sizes, widths, radii and offsets are design units, where the frame's short side is 1000: a 16:9 frame is about 1778 x 1000 units, 9:16 is 1000 x 1778 and 1:1 is 1000 x 1000. The export's resolution never changes a layout.
-- **Positions.** `x` and `y` are fractions of the half-frame, measured from the centre: `x: -1` is the left edge, `x: 1` the right, `y: -1` the top and `y: 1` the bottom. The same fractions land in the same place in every format, so a film changes format without edits.
+- **Tempo.** `tempo` is a target (84 to 160 BPM). From CLI v1.8.102, if your hand-authored scenes add up to a non-whole number of bars (for example 22 beats in 10 s at 132 BPM = 5.5 bars) whose implied BPM sits within `84..160` and within 4.5 BPM of `tempo`, the engine preserves every scene's exact beat count without rescaling. Otherwise it snaps to the nearest whole number of bars (`duration x tempo / 240`), stretches or squeezes scenes on a half-beat grid, and names the scenes causing the gap in a warning.
+- **Design units.** Sizes, widths, radii and offsets are design units, where the frame's short side is always **1000** (`U = min(widthPx, heightPx) / 1000`, so `U = 1.08` at 1080p and `1.44` at 1440p). Because `9:16` is `1000 x 1777.78` design units, its half-height is **888.89** (not 960):
+
+  | Format | 1080p pixels | Design box (`2*hw x 2*hh`) | Half-frame (`hw, hh`) | 1 design unit at 1080p (`U`) | Safe wrap width (`2*(hw-70)`) |
+  |---|---|---|---|---|---|
+  | `9:16` | `1080 x 1920` | `1000 x 1777.78` | `500, 888.89` | `1.08 px` | `860` |
+  | `16:9` | `1920 x 1080` | `1777.78 x 1000` | `888.89, 500` | `1.08 px` | `1637.78` |
+  | `1:1` | `1080 x 1080` | `1000 x 1000` | `500, 500` | `1.08 px` | `860` |
+
+  The export's resolution never changes a layout.
+- **Positions & `units`.** By default (`"units": "frame"`), `x` and `y` are fractions of the half-frame from the centre: `x: -1` is the left edge, `x: 1` the right, `y: -1` the top and `y: 1` the bottom. From CLI v1.8.102, set `"units"` on the document or on any layer to:
+  - `"frame"` (default): `-1..1` from centre (`x * hw, y * hh`),
+  - `"screen"`: `0..1` from top-left (`(x - 0.5) * 2 * hw, (y - 0.5) * 2 * hh`), matching browser/WebGL normalized coordinates,
+  - `"px"`: 1080p reference pixels from top-left (`1080x1920`, `1920x1080`, or `1080x1080`), scaled cleanly at any export resolution.
 - **Offsets.** `dx` and `dy` add design units after `x` and `y`. Stack lines with them (`"dy": -90` and `"dy": 90`): units keep the same spacing in every format. A `dx` or `dy` between -1 and 1 would move nothing you could see, so the engine reads it as a fraction added to `x` or `y`, with a warning.
-- **Safe area.** Text wraps inside the frame less 70 units on each side. Keep anything that matters within 0.85 of the centre in `x` and `y`.
+- **Safe area & watermark box.** Text wraps inside the frame less 70 units on each side. Keep anything that matters within 0.85 of the centre in `x` and `y`. The mandatory "Made with 5AM.app" mark reserves a `226 x 20` design-unit box inset `44` units from its corner (`bottom-right` by default; movable via `watermarkCorner` from CLI v1.8.102). In `9:16` bottom-right, that covers roughly `x: +230..+456, y: +835..+855` (design units).
 - **Scene beats and layer beats.** Some beat fields count from the scene's first beat, the others from the layer's own `start` (for a layer that starts at 0 they are the same):
   - **Scene beats:** `start` and `end`; the keyframes of positions, `scale`, `rotate`, `opacity`, a picture's `zoom` and `amount`, the camera and a gradient; the camera's `focus[].at` and `shake.beats`; a pill's `states[].at`, a cursor's `moves[].at`, a picture's `frame.at` and a photo set's `reflow[].at`. A click and the change it causes share one clock that way.
   - **Layer beats:** everything else, such as `draw`, `erase`, `count`, `fill`, `sweep`, `write`, `strike`, `playhead`, `morphAt`, `dissolve`, `collapse` and `flyThrough`; the `at` of particles, lines and grid waves, of a text's `dot` and `highlight` and of a note's `arrow`; every `motion` timing; and the keyframes of a grid's `tilt`, `yaw` and `zoom` and of the rings' `bend`.
@@ -501,23 +894,30 @@ Most eases stop at every key. From CLI v1.5.1, `smooth` on every key after the f
 | `version` | `1` | `1` | The format's version. |
 | `title` | text, up to 80 characters | `Untitled motion` | The film's name. The HUD shows it, and it seeds the randomness when there is no `seed`. |
 | `format` | `16:9`, `9:16`, `1:1` | `16:9` | The frame. `revise --format` re-lays a film out. |
-| `duration` | seconds, 6 to 90 (6 to 60 before CLI v1.8.4); an insert 1.5 to 15 | 15 (an insert: 4) | The length; the tempo snaps to it. |
+| `duration` | seconds, 2 to 90 for lint/stills/sheet/preview/`--draft` (from CLI v1.8.102; paid exports remain 6 to 90; 6 to 60 before CLI v1.8.4); an insert 1.5 to 15 | 15 (an insert: 4) | The length; the tempo snaps to it. |
 | `transparent` | `true` | none | From CLI v1.8.95: the film has an alpha channel and no background, and `render` writes ProRes 4444 in a `.mov` (see [`render`](#render)). Makes the film an insert. |
 | `profile` | `insert` | none | From CLI v1.8.95: a graphic for someone else's video: 1.5 to 15 seconds, no sound, no grain. A transparent film is always one. |
 | `tempo` | BPM, 84 to 160 | 128 | The target tempo (see [Units and coordinates](#units-and-coordinates)). |
+| `units` | `frame`, `screen`, `px` | `frame` | From CLI v1.8.102: default coordinate space for layer `x`/`y` across the film (overrideable per layer). |
+| `watermarkCorner` | `bottom-right`, `top-right`, `bottom-left`, `top-left` | `bottom-right` | From CLI v1.8.102: which corner holds the mandatory "Made with 5AM.app" mark, so it never collides with bottom-right status chrome. |
+| `grain` | `false`, or `0` to `0.15` | `0.025` (exports) | From CLI v1.8.102: film grain intensity; set `false` for crisp pixel art, UI demos, or 3D renders. |
+| `motionBlur` | `false`, `true` | `true` (exports) | From CLI v1.8.102: set `false` to disable multi-sample shutter blur for crisp pixel/retro frames (also speeds up renders). |
+| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt" }` | none | From CLI v1.8.102: deterministic retro post-processing pass applied before overlays (also available per scene): `pixelate` (block size 2–64 design units), `posterize` (levels 2–64), `palette` (`"gameboy"`, `"pico8"`, `"nes"`, `"cga"`, `"ega"`, `"c64"`, `"amber"`, `"green"`, or custom hex array), `dither` (`"none"`, `"bayer4"`, `"bayer8"`), `crt` (`true` or `{ "scanlines", "vignette", "aberration" }`). |
+| `anchors` | `{ "<name>": { "units", "clock", "samples": [{ "at", "x", "y", "visible" }] } }` | none | From CLI v1.8.102: named 2D anchor tracks sampled over film seconds or beats for layers with `follow` (can also come from `anchorsSrc` or live `webgl`/`mesh` layers). |
+| `anchorsSrc` | `file:<path>.json` | none | From CLI v1.8.102: local JSON sidecar containing named anchor tracks (merged into `anchors` and hashed into the export receipt). |
 | `seed` | a whole number | taken from the title | Seeds everything random (particles, jitter, the score): the same seed draws the same frames. |
 | `palette` | a preset's name, or six colours | `dawn` | See [Palettes](#palettes). |
 | `fonts` | a face per role | see [Fonts](#fonts) | |
-| `sound` | `{ "style": ... }`, or the style's name | `pulse` | The score. See [Sound](#sound). |
+| `sound` | `{ "style": ... }`, or the style's name | `pulse` | The score, sound effects, or custom audio bed. See [Sound](#sound). |
 | `feel` | a feel's name | `punchy` | How every action motion moves. See [Feel](#feel). |
 | `hud` | `true`, `false` | `false` | A designer HUD over the film: title, bar counter, timecode and crop marks. From CLI v1.8.4, `generate` leaves it off unless the brief asks for a HUD, a timecode or a bar counter. |
 | `chapters` | `true`, `false` | `false` | A chapter scrubber along the bottom: a diamond per chapter, a tick per bar, a playhead, and the current chapter's name written in the `hand` face. Name chapters on the scenes that start them (`chapter`); 3 to 8 short lowercase names suit explainers and tutorials. |
 | `photos` | up to 12 photos | none | The photos the film may show. See [Photos and clips](#photos-and-clips). |
-| `clips` | up to 4 clips | none | The video clips it may play. |
+| `clips` | up to 12 clips (4 before CLI v1.8.102) | none | The video clips it may play. |
 | `mark` | `{ "photo", "corner", "size" }` (`photo` **required**) | none | A logo held in a corner of every frame, drawn whole (never cropped or graded): `photo` is a photo's id from `photos`, `corner` is `top-left` (the default), `top-right`, `bottom-left` or `bottom-right`, and `size` the height of its box, 40 to 240 units (default 90; a wide logo stops at 320 across). On 5am.app a brand kit sets it. |
 | `scenes` | 1 to 48 scenes (24 before CLI v1.8.4) | a title card of the `title` | The film, scene after scene. See [Scenes](#scenes). |
 
-Narration is not part of the film file: `narrate` saves the take beside it. The "Made with 5AM.app" mark is drawn by the renderer, in the bottom-right corner of every frame, and no field turns it off. Words of your own that say it again are a `lint` fix (from CLI v1.8.100).
+Narration is not part of the film file: `narrate` saves the take beside it. The "Made with 5AM.app" mark is drawn by the renderer on every frame (bottom-right by default, or whichever corner `watermarkCorner` names from CLI v1.8.102), and no field turns it off. Words of your own that say it again are a `lint` fix (from CLI v1.8.100).
 
 #### Palettes
 
@@ -575,7 +975,7 @@ A face is a font id, or the face's name as written (`"Bebas Neue"`); anything el
 
 **Emoji** (from CLI v1.8.97): every role falls back to Noto Color Emoji, so emoji, flags and keycaps (`"👆 Tap"`) draw in colour in every render, still and preview; before, the CLI drew an empty box. A film with emoji downloads the face (about 5 MB) once, and `5am motion fonts --dir` includes it. Text split by letter, notes, counters and rings treat an emoji as one letter. An emoji whose character the face also has as text, such as `❤️`, draws in the face's own glyph. Motion Studio on the web draws your browser's emoji.
 
-Match the face to the brief's voice (a poster face for hype, a serif for editorial, rounded or comic for playful, retro for games and tech); most films need only a display face, with `inter` as body. Text in Japanese, Korean, Arabic or Persian needs a face made for that script in the role that draws it (the display face for a headline in it, the body face for smaller lines): `lint` reports a face that cannot draw its text as a fix. Arabic and Persian run right to left and animate word by word.
+Match the face to the brief's voice (a poster face for hype, a serif for editorial, rounded or comic for playful, retro for games and tech); most films need only a display face, with `inter` as body. Text in Japanese, Korean, Arabic or Persian needs a face made for that script in the role that draws it (the display face for a headline in it, the body face for smaller lines): `lint` reports a face that cannot draw its text as a fix. Arabic and Persian run right to left and animate word by word. From CLI v1.8.102, `press-start-2p` measures its true 1.0-em cap height so `size` and `box` padding fit accurately without clipping, and `×` (U+00D7) in `anton` gets an optical vertical lift so multipliers like `4×` sit centered on the digits (for a heavier cross glyph, use `✕` U+2715 or `x`).
 
 #### Sound
 
@@ -584,14 +984,17 @@ Match the face to the brief's voice (a poster face for hype, a serif for editori
 | Style | Sound |
 |---|---|
 | `pulse` (default) | a driving four-on-the-floor |
-| `house` | fuller and busier |
+| `house` | fuller and busier; from CLI v1.8.102 starts with an immediate frame-0 downbeat (no 0.4 s fade-in gap) |
+| `chiptune` | from CLI v1.8.102: deterministic 8-bit pulse/triangle/LFSR-noise arpeggio and drum score with an immediate frame-0 downbeat |
 | `minimal` | half-time and sparse |
 | `ambient` | no drums |
-| `none` | no music and no sound effects; narration and clip sound still play |
+| `none` | no music bed; narration and clip sound still play (add `"sfx": true` from CLI v1.8.102 to keep transition whooshes, counter ticks, and dial/impact SFX without music) |
 
 `generate --sound` and `revise --sound` set it.
 
-**The intro.** A film of 3 scenes or more whose first scene is 4 beats or shorter opens with a quiet intro over that scene: a pad fades in and the drums start on the next scene (about 2 seconds at 120 BPM). For a Short that must grab at once, `"sound": { "style": "pulse", "intro": false }` (from CLI v1.8.100) starts the groove on the first beat with a hit there, and (from CLI v1.8.101) lands the opening scene's `start: 0` layers settled on frame 0 so the hook shows immediately instead of fading or rising in from blank. Independently (from CLI v1.8.101), a `"pop"` entrance on scene 0 at `start: 0` starts from 65% scale rather than 0, so a pop-in hook stays visible on frame 0 while still punching into place.
+**Custom music bed & SFX controls (from CLI v1.8.102):** pass `"sound": { "style": "none", "src": "file:track.wav", "loop": true, "volume": 0.9, "lufs": -14, "in": 0, "offset": 0, "sfx": true }` to supply your own `.wav`/`.mp3`/`.m4a` bed (CLI local file). The engine normalizes the bed to `lufs` (default `-14`), loops or trims it to the film's duration, optionally layers Motion's beat-synced SFX (`sfx`, default `true` with `src`), and ducks under narration automatically. `offset` shifts beat-synced synth events by up to ±2 s.
+
+**The intro.** A film of 3 scenes or more whose first scene is 4 beats or shorter opens with a quiet intro over that scene: a pad fades in and the drums start on the next scene (about 2 seconds at 120 BPM). From CLI v1.8.102, `house` and `chiptune` always hit immediately on frame 0 without the quiet intro. For a Short in another style that must grab at once, `"sound": { "style": "pulse", "intro": false }` (from CLI v1.8.100) starts the groove on the first beat with a hit there, and (from CLI v1.8.101) lands the opening scene's `start: 0` layers settled on frame 0 so the hook shows immediately instead of fading or rising in from blank. Independently (from CLI v1.8.101), a `"pop"` entrance on scene 0 at `start: 0` starts from 65% scale rather than 0, so a pop-in hook stays visible on frame 0 while still punching into place.
 
 #### Feel
 
@@ -620,7 +1023,8 @@ Pick it from the brief's energy: playful is `bouncy`, calm or luxury `smooth` or
 | `chapter` | text, up to 24 characters | none | With `chapters`, the chapter that starts here; scenes without one continue the last. |
 | `enter` | a transition | a cut | How this scene arrives over the end of the one before. See [Transitions](#transitions); the first scene's is ignored. |
 | `camera` | a camera | still | Moves, zooms and shakes the whole scene. See [Camera](#camera). |
-| `layers` | up to 24 layers | none | What the scene draws, in order: later layers draw over earlier ones. See [Layers](#layers). |
+| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt" }` | inherits doc `effects` | From CLI v1.8.102: per-scene retro post-processing override. |
+| `layers` | up to 64 layers (24 before CLI v1.8.102) | none | What the scene draws, in order: later layers draw over earlier ones. See [Layers](#layers). |
 
 A **gradient** is `{ "type", "from", "to", "angle", "x", "y" }`:
 
@@ -680,15 +1084,17 @@ Each `focus` key flies the camera to `to` and arrives at scene beat `at`, after 
 
 ### Layers
 
-Every layer is an object with a `kind`. A scene keeps at most 24 layers, and so does a group; a `group` counts as one, so put related layers in one. The warning for a layer past the cap names it (from CLI v1.8.94). These fields work on every kind:
+Every layer is an object with a `kind`. A scene keeps at most 64 layers (24 before CLI v1.8.102), and so does a group; a `group` counts as one, so put related layers in one. The warning for a layer past the cap names it (from CLI v1.8.94). These fields work on every kind:
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
 | `kind` | one of the kinds below (**required**) | | What it draws. |
 | `id` | text, up to 40 characters | none | Names it for `morph`, `flood` and `fly`, cursor moves, camera focus and a grid's `repel` wave. |
 | `start`, `end` | scene beats | the whole scene | When it shows; `end` must come after `start`. Nothing draws before its `start` (from CLI v1.8.94; before, a layer could show up to 0.75 beat early), except while a transition reveals its scene early: then the layers that start on the scene's first beats show ahead of the downbeat. From CLI v1.8.95 a `start` and an `end` land on a frame of the export, as a step does. |
-| `x`, `y` | *Num*, -3 to 3 | 0 | Its anchor, in half-frame fractions. |
-| `dx`, `dy` | *Num*, design units | 0 | Offsets after `x` and `y`. |
+| `units` | `frame`, `screen`, `px` | inherits doc `units` (`frame`) | From CLI v1.8.102: coordinate space for `x` and `y`. |
+| `x`, `y` | *Num*, -3 to 3 (`frame`), `0..1` (`screen`), or 1080p pixels (`px`) | 0 | Its anchor. |
+| `dx`, `dy` | *Num*, design units | 0 | Offsets after `x` and `y` (or after `follow`). |
+| `follow` | `{ "anchor": "<name>", "dx": 0, "dy": 0 }` | none | From CLI v1.8.102: pins this layer to a named 2D anchor exported by a `webgl` or `mesh` layer earlier in the scene, or defined in `doc.anchors` / `anchorsSrc`. |
 | `scale` | *Num*, 0 to 40 | 1 | Its size. |
 | `scaleX`, `scaleY` | *Num*, -40 to 40 | 1 | A per-axis scale on top of `scale`: squash and stretch (1.35 and 0.65 on an impact), anticipation, or a mirror (negative). |
 | `rotate` | *Num*, degrees | 0 | Its turn. |
@@ -745,7 +1151,7 @@ Big type that animates by letter, word or line: headlines, subheads, labels and 
 | `tracking` | em, -0.2 to 1 | -0.025 (`display`), 0.02 | Letter spacing. |
 | `lineHeight` | 0.7 to 2.2 | 0.98 (`display`), 1.25 | Line spacing, as a multiple of the font size. |
 | `align` | `left`, `center`, `right` | `center` | The edge the layer's point anchors. |
-| `maxWidth` | 0.2 to 1.2 | 0.94 | The longest line, as a fraction of the safe width (the frame less 70 units a side); longer text wraps. From CLI v1.8.100 it may go above 1, into the side margins, up to the frame's edge and never past it (`lint` still wants words 16 units clear of the edge). |
+| `maxWidth` | 0.1 to 1.5 (0.2 to 1.2 before CLI v1.8.102) | 0.94 | The longest line, as a fraction of the safe width (the frame less 70 units a side); longer text wraps. Values above 1 reach into the side margins up to the frame's edge and never past it (`lint` still wants words 16 units clear of the edge). |
 | `case` | `upper`, `lower`, `none` | `upper` | `none` keeps the text as written. |
 | `italic`, `outline` | `true`, `false` | `false` | Italic; letters drawn as outlines. |
 | `split` | `chars`, `words`, `lines`, `none` | `chars` | The unit that animates. |
@@ -792,10 +1198,11 @@ A filled vector shape that morphs from one shape to the next on the beat. For on
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
-| `shapes` | up to 8 of `circle`, `square`, `rounded`, `triangle`, `play`, `diamond`, `star4`, `star5`, `hexagon`, `heart`, `blob`, `ring`, `cross`, `pill` | `["circle"]` | The shapes it morphs through. |
+| `shapes` | up to 8 of `circle`, `square`, `rounded`, `rect` (from CLI v1.8.102), `triangle`, `play`, `diamond`, `star4`, `star5`, `hexagon`, `heart`, `blob`, `ring`, `cross`, `pill` | `["circle"]` | The shapes it morphs through. A standalone `rect` draws a crisp axis-aligned rounded rectangle with zero default spin/drift (ideal for cards, frames, and HUD chrome). |
 | `morphAt` | beats | 1, 2, 3, ... | The beat each morph lands on. |
-| `fills` | colours, one per shape | `color`, else `accent` then `accent2` | Their fills. |
+| `fills` | colours (or `"none"` for an outline-only `rect`, from CLI v1.8.102), one per shape | `color`, else `accent` then `accent2` | Their fills. |
 | `size` | radius, 10 to 700 | 130 | 60 to 260 reads well as a shape; 10 to 20 is a dot. |
+| `width`, `height`, `radius` | 4 to 2400; 4 to 2400; 0 to 400 | `2 * size`, `2 * size`, `0` | From CLI v1.8.102: exact dimensions and corner radius for `rect`. |
 | `stroke`, `strokeWidth` | colour; 0.5 to 80 units | none; 4% of the radius | An outline. |
 | `spin` | degrees per morph, -360 to 360 | 60 | The turn at each morph. |
 | `drift` | degrees per beat, -180 to 180 | 11 | A slow turn. |
@@ -837,22 +1244,60 @@ A field of dots (or squares, crosses, lines) that waves ripple through, and that
 
 A wave is `{ "type", "at", "beats", "x", "y", "amp", "direction" }`: a `plane` (a band sweeping across in `direction`, default `right`, over `beats`, default 1.5), a `ripple` (a ring spreading from `x`, `y`), `noise` (a churning field) or `terrain` (rolling hills, which read as a landscape once tilted). `amp` is its height, 0 to 300 units (default 70), and `at` its start. Or `{ "type": "repel", "target", "radius", "strength" }`: the dots part around a moving layer of the scene (`target`, its `id`) and heat up; `radius` 20 to 1200 (default 190), `strength` -400 to 400 (default 70).
 
-#### `mesh`: 3D point clouds
+#### `mesh`: 3D point clouds, voxels and models
 
-A turning 3D form drawn as points, wires or both, that morphs between shapes, words included.
+A turning 3D form drawn as points, wires, both, or (from CLI v1.8.102) depth-sorted flat-shaded solid polygons: point-cloud morphs, instanced 3D voxel/box scenes (such as 3D bar races), or custom `.obj` / rigid `.glb` meshes. Runs natively in both **Skia** and **Chrome** (no GPU required).
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
-| `shapes` | up to 6 of `sphere`, `torus`, `cube`, `cylinder`, `helix`, `plane`, `cone`, `octahedron`, or `text:WORD` (1 to 12 characters) | `["sphere"]` | The forms it morphs through. |
+| `shapes` | up to 6 of `sphere`, `torus`, `cube`, `cylinder`, `helix`, `plane`, `cone`, `octahedron`, or `text:WORD` (1 to 12 characters) | `["sphere"]` | The forms it morphs through (used when `boxes`, `voxels`, and `model` are omitted). |
 | `morphAt` | beats | 1, 2, 3, ... | The beat each morph lands on. |
 | `points` | 120 to 3200 | 1400 | How many points (400 to 2400 reads well). |
-| `render` | `points`, `wire`, `both` | `both` | How it is drawn. |
-| `size` | radius, 40 to 700 | 280 | 180 to 340 reads well. |
+| `render` | `points`, `wire`, `both`, `shaded` (from CLI v1.8.102), `solid` (from CLI v1.8.102) | `both` (`shaded` for `boxes`/`voxels`/`model`) | How it is drawn. `shaded` draws directional-lit back-to-front polygons; `solid` draws flat unlit fills. |
+| `boxes` | up to 512 `{ "x", "y", "z", "w", "h", "d", "color", "id" }` (positions/sizes are *Num*) | none | From CLI v1.8.102: instanced 3D boxes/bars drawn with depth-sorted shading. Each box with an `id` publishes its projected top-center 2D anchor for sibling `follow` layers. |
+| `voxels` | up to 1024 `[x, y, z, color?]` tuples | none | From CLI v1.8.102: shorthand for unit cubes on a voxel grid. |
+| `model` | `{ "src": "file:model.obj" \| "file:model.glb" }` or `{ "vertices": [[x,y,z], ...], "faces": [[i,j,k], ...], "colors": [...] }` | none | From CLI v1.8.102: custom rigid 3D mesh (local `.obj` or binary `.glb`, or inline vertices/faces, up to 4,000 each), normalized to unit radius and rendered shaded or wireframe. |
+| `size` | radius/scale, 40 to 900 | 280 | 180 to 340 reads well. |
 | `pointSize` | 0.5 to 10 | 2.4 | Each point's size. |
-| `spinX`, `spinY` | degrees per beat, -360 to 360 | 0, 55 | Its turn. |
+| `spinX`, `spinY`, `spinZ` | degrees per beat, -360 to 360 | 0, 55, 0 | Its turn (`spinZ` from CLI v1.8.102). |
 | `tilt` | degrees, -90 to 90 | 22 | A fixed tilt toward the viewer. |
+| `light` | `[x, y, z]` | `[0.4, -0.8, -0.5]` | From CLI v1.8.102: directional light vector for `shaded` mode. |
+| `ambient` | 0 to 1 | `0.35` | From CLI v1.8.102: ambient lighting floor for `shaded` mode. |
+| `stroke` | colour | none | From CLI v1.8.102: optional edge outline colour on `shaded`/`solid` faces. |
+| `focal` | 200 to 6000 | `900` | From CLI v1.8.102: perspective focal length. |
 | `accent` | colour | `accent` | The colour of some of its points. |
 | `flyThrough` | `[start, end]` beats | none | The camera flies through it. |
+
+#### `webgl`: 3D and Three.js scenes
+
+From CLI v1.8.102 (aliases: `three`, `threejs`, `canvas`). A native Three.js / WebGL2 (or custom 2D `<canvas>`) layer drawn in the same frame pass and on the same beat/second clock as Motion's kinetic type, charts, and score, with no external headless-Chrome mp4 capture pipeline required. Films containing a `webgl` layer automatically route to headless Chrome's WebGL2 renderer (with SwiftShader software fallback when no GPU is present) unless `--engine skia` is explicitly forced.
+
+Two authoring modes:
+
+1. **Declarative `scene` (portable across CLI and Web Studio):** JSON camera, lights, primitives, `instancedBoxes` (up to 4,096 instances via `THREE.InstancedMesh`), and `.glb`/`.gltf` models, with any camera/object `pos`, `rot`, `scale`, or box dimensions animatable via Motion keyframes, oscillators, or tracks.
+2. **Local JS `script` hook (CLI only, alias `src`):** `"script": "file:scene.mjs"` (or `"src": "scenes/voxel_bars.js"`) pointing to an ES module beside the film. Supports two module shapes:
+   - `export async function setup(THREE, { width, height, fps, duration, params, renderer, canvas, loadAsset })` returning `{ scene, camera, ... }` + `export function draw(state, { t, filmBeat, sceneBeat, age, life, frame, fps, params, renderer, project })` optionally returning `{ anchors: { bar_2026: project([x, y, z]) } }`, **or**
+   - `export async function init(THREE, { width, height, canvas, fps, duration, params, loadAsset })` returning `{ render(t), anchors?(t) }` (owns its own `new THREE.WebGLRenderer({ canvas })` or `canvas.getContext('2d')`; nested anchor objects like `{ "2016": { top: [x, y], base: [x, y] } }` are flattened to `"2016.top"` / `"2016.base"` for sibling `follow` layers).
+   Script files are SHA-256 hashed into the export receipt.
+
+| Field | Value | Default | What it does |
+|---|---|---|---|
+| `scene` | `{ "background", "camera", "lights", "objects", "fog" }` | none | Declarative Three.js scene. `background` is a colour or `"transparent"` (default). `camera` has `fov` (10–150), `pos`, `lookAt` (`[Num, Num, Num]`). `lights` (up to 8): `kind` (`ambient`, `directional`, `point`), `color`, `intensity`, `pos`. `objects` (up to 256): `kind` (`box`, `sphere`, `cylinder`, `plane`, `instancedBoxes`, `gltf`), `id`, `src` (for `gltf`: `file:model.glb`), `pos`, `rot`, `scale`, `size`, `radius`, `height`, `color`, `metalness`, `roughness`, `wireframe`, `instances` (up to 4,096 `{ x, y, z, w, h, d, color, id }`). Every object or instance with an `id` exports a live 2D anchor. |
+| `script` | `file:<path>.mjs` | none | Local ES module exporting `setup(THREE, info)` and `draw(state, frame)`. `state` with `{ scene, camera }` is rendered automatically after `draw`; return `{ anchors }` to publish live 2D `[0..1, 0..1]` anchors via `frame.project([x, y, z])`. |
+| `params` | JSON object | none | Arbitrary data passed to `script` (`setup` and `draw`). |
+| `anchors` | list of strings (up to 64) | none | Optional declaration of anchor names published by `script` for sibling `follow` layers. |
+| `width`, `height` | 32 to 4000 design units | full frame | Viewport size of the 3D stage. |
+| `dpr` | 0.5 to 2 | `1` | Device pixel ratio cap for the WebGL canvas. |
+| `antialias` | `true`, `false` | `true` | WebGL MSAA antialiasing. |
+
+```json fragment
+[
+  { "kind": "webgl", "script": "file:voxel-race.mjs", "params": { "years": [2016, 2025, 2026] }, "anchors": ["bar_2026"] },
+  { "kind": "text", "text": "2026 PEAK", "size": 52, "follow": { "anchor": "bar_2026", "dy": -48 } }
+]
+```
+
+For full runnable specs and sample videos, see [Example: Pure-2D shaded 3D voxels (`mesh`)](#example-pure-2d-shaded-3d-voxels-mesh), [Example: Declarative Three.js 3D bars (`webgl`)](#example-declarative-threejs-3d-bars-webgl), and [Example: Custom Three.js script with live anchors (`webgl` and `.mjs`)](#example-custom-threejs-script-with-live-anchors-webgl-and-mjs) under [Sample films](#sample-films).
 
 #### `particles`
 
@@ -892,7 +1337,10 @@ A number that counts on the beat, on fixed digit slots so it never jitters.
 |---|---|---|---|
 | `to` | a number (**required**, unless `data` and `field` give the number) | | Where it lands. |
 | `from` | a number | 0 | Where it starts. |
-| `format` | `0`, `0.0`, `0%`, `00:00`, `$0,000`, `0k` and the like, then a unit if any (`0.00 AU`, `0 km`) | `0` | The zeros after the point are decimals, a comma groups thousands, `%` adds a percent sign, `$`, `€` or `£` leads, and `00:00` shows seconds as minutes and seconds. A `k` or `K` right after the zeros counts thousands: the number is divided by 1000 and the letter written as you wrote it (from CLI v1.8.100; before, always a lowercase `k`), so `"to": 400000` with `000K` lands on `400K`, and `"to": 400` with it lands on `0K` (a `lint` fix). Any other letter after the pattern is a unit, kept as written and never scaled (up to 12 characters, no digits; from CLI v1.8.94): `"to": 1.2` with `0.0M` shows `1.2M`. To show `400K` from `"to": 400`, write `"format": "000", "suffix": "K"`. Zeros before the point don't pad the number. |
+| `format` | `0`, `0.0`, `0.##` (optional decimals from CLI v1.8.102), `0%`, `00:00`, `$0,000`, `0k` and the like, then a unit if any (`0.00 AU`, `0 km`) | `0` | The zeros after the point are fixed decimals (`#` trims trailing zeros, so `0.##` prints `99` as `99` and `5.7` as `5.7`), a comma groups thousands, `%` adds a percent sign, `$`, `€` or `£` leads, and `00:00` shows seconds as minutes and seconds. A `k` or `K` right after the zeros counts thousands: the number is divided by 1000 and the letter written as you wrote it (from CLI v1.8.100; before, always a lowercase `k`), so `"to": 400000` with `000K` lands on `400K`, and `"to": 400` with it lands on `0K` (a `lint` fix). Any other letter after the pattern is a unit, kept as written and never scaled (up to 12 characters, no digits; from CLI v1.8.94): `"to": 1.2` with `0.0M` shows `1.2M`. To show `400K` from `"to": 400`, write `"format": "000", "suffix": "K"`. Zeros before the point don't pad the number. |
+| `group` | `true`, `false` | `false` | From CLI v1.8.102: shorthand to enable thousands separators (`,`) even when `format` has no comma. |
+| `maxWidth` | 0.1 to 1.5 | safe width | From CLI v1.8.102: constrains the counter's fitted width as a fraction of the safe frame width. |
+| `box` | `true`, or `{ "color", "padding", "radius", "opacity" }` | none | From CLI v1.8.102: a plate behind the counter (like `text.box`), included in `lint` bounds and contrast checks. |
 | `data`, `row`, `field` | a table, its row, a field of it | none | From CLI v1.8.94: the number is that field of the row, gliding between rows as the row's track glides; no count-up (see [The film timeline](#the-film-timeline-tables-tracks-and-overlays)). |
 | `prefix`, `suffix` | up to 6 and 8 characters | none | Text around the number. |
 | `font` | `display`, `body`, `mono`, `hand` | `display` | The role whose face draws it. |
@@ -1068,10 +1516,11 @@ An arc that fills across a `0..max` scale, with markers inside that light up in 
 | `radius` | 60 to 480 | 230 | 150 to 320 reads well. |
 | `markers` | 0 to 48 (rounded) | 12 | Markers that light in turn (0 hides them). |
 | `ticks` | 0 to 180 (rounded) | 72 | The fine ticks (0 hides them). |
-| `readout` | a counter format (including `/10` denominators from CLI v1.8.101), or `false` | `0%` | The number under the dial. |
+| `readout` | a counter format (including `/10` denominators from CLI v1.8.101), or `false` | `0%` (or `0.# / <readoutScale>`) | The number under the dial. |
+| `readoutScale` | > 0 up to 1,000,000 | none | From CLI v1.8.102: displays the readout on a different scale from `max` (for example `to: 57, max: 100, readoutScale: 10` fills 57% of the ring and reads `5.7 / 10`). |
 | `label` | up to 40 characters | none | A line under the readout. |
 | `dot` | colour, or `false` | `accent` | The centre dot. |
-| `accent` | colour | `accent` | The fill and the lit markers. |
+| `accent` | colour | `accent` | The progress arc, head, and lit markers. From CLI v1.8.102, partial dials always draw their progress arc in `accent` (previously only 100% dials switched to `accent`), keep a minimum visible sweep even at small values like 7%, and light marker 0 from 4% onward. |
 
 #### `graph`: curves and charts
 
@@ -1082,13 +1531,13 @@ Two modes: easing curves in a curve editor (`curves`, morphing one into the next
 | `curves` | up to 6 ease names | none | The curves it shows, one after another. |
 | `morphAt` | beats | 1, 2, 3, ... | When each curve morphs into the next. |
 | `values` | up to 24 numbers | none | The data. |
-| `labels` | up to 24, of 14 characters | none | A label under each value. |
+| `labels` | up to 24, of 32 characters (14 before CLI v1.8.102) | none | A label under each value. |
 | `labelSize` | 8 to 80 design units | 15, grown with the chart | From CLI v1.8.100: the size of the labels under the chart; the values over the bars are a little larger, in step. Without it, a chart larger than 640 x 400 grows its words with it (by the smaller of its width over 640 and its height over 400), so a big 9:16 chart's labels stay readable; a chart at the default size draws as before. |
-| `format` | a counter's number pattern (`0.00`, `0%`, `$0,000`, `0.0k`) | `0` for whole numbers, `0.0` for others, `0,000` from 1000 | From CLI v1.8.100: how the values over the bars (or a line's last point) are written, so 3.79 can show as `3.79` with `0.00`. See the counter's `format`. |
+| `format` | a counter's number pattern (`0.00`, `0.##`, `0%`, `$0,000`, `0.0k`), or a per-value array of patterns (from CLI v1.8.102) | `0` for whole numbers, `0.##` for others, `0,000` from 1000 | From CLI v1.8.100 (per-value array and `#` optional decimals from CLI v1.8.102): how the values over the bars (or a line's last point) are written, so `format: ["0", "0.0"]` renders `[99, 5.7]` as `99` and `5.7`. See the counter's `format`. |
 | `data`, `field`, `labelField` | a table and two of its fields | none | From CLI v1.8.94: the values are `field` of every row, the labels `labelField`. |
-| `highlight` | a track's name, matching label (exact then case-insensitive), matching value, or 0-based index | none | From CLI v1.8.94 (label and value matching from CLI v1.8.101): that row's bar (or a dot on the line) and label take `accent`, gliding as a track glides. Precedence: strings check `tracks`, then exact label, then case-insensitive label; finite numbers check an exact value in `values` before falling back to a 0-based position `0..n-1` (so `highlight: 2` on `[1, 2, 3]` marks value `2` at index `1`; use a label or track when a value collides with a bar index). |
+| `highlight` | a track's name, matching label (exact then case-insensitive, matched against untruncated labels first from CLI v1.8.102), matching value, or 0-based index | none | From CLI v1.8.94 (label and value matching from CLI v1.8.101): that row's bar (or a dot on the line) and label take `accent`, gliding as a track glides. Precedence: strings check `tracks`, then exact label, then case-insensitive label; finite numbers check an exact value in `values` before falling back to a 0-based position `0..n-1` (so `highlight: 2` on `[1, 2, 3]` marks value `2` at index `1`; use a label or track when a value collides with a bar index). |
 | `yScale` | `linear`, `log` | `linear` | From CLI v1.8.101: base-10 logarithmic y-axis for positive values (`log: true` and `logScale: true` are accepted aliases), so wide spans like 17,000 vs 1,000,000 stay readable. |
-| `style` | `line`, `area`, `bars` | `line` | How values are drawn. |
+| `style` | `line`, `area`, `bars`, `blocks` (from CLI v1.8.102) | `line` | How values are drawn. `blocks` renders discrete stacked bricks/blocks per bar (`blockUnit`, `blockGap`, `blockRadius`, `blockStyle: "stack" | "drop"`). |
 | `width`, `height` | 120 to 1800, 80 to 1600 | 640, 400 | The chart's box. |
 | `draw` | `[start, end]` beats | `[0.3, 1.3]` | The line draws on, or the bars grow. |
 | `playhead` | `[start, end]` beats | none | A dot rides the curve, with a time cursor. |
@@ -1131,7 +1580,7 @@ A move arrives at **scene** beat `at` on `to`: a layer's id (its anchor at that 
 
 #### `group`
 
-`{ "kind": "group", "layers": [...] }`: up to 24 layers that share one transform (position, scale, rotation, opacity, entrances) and pass down their `feel`. Groups nest at most 3 deep, and an empty group is dropped. A `fly` takes a top-level layer, never one inside a group.
+`{ "kind": "group", "layers": [...] }`: up to 64 layers (24 before CLI v1.8.102) that share one transform (position, scale, rotation, opacity, entrances) and pass down their `feel`. Groups nest at most 3 deep, and an empty group is dropped. A `fly` takes a top-level layer, never one inside a group.
 
 #### A film that uses them
 
@@ -1215,11 +1664,11 @@ From CLI v1.8.94, for films written by hand (`5am motion generate` does not writ
 |---|---|---|
 | `data` | `{ "<table>": [ { "<field>": text or number, ... }, ... ] }` | Up to 8 tables of up to 64 rows and 16 fields. |
 | `tracks` | `{ "<track>": a Num, or { "at", "glide", "ease", "swap" } }` | Up to 16 numbers on the film's clock. A Num's keyframe beats are film beats (the `hold` ease steps). In the step form row `i` lands on film beat `at[i]` (0 before `at[0]`), gliding into it over the `glide` beats before (0 to 16, eased by `ease`, default `inOut`), so its value is fractional while it glides. `swap` (from CLI v1.8.94) says when words bound to the track change: `land` (the default) as the row lands, or `glide` as its glide starts, so the words, a list and a counter all move together. |
-| `overlays` | layers, up to 12 | Drawn over every scene and its transition, outside the camera, under the HUD and the mark. Their `start`, `end` and keyframes are film beats (default: the whole film). Any kind but `group`, `video` and `cursor`. |
+| `overlays` | layers, up to 24 (12 before CLI v1.8.102) | Drawn over every scene and its transition, outside the camera, under the HUD and the mark. Their `start`, `end` and keyframes are film beats (default: the whole film). Any kind but `group`, `video` and `cursor`. |
 
 **A track in any value.** Anywhere a *Num* goes, `{ "track": "<track>", "scale": 1, "offset": 0 }` is the track's value times `scale` plus `offset`, read on the film's clock: `"x": { "track": "progress" }`, a camera's `zoom`.
 
-**Films written by hand, in short:** `data`, `tracks`, `overlays`, `list`, `bar` and `drawing` are not taught to `5am motion generate` yet.
+**Films written by hand, in short:** `data`, `tracks`, `overlays`, `list`, `bar`, `drawing`, `webgl`, `anchors`, and `anchorsSrc` are not taught to `5am motion generate` yet.
 
 **A table on a layer.** `data` names a table and `row` the row to show: a track's name, or a row number. Then:
 
@@ -1348,7 +1797,7 @@ A film can show your own photos and video clips. Each is listed once in a table 
 | `width`, `height` | pixels, as displayed (after EXIF rotation) (**required**) | The photo's shape, which sets its box. |
 | `description` | up to 400 characters | What it shows, for the model to cast it by. |
 
-**`clips`**, up to 4, are listed the same way (`v1`, `v2`, ...), plus `duration` (seconds, **required**) and `audio` (`true` when it has a sound track; a clip without one cannot play sound). `width` and `height` are its size after rotation, and `poster` a still shown until its first frame decodes. Clips are a cast of their own: a photo set, a photo morph or a `mark` never shows one.
+**`clips`**, up to 12 (4 before CLI v1.8.102), are listed the same way (`v1`, `v2`, ...), plus `duration` (seconds) and `audio` (`true` when it has a sound track; a clip without one cannot play sound). `width` and `height` are its size after rotation, and `poster` a still shown until its first frame decodes. From CLI v1.8.102, local `file:` clips may omit `width`, `height`, and `duration` (auto-probed via `ffprobe`), and missing `file:` paths are caught by `lint --strict`. Clips are a cast of their own: a photo set, a photo morph or a `mark` never shows one.
 
 #### `image`: one photo
 
@@ -1370,6 +1819,7 @@ A photo (or a photo set) that covers the whole frame is the scene's backdrop: wo
 | `amount` | *Num*, 0 to 1 | 1 | How much of the grade: `[[1, 0], [3, 1, "inOut"]]` relights it on screen. |
 | `frame` | `{ "at", "mat", "molding", "matColor", "color" }`, or `true` | none | A framed print: from scene beat `at` a mat (0 to 400 units, `matColor` default `paper`) and a molding (0 to 200, `color` default `ink`) grow out of the photo's edge. |
 | `shadow` | `true`, `false` | `true` | A soft shadow. |
+| `pixelated` | `true`, `false` | `false` | From CLI v1.8.102: nearest-neighbor scaling (`imageSmoothingEnabled = false`) for crisp pixel art and retro sprites. |
 
 #### `photos`: a photo set
 
@@ -1399,7 +1849,7 @@ A clip playing in a box like an image or, with `bleed`, filling the frame as the
 | `volume` | 0 to 1 | muted | The clip's own sound; leave it out and the clip is silent under the music. |
 | `bleed` | `true`, `false` | `false` | Fills the whole frame (then no box, radius, frame or shadow). |
 | `scrim` | 0 to 1 | none | Lays the scene's background over full-frame footage so words on it read (0.3 to 0.5). |
-| `width`, `height`, `fit`, `radius`, `focus`, `zoom`, `grade`, `amount`, `frame`, `shadow` | as for `image` | | A clip in a box; with `bleed`, only `fit`, `focus`, `zoom`, `grade` and `amount` apply. |
+| `width`, `height`, `fit`, `radius`, `focus`, `zoom`, `grade`, `amount`, `frame`, `shadow`, `pixelated` | as for `image` | | A clip in a box; with `bleed`, only `fit`, `focus`, `zoom`, `grade`, `amount`, and `pixelated` apply. |
 
 A clip that opens its scene is revealed by the scene's transition, so it needs no `enter` of its own, and a video cannot leave a `trail`.
 
@@ -1466,9 +1916,9 @@ The engine turns any JSON into a film it can render and never fails on a documen
 - **Unknown fields are dropped.** A misspelt field (`"szie": 90`) does nothing. From CLI v1.8.94 `lint` lists it under `unknown`, with the field meant, and `--strict` fails on it; before, check names against the tables above.
 - **Unknown values are dropped or replaced by the default:** a kind, a transition, a colour or a font with a warning; an ease (except in a graph's `curves`), a palette name or a mesh shape without one. A layer that cannot draw without one is dropped: text without `text`, a counter without `to`, a graph with neither `curves` nor `values`, a pill without states, a cursor without moves, rings without rows, lines without a `pattern`, a figure without a `figure`, a picture whose photo or clip is not in the film's tables.
 - **Numbers are clamped** to their field's range. A plain number field says so in a warning, but a number in keys or an oscillator's `amp`, a `[start, end]` pair and an `[x, y]` target are clamped without one: check those against the tables. A pair whose end is not after its start becomes `[start, start + 0.5]`.
-- **Beats are rescaled** when the scenes do not add up to the film's beats, with a warning.
-- **Limits:** 48 scenes (24 before CLI v1.8.4), 24 layers a scene, groups 3 deep, 32 keyframes a value, 12 photos and 4 clips; the rest is dropped.
-- **Plain-language names** are read as the engine's: `chart` as `graph`, `button` as `pill`, `photo` as `image`, `clip` as `video`, `skottie` as `lottie` (from CLI v1.7.0), `magic-move` as `morph`, `ease-in-out` as `inOut` (in keys), `typewriter` as `type`, `slide-left` as `from-right`, `calm` as `smooth`. They are there for the model; write the names in the tables.
+- **Beats are rescaled** only when hand-authored scene totals fall outside the valid tempo window (from CLI v1.8.102, fractional-bar hand-authored totals whose implied BPM sits within `84..160` and within 4.5 BPM of `tempo` are kept as written; when rescaled, the warning names the non-bar scenes).
+- **Limits:** 48 scenes (24 before CLI v1.8.4), 64 layers a scene (24 before CLI v1.8.102), 24 overlays (12 before CLI v1.8.102), groups 3 deep, 32 keyframes a value, 12 photos and 12 clips (4 before CLI v1.8.102); the rest is dropped.
+- **Plain-language names** are read as the engine's: `chart` as `graph`, `button` as `pill`, `photo` as `image`, `clip` as `video`, `skottie` as `lottie` (from CLI v1.7.0), `three` / `threejs` as `webgl` (from CLI v1.8.102), `magic-move` as `morph`, `ease-in-out` as `inOut` (in keys), `typewriter` as `type`, `slide-left` as `from-right`, `calm` as `smooth`. They are there for the model; write the names in the tables.
 
 `5am motion lint` prints the repairs that warn under `warnings` (not the silent ones above), and the layout problems left under `issues` (`fix` or `note`): text on screen too briefly to read, text under 3:1 contrast, big type that wraps past 3 lines, words that collide or crowd, words past the frame's edge (or pushed past it by a camera zoom), words that run into a photo, clip, shape, pill or dial, letters that drop through the words above them, a `morph` with no shared id, a `fly` or `flood` naming a missing layer, a click that changes nothing, words on full-frame footage without a scrim, words on the chapter scrubber, a face that cannot draw its text, more scenes than the eye can follow, and (from CLI v1.8.95) a layer drawn in nearly its scene's own background color, so it can hardly be seen: a ribbon, a progress bar, a list, a drawing, a soundwave or particles that look the same as the background, or lines, a grid or 3D points in exactly its color (faint textures are fine). Hue counts, so an orange bar on a cyan scene of the same lightness reads, and a layer's opacity is never held against it. A film with fixes left still renders. `lint` changes nothing; `generate` and `revise` also tidy what the model wrote (words moved clear of photos, clicks snapped to their changes, and from CLI v1.7.0 Lottie loops paced).
 
