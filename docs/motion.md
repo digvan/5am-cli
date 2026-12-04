@@ -38,7 +38,7 @@ Skia isn't installed: <reason>. Run `5am update --runtime-only` again, or render
 
 Fix the reason and run `5am update --runtime-only` again. Nothing switches to Chrome on its own.
 
-**Chrome is the fallback — and required for `webgl` layers.** `--engine chrome` on `stills`, `sheet` and `render`, or `FIVEAM_MOTION_ENGINE=chrome` for every command (the flag wins), draws with headless Chrome instead, as CLI v1.6.2 and earlier did. `skia` and `chrome` are the only engines. From CLI v1.8.102, [`webgl`](#webgl-3d-and-threejs-scenes) layers **do not run on Skia** (Skia is a 2D CPU canvas with no WebGL2 context): when a film includes a `webgl` layer, the CLI automatically switches that render to headless Chrome WebGL2 (using GPU when available, or SwiftShader on CPU-only machines) — including when `FIVEAM_MOTION_ENGINE=skia` is set in workflow environments. Only passing `--engine skia` explicitly refuses the render with an actionable error. If you need a Skia-only 3D render with no Chrome, use [`mesh`](#mesh-3d-point-clouds-voxels-and-models) instead:
+**Chrome is the fallback — and required for `webgl` layers.** `--engine chrome` on `stills`, `sheet` and `render`, or `FIVEAM_MOTION_ENGINE=chrome` for every command (the flag wins), draws with headless Chrome instead, as CLI v1.6.2 and earlier did. `skia` and `chrome` are the only engines. From CLI v1.8.103, [`webgl`](#webgl-3d-and-threejs-scenes) layers **do not run on Skia** (Skia is a 2D CPU canvas with no WebGL2 context): when a film includes a `webgl` layer, the CLI automatically switches that render to headless Chrome WebGL2 (using GPU when available, or SwiftShader on CPU-only machines) — including when `FIVEAM_MOTION_ENGINE=skia` is set in workflow environments. Only passing `--engine skia` explicitly refuses the render with an actionable error. If you need a Skia-only 3D render with no Chrome, use [`mesh`](#mesh-3d-point-clouds-voxels-and-models) instead:
 
 | Layer kind | What it uses | Runs on Skia? | Runs on Chrome? |
 |---|---|---|---|
@@ -92,7 +92,7 @@ On AI credits, each model call first reserves the most it could cost and then se
 
 ## Sample films
 
-Four showcase films, each with its MotionDoc and a contact sheet, are in [`examples/motion/`](../examples/motion/README.md). The three specs below, from CLI v1.8.102, show the 3D and WebGL layers; copy them as they are. Every one passes `5am motion lint --strict`.
+Four showcase films, each with its MotionDoc and a contact sheet, are in [`examples/motion/`](../examples/motion/README.md). The three specs below, `mesh-voxels` from CLI v1.8.102 and the two `webgl` films from CLI v1.8.103, show the 3D and WebGL layers; copy them as they are. Every one passes `5am motion lint --strict`.
 
 ### Example: Pure-2D shaded 3D voxels (`mesh`)
 
@@ -211,7 +211,7 @@ Save as `mesh-voxels.motion.json`:
 
 ### Example: Declarative Three.js 3D bars (`webgl`)
 
-From CLI v1.8.102. Uses `kind: "webgl"` with a pure-JSON `scene` (`camera`, `lights`, a wireframe `plane`, and `instancedBoxes` rendered via `THREE.InstancedMesh`). Each bar's height and position animate on the beat clock while exporting live screen-space anchors (`stage:q1` through `stage:q4`) for crisp 2D labels. Automatically routes to headless Chrome WebGL2 (with SwiftShader fallback when no GPU is present).
+From CLI v1.8.103. Uses `kind: "webgl"` with a pure-JSON `scene` (`camera`, `lights`, a wireframe `plane`, and `instancedBoxes` rendered via `THREE.InstancedMesh`). Each bar's height and position animate on the beat clock while exporting live screen-space anchors (`stage:q1` through `stage:q4`) for crisp 2D labels. Automatically routes to headless Chrome WebGL2 (with SwiftShader fallback when no GPU is present).
 
 Watch it with sound: [MP4, 0.9 MB](https://assets.5am.app/blog-assets/cli-motion-webgl-bars.mp4).
 
@@ -319,7 +319,7 @@ Save as `webgl-bars.motion.json`:
 
 ### Example: Custom Three.js script with live anchors (`webgl` and `.mjs`)
 
-From CLI v1.8.102. Pairs `"units": "screen"` (`0..1` coordinates) with a CLI-local ES module (`"script": "file:scenes/neon_pillars.mjs"`) that runs inside an isolated WebGL2 sandbox on Motion's exact frame clock. The script exports `setup(THREE, info)` and `draw(state, frame)` and calls `project([x, y, z])` to publish live 2D anchors (`stage:a`, `stage:b`, `stage:c`) for Motion's 2D text layers.
+From CLI v1.8.103. Pairs `"units": "screen"` (`0..1` coordinates) with a CLI-local ES module (`"script": "file:scenes/neon_pillars.mjs"`) that runs inside an isolated WebGL2 sandbox on Motion's exact frame clock. The script exports `setup(THREE, info)` and `draw(state, frame)` and calls `project([x, y, z])` to publish live 2D anchors (`stage:a`, `stage:b`, `stage:c`) for Motion's 2D text layers.
 
 Watch it with sound: [MP4, 2.7 MB](https://assets.5am.app/blog-assets/cli-motion-webgl-script-pillars.mp4).
 
@@ -1270,7 +1270,7 @@ A turning 3D form drawn as points, wires, both, or (from CLI v1.8.102) depth-sor
 
 #### `webgl`: 3D and Three.js scenes
 
-From CLI v1.8.102 (aliases: `three`, `threejs`, `canvas`). A native Three.js / WebGL2 (or custom 2D `<canvas>`) layer drawn in the same frame pass and on the same beat/second clock as Motion's kinetic type, charts, and score, with no external headless-Chrome mp4 capture pipeline required. Films containing a `webgl` layer automatically route to headless Chrome's WebGL2 renderer (with SwiftShader software fallback when no GPU is present) unless `--engine skia` is explicitly forced.
+From CLI v1.8.103 (aliases: `three`, `threejs`, `canvas`; v1.8.102 shipped without the file this layer loads, so its renders fail). A native Three.js / WebGL2 (or custom 2D `<canvas>`) layer drawn in the same frame pass and on the same beat/second clock as Motion's kinetic type, charts, and score, with no external headless-Chrome mp4 capture pipeline required. Films containing a `webgl` layer automatically route to headless Chrome's WebGL2 renderer (with SwiftShader software fallback when no GPU is present) unless `--engine skia` is explicitly forced.
 
 Two authoring modes:
 
@@ -1918,7 +1918,7 @@ The engine turns any JSON into a film it can render and never fails on a documen
 - **Numbers are clamped** to their field's range. A plain number field says so in a warning, but a number in keys or an oscillator's `amp`, a `[start, end]` pair and an `[x, y]` target are clamped without one: check those against the tables. A pair whose end is not after its start becomes `[start, start + 0.5]`.
 - **Beats are rescaled** only when hand-authored scene totals fall outside the valid tempo window (from CLI v1.8.102, fractional-bar hand-authored totals whose implied BPM sits within `84..160` and within 4.5 BPM of `tempo` are kept as written; when rescaled, the warning names the non-bar scenes).
 - **Limits:** 48 scenes (24 before CLI v1.8.4), 64 layers a scene (24 before CLI v1.8.102), 24 overlays (12 before CLI v1.8.102), groups 3 deep, 32 keyframes a value, 12 photos and 12 clips (4 before CLI v1.8.102); the rest is dropped.
-- **Plain-language names** are read as the engine's: `chart` as `graph`, `button` as `pill`, `photo` as `image`, `clip` as `video`, `skottie` as `lottie` (from CLI v1.7.0), `three` / `threejs` as `webgl` (from CLI v1.8.102), `magic-move` as `morph`, `ease-in-out` as `inOut` (in keys), `typewriter` as `type`, `slide-left` as `from-right`, `calm` as `smooth`. They are there for the model; write the names in the tables.
+- **Plain-language names** are read as the engine's: `chart` as `graph`, `button` as `pill`, `photo` as `image`, `clip` as `video`, `skottie` as `lottie` (from CLI v1.7.0), `three` / `threejs` as `webgl` (from CLI v1.8.103), `magic-move` as `morph`, `ease-in-out` as `inOut` (in keys), `typewriter` as `type`, `slide-left` as `from-right`, `calm` as `smooth`. They are there for the model; write the names in the tables.
 
 `5am motion lint` prints the repairs that warn under `warnings` (not the silent ones above), and the layout problems left under `issues` (`fix` or `note`): text on screen too briefly to read, text under 3:1 contrast, big type that wraps past 3 lines, words that collide or crowd, words past the frame's edge (or pushed past it by a camera zoom), words that run into a photo, clip, shape, pill or dial, letters that drop through the words above them, a `morph` with no shared id, a `fly` or `flood` naming a missing layer, a click that changes nothing, words on full-frame footage without a scrim, words on the chapter scrubber, a face that cannot draw its text, more scenes than the eye can follow, and (from CLI v1.8.95) a layer drawn in nearly its scene's own background color, so it can hardly be seen: a ribbon, a progress bar, a list, a drawing, a soundwave or particles that look the same as the background, or lines, a grid or 3D points in exactly its color (faint textures are fine). Hue counts, so an orange bar on a cyan scene of the same lightness reads, and a layer's opacity is never held against it. A film with fixes left still renders. `lint` changes nothing; `generate` and `revise` also tidy what the model wrote (words moved clear of photos, clicks snapped to their changes, and from CLI v1.7.0 Lottie loops paced).
 
