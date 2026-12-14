@@ -637,7 +637,7 @@ From CLI v1.8.92. For a show you subscribe to (on [Episode Clips](https://5am.ap
 ### `lint`
 
 ```sh
-5am motion lint film.motion.json [--format 9:16] [--duration 12] [--fps 30] [--resolution 1440p] [--strict]
+5am motion lint film.motion.json [--format 9:16] [--duration 12] [--fps 30] [--resolution 1440p] [--strict] [--qa]
 ```
 
 Free and offline. It prints:
@@ -662,6 +662,8 @@ From CLI v1.8.102, `lint` also checks:
 - **Non-cascading column shifts:** when three or more stacked layers collide, suggests cumulative shifts that resolve the whole stack together and notes when a shift reaches the frame edge or a neighbour.
 - **Headline wraps and shrink scaling (`note`):** reports when a headline at `size >= 40` wraps to 2+ lines (using the real font metrics) or when `fit: "shrink"` scales text down below 98%.
 - **Watermark safe area (`fix`/`note`):** flags layers overlapping the reserved "Made with 5AM.app" corner box (respecting `watermarkCorner`).
+
+From CLI v1.8.104, pass `--qa` to render a temporary 12-frame contact sheet and run automated visual QA via `gemini-decision-1`, adding `visual_qa` (calibrated defect probabilities for clipped text, overlapping layers, weak contrast, blank frames, and a 0–3 composition score) to the JSON output. Without `--qa`, `lint` stays free and offline.
 
 It exits 0 even with issues; read `fixes`. With `--strict` (from CLI v1.8.94; also on `inspect` and `render`) it prints the same and exits 3 when there is any unknown field, any warning or any `fix` issue, so a script stops before an export of a film that is not what you wrote. A `note` passes.
 
