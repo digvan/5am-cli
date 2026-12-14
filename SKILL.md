@@ -106,7 +106,7 @@ Mint tokens in the web UI: **Settings → CLI Access Tokens → Generate token**
 
 ```sh
 5am albums list                                    # albums OWNED by the user — JSON array of every one
-5am albums list --search trip --limit 50           # one page: {total, offset, next_offset, albums}; --offset <next_offset> for more
+5am albums list --search trip --limit 50           # one page (--search: name, description or location): {total, offset, next_offset, albums}; --offset <next_offset> for more
 5am albums list-shared                             # albums shared WITH the user by others (with price, payment status, access)
 5am albums get <albumId>
 5am albums create --name "Trip 2026" --description "..."
@@ -256,6 +256,16 @@ Sharing nuances:
 5am media public-link draft <mediaId> [--notes "show notes..."|--notes-file notes.txt] [--apply]   # Gemini writes headline, description, body (300+ chars) ABOUT the episode/show (source link + notes; the clip is only the teaser); --apply saves (never publishes); spends Gemini access
 5am media public-link publish <mediaId> [--slug rust-for-python-devs]   # needs headline >= 10, description >= 40; indexable (sitemap, no noindex) whatever the body, which is optional (`indexable` in the answer); slug_taken -> pick another --slug
 5am media public-link unpublish <mediaId>            # leaves search again; the slug is kept, so publishing again restores the URL
+
+# Publish a library video directly to a connected YouTube channel (From CLI v1.8.104).
+# Multi-channel aware: connect channels at https://5am.app/settings, list them with
+# --list-channels, and pick one with --channel <id|@handle|title> (defaults to default channel).
+# Library mediaId only (upload local files first with `5am media upload`).
+# Defaults to --privacy private; vertical clips <= 180s auto-detect as Shorts unless --short/--no-short.
+5am media publish --youtube --list-channels
+5am media publish <mediaId> --youtube --title "Launch clip" --dry-run
+5am media publish <mediaId> --youtube --channel @mychannel --title "Launch clip" --description "Demo" --tags "demo,launch" --privacy private
+5am media publish <mediaId> --youtube --title "Scheduled drop" --publish-at 2026-12-20T18:00:00Z --no-wait
 
 # AI video editing. Two DIFFERENT jobs — see the sections further down.
 #   clips     → N standalone shorts from one video (subtitles, titles, 9:16)
@@ -466,7 +476,7 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 
 ### Gemini image models (Nano Banana) — `media generate image`
 
-The Gemini provider supports all three native image models via `--model`.
+The Gemini provider supports the native image models below via `--model`.
 Default (when `--model` is omitted) is `gemini-3.1-flash-image`. The model is
 **validated** — an unsupported value exits `3` with the accepted list.
 
@@ -475,21 +485,40 @@ Default (when `--model` is omitted) is `gemini-3.1-flash-image`. The model is
 | `gemini-2.5-flash-image`           | Nano Banana     | Fastest/cheapest. Fixed 1024px — `--resolution` is ignored.                    |
 | `gemini-3.1-flash-image` (default) | Nano Banana 2   | Speed/cost balance. Adds 512px + extra aspect ratios + image-search grounding. |
 | `gemini-3-pro-image`               | Nano Banana Pro | Professional output, advanced "thinking", up to 4K.                            |
+| `gemini-nano-banana-3`             | Nano Banana 3   | From CLI v1.8.104. Interactions API; 1K–8K; `--background`; `--thinking`; `--task` (`upscale`, `svg_layering`); `--mask`; `--video`; `--media-resolution`; `--grounding-images`; multi-layer & SVG outputs. |
 
 Optional generation controls (**Gemini provider only** — the OpenAI provider
 ignores all of them):
 
 - `--aspect-ratio <ratio>` — `1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`,
-  `9:16`, `16:9`, `21:9` (and `1:4`/`4:1`/`1:8`/`8:1` on `gemini-3.1-flash-image`).
+  `9:16`, `16:9`, `21:9` (and `1:4`/`4:1`/`1:8`/`8:1` on `gemini-3.1-flash-image` and `gemini-nano-banana-3`).
 - `--resolution <size>` — `512` (3.1 Flash only), `1K`, `2K`, `4K`. Uppercase
   `K`. 3.x models only; `gemini-2.5-flash-image` ignores it (always 1024px).
+  `gemini-nano-banana-3` takes `1K` (default), `2K`, `4K` or `8K` and refuses `512`
+  (or `2K`/`4K`/`8K` for `--task upscale`).
+- `--background <mode>` — From CLI v1.8.104 (`gemini-nano-banana-3` only):
+  `auto`, `transparent` (native RGBA PNG), or `opaque`. Refused on other models.
+- `--thinking <level>` — From CLI v1.8.104 (`gemini-nano-banana-3` only):
+  `minimal`, `medium`, or `high` reasoning effort. Refused on other models.
+- `--task <task>` — From CLI v1.8.104 (`gemini-nano-banana-3` only):
+  `upscale` (direct 2K/4K/8K upsampling of 1–14 `--image` inputs, omit `--prompt`,
+  0 thinking tokens) or `svg_layering` (editable layered `.svg` + free flattened
+  `.png` preview). Refused on other models.
+- `--mask <path>` — From CLI v1.8.104 (`gemini-nano-banana-3` only): lossless
+  binary `.png` mask (white=edit, black=keep) paired with the first `--image`
+  as `base_image` (opaque ≤2K; omit 4K/8K). Refused on other models.
+- `--media-resolution <level>` — From CLI v1.8.104 (`gemini-nano-banana-3` only):
+  `low`, `medium`, `high`, or `ultra_high` per-reference input token budget.
 - `--image <path>` — **repeatable** reference/input image for editing,
-  composition, or style transfer (up to 14 on 3.x). Must be `.png`,
+  composition, or style transfer (up to 14 on 3.x / Nano Banana 3). Must be `.png`,
   `.jpg`/`.jpeg`, or `.webp`; a bad type exits `3`.
+- `--video <path>` — From CLI v1.8.104 (`gemini-nano-banana-3` only):
+  **repeatable** reference/input video (`.mp4`/`.mov`/`.webm`, up to 10).
 - `--grounding` — enable Google Search grounding (web) so the image reflects
   real-time facts (weather, scores, current events).
 - `--grounding-images` — additionally use web image-search results as visual
-  context. **Only honored by `gemini-3.1-flash-image`.** Implies `--grounding`.
+  context. Supported by `gemini-3.1-flash-image` and (From CLI v1.8.104)
+  `gemini-nano-banana-3`. Implies `--grounding`.
 
 ```sh
 # Pick a model
@@ -699,7 +728,7 @@ https://5am.app/cli/docs/vedl.
                                                                   # → Final Cut Pro project (FCPXML 1.10, Resolve opens it) + .srt; the clip fee
 
 5am media edit sample [dir]                  # sample.vedl + an 8 s test video (ffmpeg only, no login)
-5am media edit check talk.vedl [--pretty]    # every parse error on its line, then the media; exit 3 if it would not render
+5am media edit check talk.vedl [--pretty] [--qa]    # every parse error on its line, then the media; exit 3 if it would not render; --qa (v1.8.104) runs visual QA on a contact sheet
 5am media edit ops --pretty                  # every op, one line each (offline)
 5am media edit ops card                      # one op as JSON: args, options, values, ranges, a line that parses
 5am media edit inspect talk.vedl --pretty    # the timeline a render builds, in seconds and frames; renders nothing
@@ -1115,6 +1144,7 @@ error}`).
 5am motion podcast pause --feed <show>                              # resume --feed <show>; unsubscribe --feed <show> --yes removes it
 5am motion lint coffee-v2.motion.json
 5am motion lint coffee-v2.motion.json --strict      # from CLI v1.8.94: exit 3 on any unknown field, warning or fix
+5am motion lint coffee-v2.motion.json --qa          # from CLI v1.8.104: render a temp contact sheet and run visual QA (gemini-decision-1)
 5am motion inspect coffee-v2.motion.json            # from CLI v1.8.94: each scene's beats, seconds and frames
 5am motion inspect coffee-v2.motion.json --times 2,4.5   # every layer's pixels, visibility and text lines there
 5am motion sheet coffee-v2.motion.json -o coffee.png --count 24
@@ -2850,7 +2880,7 @@ jq -r '.prospects[] | "\(.status)\t\(.name)\t\(.sheet)"' prepare.json
 - **Skills enabled via `--skills` flag use defaults.** If the user wants per-skill config (e.g., a skill that takes its own API key, model, or limits), use `--from-file`.
 - **The CLI does not bundle a tunnel.** `webhooks listen` requires the user to run `ngrok`, `cloudflared`, or equivalent in another terminal first.
 - **For generation commands requiring a stored provider key, configure `5am keys set <provider>` first.** `media image-edit generate` uses the normal Gemini access flow (including AI credits), so do not assume a stored key is its only option. A missing key surfaces as a 4xx (exit 3), not a 5xx.
-- **`media generate image --model` is validated against the three Gemini image models** (`gemini-3.1-flash-image` default, `gemini-2.5-flash-image`, `gemini-3-pro-image`); anything else exits `3` with the accepted list. The `--aspect-ratio`, `--resolution`, `--image`, `--grounding`, and `--grounding-images` flags are **Gemini-only** (the OpenAI provider ignores them). `--resolution` is honored only by the 3.x models — `gemini-2.5-flash-image` is fixed at 1024px — and `--grounding-images` only by `gemini-3.1-flash-image`.
+- **`media generate image --model` is validated against the supported Gemini image models** (`gemini-3.1-flash-image` default, `gemini-2.5-flash-image`, `gemini-3-pro-image`, `gemini-nano-banana-3`); anything else exits `3` with the accepted list. The `--aspect-ratio`, `--resolution`, `--background`, `--thinking`, `--task`, `--mask`, `--media-resolution`, `--image`, `--video`, `--grounding`, and `--grounding-images` flags are **Gemini-only** (the OpenAI provider ignores them). `--resolution` is honored only by the 3.x models and `gemini-nano-banana-3` (`1K`/`2K`/`4K`/`8K`) — `gemini-2.5-flash-image` is fixed at 1024px — `--background`, `--thinking`, `--task`, `--mask`, `--media-resolution`, and `--video` only by `gemini-nano-banana-3`, and `--grounding-images` by `gemini-3.1-flash-image` and `gemini-nano-banana-3`.
 - **`local_ffmpeg` args must be a JSON array of strings**, not a single space-separated string. `{"args": ["-i", "in.mp4", "out.mp3"]}` works; `{"args": "-i in.mp4 out.mp3"}` is rejected with a hint. Pass each token as its own array element so filenames with spaces are preserved.
 - **`5am media generate video` defaults to `gemini-omni-1.2-flash` and also accepts `gemini-omni-1.1-flash` (from CLI v1.8.97; earlier releases default to 1.1)** (the Veo 3.1 previews retired on 2026-10-22). A retired `veo-*` `--model` is mapped to the default with a stderr note; any other value exits `3`. `--duration` must be a whole second from 3 to 15 (8 default; 3 to 10 with `--last-frame` and as the length `--extend` adds; 4, 6, 8 or 10 on 1.1); `--last-frame` requires `--image`; `--reference-image` takes up to 6 and cannot combine with `--image`/`--last-frame`; all are rejected before any API call. A call is synchronous and takes about half a minute at 720p; for longer videos generate several clips and `5am media concat` them.
 - **`5am media concat` needs ≥2 clips and a local ffmpeg.** Same `--ffmpeg`→`$FFMPEG`→PATH resolution and install-hint behavior as `media visualize`. Default is stream-copy with an **automatic re-encode fallback** (it logs `stream-copy concat failed, retrying with re-encode...` to stderr and retries) — so a `copy`-vs-`reencode` result in the JSON `mode` field tells you which path ran. `--audio` muxes a track over the joined video with `-shortest`, so output length is the shorter of video/audio.
