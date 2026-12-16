@@ -93,6 +93,8 @@ Base URL override (default is baked in at build time):
 FIVEAM_BASE_URL=http://localhost:8080 5am whoami
 ```
 
+Signed-out mode (From CLI v1.8.105): pass `--signed-out` (or `FIVEAM_SIGNED_OUT=1`) on any command — including `5am --signed-out mcp` — to ignore saved logins, token env vars, AI credits, and saved/environment Gemini or OpenAI credentials (`GEMINI_API_KEY`, `GOOGLE_GEMINI_BASE_URL`, `OPENAI_API_KEY`) for that run without logging out.
+
 Mint tokens in the web UI: **Settings → CLI Access Tokens → Generate token**. Scopes are `read`, `write`, `admin`. Token is shown once.
 
 ## Account
@@ -266,6 +268,11 @@ Sharing nuances:
 5am media publish <mediaId> --youtube --title "Launch clip" --dry-run
 5am media publish <mediaId> --youtube --channel @mychannel --title "Launch clip" --description "Demo" --tags "demo,launch" --privacy private
 5am media publish <mediaId> --youtube --title "Scheduled drop" --publish-at 2026-12-20T18:00:00Z --no-wait
+
+# Publish a library photo or video (Reel) directly to a connected Instagram Business/Creator account (From CLI v1.8.105).
+# Library mediaId only (upload local files first with `5am media upload`).
+5am media publish <mediaId> --instagram --caption "New 3D cartoon" --tags "storybook,5am" --dry-run
+5am media publish <mediaId> --instagram --caption-file ./caption.txt --share-to-feed=true
 
 # AI video editing. Two DIFFERENT jobs — see the sections further down.
 #   clips     → N standalone shorts from one video (subtitles, titles, 9:16)
@@ -469,7 +476,11 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 ```sh
 5am media generate image --prompt "a cybernetic owl" --provider gemini --output owl.png
 5am media generate video --prompt "a flowing river in autumn" --output river.mp4
-5am media generate music --prompt "lo-fi hip hop for studying" --output chill.mp3
+5am media generate music --prompt "lo-fi hip hop for studying" -o chill.mp3
+# From CLI v1.8.105: --engine auto (default: Lyria signed in, free local studio signed out), local, or lyria.
+# Local styles: melodic-house, progressive-house, tech-house, classic-house, classical-piano, classical-violin, classical-cello, classical-guitar.
+5am media generate music --prompt "warm melodic house for travel reel" --engine local --duration 30 -o bed.mp3
+5am media generate music --engine local --style classical-piano --key Dm --bpm 68 --duration 20 --synth -o piano.wav
 5am media generate audio --text "Hello, I am your AI assistant" --voice Puck --output hello.wav
 5am media generate text --prompt "Write 3 b-roll scene ideas, one per line"   # → stdout
 ```
@@ -719,9 +730,9 @@ https://5am.app/cli/docs/vedl.
 
 5am media transcribe talk.mp4                                     # → talk.transcript.json (or --format srt|vtt)
 5am media edit generate --transcript talk.transcript.json --source talk.mp4 -o talk.vedl
-5am media edit render talk.vedl --output cut.mp4 [--aspect 9:16] [--transcript talk.transcript.json] [--upload-album <id|name>]
-5am media edit render talk.vedl --output draft.mp4 --draft        # free, with the "Powered by 5AM" mark
-5am media edit render talk.vedl --output cut.mp4 --dry-run        # the export's price and whether it can be paid; renders nothing
+5am media edit render talk.vedl -o cut.mp4 [--aspect 9:16] [--fit contain|cover|blur] [--transcript talk.transcript.json] [--upload-album <id|name>]
+5am media edit render talk.vedl -o draft.mp4 --draft              # free, with the "Powered by 5AM" mark
+5am media edit render talk.vedl -o cut.mp4 --dry-run              # the export's price and whether it can be paid; renders nothing
 5am media edit finalize [id]                                      # pay for and deliver an export whose fee was refused
 5am media edit export talk.vedl --new-album "Edit sources"        # → web video-editor project (login required)
 5am media edit export-fcpxml clip-01.vedl -o clip-01.fcpxml [--include-media media] [--dry-run]
@@ -731,10 +742,10 @@ https://5am.app/cli/docs/vedl.
 5am media edit check talk.vedl [--pretty] [--qa]    # every parse error on its line, then the media; exit 3 if it would not render; --qa (v1.8.104) runs visual QA on a contact sheet
 5am media edit ops --pretty                  # every op, one line each (offline)
 5am media edit ops card                      # one op as JSON: args, options, values, ranges, a line that parses
-5am media edit inspect talk.vedl --pretty    # the timeline a render builds, in seconds and frames; renders nothing
+5am media edit inspect talk.vedl [--fit blur] --pretty   # the timeline a render builds, in seconds and frames; renders nothing (snake_case captions/normalize JSON from v1.8.105)
 5am media edit sheet talk.vedl -o sheet.jpg  # labelled contact sheet of the key frames, as render draws them
-5am media edit stills talk.vedl --out-dir stills [--times 2,7.5]   # chosen frames as JPEGs
-5am media edit measure cut.mp4 --doc talk.vedl [--strict]          # check the render against its document
+5am media edit stills talk.vedl -o stills [--times 2,7.5]        # chosen frames as JPEGs (-o shorthand for --out-dir from v1.8.105; -o also works on media concat and media generate)
+5am media edit measure cut.mp4 --doc talk.vedl [--fit contain|cover|blur] [--strict]  # check the render against its document (--fit from v1.8.105)
 5am media edit tighten talk.vedl --transcript talk.transcript.json -o tight.vedl [--preset natural|tight] [--dry-run]
                                              # take the quiet pauses and fillers out (join=tight pieces)
 5am media sync program.wav cam-wide.mp4 cam-ali.mp4 [--wide cam-wide] [--names wide,ali] [--script talk.vedl [--dry-run]]
