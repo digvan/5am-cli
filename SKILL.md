@@ -260,7 +260,7 @@ Sharing nuances:
 5am media public-link unpublish <mediaId>            # leaves search again; the slug is kept, so publishing again restores the URL
 
 # Publish a library video directly to a connected YouTube channel (From CLI v1.8.104).
-# Multi-channel aware: connect channels at https://5am.app/settings, list them with
+# Multi-channel aware: connect channels at https://5am.app/settings#youtube, list them with
 # --list-channels, and pick one with --channel <id|@handle|title> (defaults to default channel).
 # Library mediaId only (upload local files first with `5am media upload`).
 # Defaults to --privacy private; vertical clips <= 180s auto-detect as Shorts unless --short/--no-short.
@@ -270,6 +270,7 @@ Sharing nuances:
 5am media publish <mediaId> --youtube --title "Scheduled drop" --publish-at 2026-12-20T18:00:00Z --no-wait
 
 # Publish a library photo or video (Reel) directly to a connected Instagram Business/Creator account (From CLI v1.8.105).
+# Connect your account at https://5am.app/settings#instagram first.
 # Library mediaId only (upload local files first with `5am media upload`).
 5am media publish <mediaId> --instagram --caption "New 3D cartoon" --tags "storybook,5am" --dry-run
 5am media publish <mediaId> --instagram --caption-file ./caption.txt --share-to-feed=true
@@ -478,7 +479,10 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 5am media generate video --prompt "a flowing river in autumn" --output river.mp4
 5am media generate music --prompt "lo-fi hip hop for studying" -o chill.mp3
 # From CLI v1.8.105: --engine auto (default: Lyria signed in, free local studio signed out), local, or lyria.
-# Local styles: melodic-house, progressive-house, tech-house, classic-house, classical-piano, classical-violin, classical-cello, classical-guitar.
+# From CLI v1.8.106, local music reports pre-encode peak, rms_db and lufs.
+# Local styles (also exposed as enums on MCP media_generate_music from CLI v1.8.106):
+#   Electronic Studio (-14 LUFS): melodic-house, progressive-house, tech-house, classic-house
+#   Classical Studio (-16 LUFS): classical-piano, classical-violin, classical-cello, classical-guitar
 5am media generate music --prompt "warm melodic house for travel reel" --engine local --duration 30 -o bed.mp3
 5am media generate music --engine local --style classical-piano --key Dm --bpm 68 --duration 20 --synth -o piano.wav
 5am media generate audio --text "Hello, I am your AI assistant" --voice Puck --output hello.wav
@@ -774,7 +778,7 @@ albums (`albums_*`) and clip outreach with the pipeline's review queue and clip
 pages (`outreach_*`, `pipeline_*`, `media_public_link_*`; `outreach://guide`),
 each running the matching `5am` command; `--tools edit,image` serves fewer, and
 the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft) and `--tools podcast`
-(an episode to clips) serve 28 and 27 tools instead of 89; from CLI v1.8.95 an
+(an episode to clips) serve 29 and 27 tools instead of 92; from CLI v1.8.95 an
 empty `--tools` serves `local`. The Claude Desktop bundle (from CLI v1.8.95)
 starts on `local` too: its "Toolsets or preset" setting takes `all` for the
 library and AI tools, and its optional token setting is a personal access token
@@ -802,8 +806,27 @@ Key facts for agents:
 - **Look at a sheet before rendering.** `edit sheet` draws each segment's
   middle, each join's middle and each title, overlay and insert just after it
   appears, labelled with frame, timecode and why; `edit stills` writes chosen
-  frames. Both are the render's own frames (same layers, same tone mapping),
-  local and free; open the image, fix the `.vedl`, look again, then render.
+  frames (`-o` is shorthand for `--out-dir` from CLI v1.8.105). Both are the
+  render's own frames (same layers, same tone mapping), local and free; open
+  the image, fix the `.vedl`, look again, then render. From CLI v1.8.106,
+  `edit stills`, `edit sheet`, `edit check` and `edit measure` accept `--font <path>` (matching `edit render`,
+  which now propagates `--font` through libass too). Use a regular font file up to 64 MiB.
+- From CLI v1.8.106, `--font` and `--force-fit` each create a separate render version. FCPXML does not apply these overrides, so exporting XML as well can cost another fee. Use `--dry-run` to check the price before exporting.
+- **Framing (`frame=blur`, `--fit`, `--force-fit`):** `frame=blur` (from CLI
+  v1.8.105) centers the full picture over a blurred, dimmed backdrop instead of
+  black bars; `--fit blur|cover|contain` sets the default framing for segments
+  without `frame=`. Per-cut `frame=` wins over `--fit`; from CLI v1.8.106,
+  passing `--fit` explicitly when segments specify `frame=` emits a warning,
+  and `--force-fit` (requires `--fit`) overrides per-cut `frame=fill`/`fit`/`blur` (and unresolved `frame=face`) with `--fit`
+  (leaving `frame=split` intact) across `render`, `inspect`, `stills`, `sheet`,
+  `check`, and `measure`.
+- **Hand-written `caption` lines need no transcript.** Pair `captions style=...`
+  with `caption "text" at T for D` lines to burn styled captions without a
+  transcript file (`check`, `inspect`, and `measure` do not warn about a
+  missing transcript when `caption` lines are present, from CLI v1.8.105).
+- **`text font=`** (from CLI v1.8.105) sets the title font family per overlay,
+  inheriting `brand font=`, then `captions font=`, then an explicit `--font`
+  file (from CLI v1.8.106), before falling back to the system default.
 - `edit render` draws everything Clip Maker draws: titles, caption lines,
   cards, speaker chips, chapters, and transcript captions for a `captions`
   line. The transcript comes from `--transcript talk.transcript.json` (source
@@ -837,12 +860,14 @@ Key facts for agents:
   at that moment, so with several on screen together it can flag the wrong
   one (a centred title reported in the bottom app zone); from CLI v1.8.9 each
   title, caption and card is measured alone.
-- **`size=` is pixels on a 1080-WIDE canvas and scales with the output
-  width** (`text` and `captions`). `text ... size=72` is a 72 px font on a
-  1080-wide render and 48 px on a 720-wide one; capital letters stand about
-  0.73 of that (about 53 px and 35 px). Measure on the canvas you rendered.
-  A `captions size=` is libass's full line height, so its letters are about
-  1/1.2 of a title's at the same number.
+- **`size=` is pixels on a 1080p SHORT EDGE (`min(w, h) / 1080`)** for both
+  `text` (from CLI v1.8.105) and `captions` (aligned in CLI v1.8.106 across
+  libass burn, web export, and lower-third clearance). `size=48` draws a 48 px
+  font on both 1080×1920 vertical and 1920×1080 horizontal, and 32 px on both
+  720×1280 and 1280×720 (before v1.8.105 `size=` scaled with output width,
+  making 16:9 titles 1.78× larger than 9:16). Capital letters stand about 0.73
+  of that. A `captions size=` is libass's full line height, so its letters are
+  about 1/1.2 of a title's at the same number.
 - **Card text shrinks to fit the frame** (from CLI v1.8.8): a word or number
   too wide, or a card too tall, is drawn smaller; text that fits keeps its
   size. `check`/`inspect` warn only when it cannot fit even at its smallest.
@@ -1035,6 +1060,46 @@ companion then draws it on the user's computer without the mark and renders
 the clip with it. The clip pays its usual clip fee (50 AI credits), and both
 are checked together before anything is bought: a `402` means the account
 lacks credits for the clip and its new graphics together.
+
+### Offline one-command reel — `media reel --local`
+
+From CLI v1.8.106. `5am media reel --local [inputs-or-folders...] -o reel.mp4`
+builds a deterministic, zero-credits offline short-form reel from local videos
+and photos (no login, no uploads, no AI credits). Distinct from `5am reels`
+(web Reel Studio feed) and `5am media collage` (full-length Ken Burns montage).
+
+- **Inputs:** up to 60 local files from positional paths and `--folder <dir>`.
+  Each folder sorts dated items first by creation time, then undated files by name.
+- **Pacing & trimming:** distributes `--duration` (default `30`s) or uses
+  `--clip-duration` (default `3.0`s, `0.5..180`s), picking each video's active
+  centered window rather than keeping full clip lengths, and selecting an evenly
+  spaced subset whenever many inputs would otherwise go below `0.8`s per clip or
+  overshoot `--duration` after fade clamping.
+- **Framing & overlays:** defaults to `--aspect 9:16` and `--fit blur`
+  (`frame=blur` for landscape/mismatched clips, crisp `frame=fill` for matching
+  portrait clips). Optional `--title`, repeatable `--caption`, `--captions-file`
+  (`.srt`/`.vtt`/`.json`), `--captions-style` (default `bold`), `--transition`
+  (`fade` or `cut`), `--font <path>`.
+- **Music:** `--music none` (default), `--music <file>`, or `--music auto`
+  (synthesizes a matched-duration track locally via Electronic/Classical Studio
+  using `--music-style`, default `melodic-house`, and ducks it under speech).
+- Local reels are always free watermarked drafts. `--draft=false` is rejected.
+- With `--music auto`, install Node.js 20+ and run `5am update --runtime-only`
+  before going offline. Cached samples are optional. `--synth` ignores them.
+- `--save-vedl reel.vedl` keeps auto music in `reel.music.wav`. Keep it beside
+  the script and use the returned `render_argv` for a draft with the same
+  canvas, font and output-timed transcript. Check the preview path first.
+  To export unmarked, sign in, remove `--draft` and choose a new output.
+- `--yes` allows replacing all three destinations. `--dry-run` still writes
+  a requested script, omitting pending auto music. When both duration flags
+  are given, `--duration` takes priority over `--clip-duration`.
+
+```sh
+5am media reel --local clip1.mp4 clip2.mp4 photo1.jpg -o reel.mp4
+5am media reel --local --folder ./trip --duration 20 --title "Morning in SF" \
+  --caption "Golden hour walk" --captions-style bold \
+  --music auto --music-style melodic-house --save-vedl reel.vedl -o sf.mp4
+```
 
 ### Memory collage video — `media collage`
 
