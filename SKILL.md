@@ -1,19 +1,51 @@
 ---
 name: 5am
-description: Reference for the `5am` CLI — the command-line client for the 5AM app. Use when the user asks to upload/download/organize media, manage albums, generate AI media (image/video/music/audio), generate AI video clips (gemini-omni-1.2-flash, which replaced Veo), concatenate/join video clips, cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel from a talk, transcribe a video or podcast, build a memory collage / photo-montage / slideshow video (Ken Burns + crossfades, optional Lyria music), generate and render reusable image-edit recipes (IEDL, masked adjustments, presets, and AI edits), AI smart-crop photos to a pixel size or aspect ratio (subject detection keeps faces in frame), make motion graphics films from a brief (kinetic type, counters, charts, photos; Motion Studio's engine; free stills and contact sheets, 20-credit MP4 export), render a podcast WAV into a video (waveform overlay OR AI b-roll with the episode audio), mix a voice track over background music with automatic ducking (broadcast-style bed staging + EQ pocket), create or chat with AI characters, manage character webhooks, run multi-character orchestration in the Playground, read the sales pipeline a character keeps and drive its outreach approval queue, run a clip-outreach batch (one personalized Motion clip per prospect from a CSV, drafts staged in the pipeline, reviewed on a local page, sent from the user's own Gmail), or do anything via the `5am` binary. Trigger on phrases like "upload to 5am", "5am album", "5am character", "list my albums", "generate an image with 5am", "generate a video with 5am", "veo video", "concatenate video clips", "join veo clips", "veo video with podcast audio", "turn this video into shorts", "make tiktoks from", "make reels from", "cut this into clips", "short clips from a long video", "clip maker", "5am studio", "highlight reel", "summarize this video into a reel", "transcribe this video", "burn in subtitles", "memory collage", "photo montage video", "slideshow video", "ken burns", "collage with music", "smart crop", "crop to aspect ratio", "crop for Instagram", "keep faces in the frame", "recrop photos", "5am chat", "5am webhook", "5am playground", "scheduled task", "character runs daily", "autonomous character", "orchestrator", "multi-agent task", "wrap audio as video", "render waveform", "podcast to mp4", "duck music", "audio ducking", "music bed under narration", "mix voice over music", "motion graphics", "kinetic typography", "animated title video", "launch film", "motion design", "5am motion", "motion studio", "5am pipeline", "sales pipeline", "outreach drafts", "approve the draft", "5am outreach", "clip outreach", "a clip for each prospect", "prospects csv", "send from my gmail".
-when_to_use: User mentions the `5am` CLI, the 5AM Media Hub, 5am.app, or wants to perform any media-hub action from the terminal. Also invoke when the user pastes a `5am ...` command and asks for help, or asks to script against the hub.
+description: Reference for the `5am` CLI — the command-line client and 93-tool MCP server (`5am mcp`) for the 5AM Media Hub (`https://5am.app`). Use when the user asks to sign in/out (`5am login`, `5am logout`, `5am whoami`), check or buy AI credits (`5am credits`), check for or install CLI/runtime updates (`5am update`), upload/download/organize media, publish videos or photos to YouTube, Instagram, or the 5AM Reels feed, manage albums, generate AI media (image/video/music/audio/text) or free offline local music (`media generate music --engine local`), build deterministic offline reels from local clips/photos (`media reel --local`), edit videos with VEDL (`media edit`), cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel, transcribe a video or podcast, build a memory collage / photo-montage video (Ken Burns + crossfades), generate and render reusable image-edit recipes (IEDL), AI smart-crop photos, make Motion Studio 2D/3D/WebGL motion graphics films from a brief (`5am motion`), render a podcast WAV into a video, mix voice over music with automatic ducking, create or chat with AI characters, manage webhooks, run multi-character orchestration in the Playground, drive clip-outreach batches and pipelines, or do anything via the `5am` binary. Trigger on phrases like "5am", "5am login", "5am logout", "5am credits", "5am update", "5am mcp", "upload to 5am", "5am album", "5am character", "publish to YouTube with 5am", "publish to Instagram with 5am", "5am reels", "offline reel", "media reel --local", "generate an image with 5am", "generate a video with 5am", "local music with 5am", "vedl", "iedl", "turn this video into shorts", "make tiktoks from", "make reels from", "clip maker", "5am studio", "highlight reel", "transcribe this video", "memory collage", "smart crop", "5am characters chat", "5am characters webhooks", "5am playground", "wrap audio as video", "podcast to mp4", "mix voice over music", "motion graphics", "kinetic typography", "5am motion", "motion studio", "5am pipeline", "5am outreach".
+when_to_use: User mentions the `5am` CLI, `5am mcp`, 5AM Media Hub, `5am.app`, or wants to perform any media, music-generation, video-editing, motion-graphics, image-editing, publishing, credits, or AI-character workflow from the terminal. Also invoke when the user pastes a `5am ...` command, asks how to update/login/logout/check credits, or asks to script against 5AM.
 ---
 
 # 5am CLI Reference
 
-The `5am` binary is a Go CLI for the 5AM Media Hub (`https://5am.app`). It is **JSON-by-default** on stdout and **agent-optimized** — pipe to `jq`, check exit codes, no interactive prompts unless explicitly invoked.
+The `5am` binary is a Go CLI (and 93-tool MCP server via `5am mcp`) for the 5AM Media Hub (`https://5am.app`). It is **JSON-by-default** on stdout and **agent-optimized** — pipe stdout to `jq`, branch on exit codes, and run non-interactively unless explicitly prompted.
+
+## Capability map (what `5am` can do)
+
+| Area | Primary commands | Auth & cost | Where to read |
+|---|---|---|---|
+| **Setup, login, logout & updates** | `5am login`, `5am logout`, `5am whoami`, `5am account`, `5am doctor`, `5am update` | Free | [Setup, login & logout](#setup-login--logout), [Checking for updates](#checking-for-updates-cli--runtime) |
+| **AI credits & BYOK keys** | `5am credits`, `5am credits history`, `5am credits buy`, `5am keys list\|set\|delete` | Login required | [Credits & costs](#credits--costs-quick-guide), [API keys](#api-keys-third-party-providers) |
+| **Media library, albums & social publishing** | `5am media list\|semantic-search\|upload\|download\|update\|delete`, `5am media publish --youtube\|--instagram`, `5am albums ...`, `5am reels ...` | Login required; uploads, YouTube/Instagram/Reels publishing = **0 AI credits** | [Albums](#albums), [Media](#media), [Reels](#reels-on-the-public-feed-5am-reels-from-cli-v18100-library-videos--titles-from-v18101) |
+| **Video editing (VEDL) & offline local reels** | `5am media edit check\|inspect\|stills\|sheet\|render\|finalize\|measure\|tighten\|export\|export-fcpxml`, `5am media reel --local`, `5am media clips`, `5am media highlight`, `5am media transcribe` | **Works offline / signed out** for local reels, checks, stills, sheets & free watermarked drafts (`"Powered by 5AM"`); paid unmarked export = **50 AI credits** | [Video editing & VEDL](#ai-highlight-reels--the-video-edit-dsl--media-edit--media-transcribe--media-highlight), https://5am.app/cli/docs/vedl |
+| **Motion Studio films (2D / 3D / WebGL)** | `5am motion generate\|revise\|narrate\|podcast\|lint\|inspect\|stills\|sheet\|preview\|render\|finalize\|doctor` | **Works offline / signed out** for `lint`, `inspect`, `stills`, `sheet`, `render --draft`; paid export = **20 AI credits** (100 for podcast clip); includes the `"Made with 5AM.app"` mark | [Motion Studio](#motion-studio-films--5am-motion), https://5am.app/cli/docs/motion |
+| **Image editing (IEDL)** | `5am media image-edit validate\|inspect\|render\|batch\|generate` | Local recipes free & offline; AI generation/selection uses Gemini access | [Image editing](#image-editing-through-the-cli), https://5am.app/cli/docs/iedl |
+| **AI media generation & local ffmpeg tools** | `5am media generate image\|video\|music\|audio\|text`, `5am media convert\|resize\|smartcrop\|concat\|mix\|visualize\|collage` | Local tools & `media generate music --engine local` are **free & offline**; Gemini models use AI credits or BYOK key | [Media generation](#media-generation-text--media), https://5am.app/cli/docs/music, https://5am.app/cli/docs/ai-video-clip |
+| **AI Characters, Playground & Server Agents** | `5am characters`, `5am characters chat`, `5am characters webhooks`, `5am skills`, `5am playground`, `5am data`, `5am agent` | Login required | [AI Characters](#ai-characters), https://5am.app/cli/docs/ai-character |
+| **Clip outreach & pipeline** | `5am outreach ...`, `5am pipeline ...`, `5am media public-link ...` | Login required; 20 AI credits per rendered outreach clip | [Pipeline](#pipeline-5am-pipeline), [Clip outreach](#clip-outreach-5am-outreach), https://5am.app/cli/docs/outreach |
+| **MCP server for AI agents** | `5am mcp` (`--tools all\|local\|podcast\|edit,media,...`) | 93 tools total (`--tools local` serves 30 offline tools signed out) | https://5am.app/cli/docs/mcp |
+
+## Public docs, changelists & feedback
+
+- **Public documentation (live guides — fetch or link these for full syntax, flags, and examples):**
+  - Main CLI guide: https://5am.app/cli/docs
+  - Motion Studio films (`5am motion`): https://5am.app/cli/docs/motion
+  - Video Edit DSL (`5am media edit` / VEDL): https://5am.app/cli/docs/vedl
+  - Image Edit DSL (`5am media image-edit` / IEDL): https://5am.app/cli/docs/iedl
+  - AI video clips, podcasts, collages & offline local reels: https://5am.app/cli/docs/ai-video-clip
+  - Music generation (`5am media generate music` — local studio & Lyria): https://5am.app/cli/docs/music
+  - AI Agents / MCP server (`5am mcp`): https://5am.app/cli/docs/mcp
+  - AI Characters, Playground & Server Agents: https://5am.app/cli/docs/ai-character
+  - Clip Outreach & Pipeline: https://5am.app/cli/docs/outreach
+- **Public repository, release notes & diffs (changelists):**
+  - https://github.com/digvan/5am-cli/ — public CLI docs, example films/scripts, release tags, and commit/release diffs showing exact changes between CLI versions. Check commits and release diffs there when verifying version-specific flags or recent behavior changes.
+- **Feedback, bug reports & support:**
+  - For CLI issues, draft a report for **support@5am.app** with `5am --version`, a minimal command that reproduces the issue, and the relevant error. Redact tokens, API keys, signed URLs, personal data and private paths or content from commands and logs. Show the user the sanitized report and get their approval before sending it.
 
 ## Operating principles
 
 - **stdout = JSON, stderr = progress/footers.** Always pipe stdout to `jq` when consuming output. Never grep stderr for results.
 - **Exit codes are meaningful** — branch on them: `0` ok, `1` generic, `2` auth (401/403/missing token), `3` validation (4xx, and a command line the CLI refuses: an unknown command, subcommand or flag, a bad flag value, a missing argument or required flag, an input path that does not exist), `4` network/timeout, `5` server (5xx), `6` CLI version below the supported floor (run `5am update`).
 - **Errors are JSON on stderr**: `{"error", "category", "hint"}`. Category `not_found` (exit `3`) is a 404: the id does not exist or this account cannot see it. Category `credits` means AI credits stopped the command (exit `3` when they ran out, `5` when credits are paused platform-wide); its `credits` object says `reason` (`exhausted` | `paused`), `needed` / `available` (credits, when known) and `export: true` for an export, which a Gemini key does not pay for. Tell the user; never retry it in a loop. Category `network` with an error that starts "the network proxy at … refused to connect to 5am.app" (exit `4`) means this computer's own proxy (`HTTPS_PROXY`, an agent sandbox's egress) blocked the request before it left: 5AM never saw it, so neither your token nor the account is the problem. Tell the user the computer's network has to allow 5am.app; it is not an auth failure, and `5am login` will not fix it.
-- **Auth is required for almost every command.** Local image-edit validation, inspection, and local-only rendering/batching need no login; recipe generation uses normal Gemini access, and library-backed AI edits require auth. If `5am whoami` fails with exit 2, run `5am login` (or set `FIVEAM_TOKEN`) before anything else.
+- **Offline / signed-out vs signed-in commands.** Many local workflows need **no login and 0 credits**: `media edit` (check, inspect, stills, sheet, measure, free watermarked `--draft` renders), `media reel --local`, `media generate music --engine local`, `motion lint|inspect|stills|sheet|render --draft`, local `media image-edit` recipes, `media convert|resize|concat|mix|visualize|collage`, and `5am mcp --tools local`. Everything touching the 5AM library, albums, publishing, AI credits, characters, or paid exports requires auth: if `5am whoami` fails with exit `2`, run `5am login` (or set `FIVEAM_TOKEN`) first.
 - **Pass `--yes` for destructive ops in scripts.** Without it, `delete` commands prompt.
 - **Use `--pretty` only for human display.** Never parse `--pretty` output.
 - **Use `--json` on `chat` to get structured tool-call / media-URL data.** Default chat mode prints text to stdout and footers to stderr.
@@ -37,7 +69,7 @@ Release manifest (sizes + sha256 hashes): `https://cli.5am.app/cli/latest/manife
 
 The installer writes to `/usr/local/bin` (with sudo when that folder is not
 writable); `FIVEAM_INSTALL_DIR="$HOME/.local/bin"` before `sh` installs without
-sudo. `5am update --runtime-only` (image edits, Motion) puts the runtime beside
+sudo. `5am update --runtime-only` (image edits, Motion, local music studio) puts the runtime beside
 the binary (`.5am-runtimes/<version>`), so it needs the same write access: after
 a sudo install, run it with sudo, or reinstall with `FIVEAM_INSTALL_DIR`. From
 CLI v1.8.9 it says so when it cannot write that folder.
@@ -48,19 +80,36 @@ runtime (`5am update --runtime-only`) when it was not installed, `5am login`,
 `5am doctor --pretty`, and links to https://5am.app/cli/docs, the MCP guide
 (https://5am.app/cli/docs/mcp) and this skill.
 
-## Setup & auth
+## Checking for updates (CLI & runtime)
+
+Keep both the main `5am` binary and its managed Node/Skia runtime in sync (especially if a command exits with code `6`, or before using `media image-edit`, `motion`, or `media generate music --engine local` / `media reel --local --music auto`):
 
 ```sh
-5am --version                          # confirm build (dev/staging/prod baked-in BASE_URL)
-5am login                              # paste personal access token at prompt
-5am login --token <TOKEN>              # non-interactive
-5am whoami                             # verify; exit 2 if no/bad token
-5am doctor                             # setup check: version, ffmpeg, login, Node, runtime; .ready says what can run
+5am update                  # download + install the latest release in place
+5am update --check          # just print whether a newer version is available
+5am update --runtime-only   # install the matching runtime
 ```
 
-From CLI v1.8.95, `5am login` without `--token` prints the token page first
-(`https://5am.app/settings?utm_source=cli&utm_medium=login_handoff#keys`, also
-named by a missing-scope error): send the person there to make one.
+- **`5am update`** checks `https://cli.5am.app/cli/latest/manifest.json`, verifies sha256, atomically replaces the `5am` executable, and — if a managed runtime is already installed — automatically stages the matching runtime version (IEDL, Motion, Skia `@napi-rs/canvas`, and local Music Studio audio samples). Pass `--force` to reinstall even when already on the latest version.
+- **`5am update --check`** prints JSON (`current_version`, `latest_version`, `update_available`, `installed: false`) without modifying disk. After an install (`installed: true`), from CLI v1.8.107, `current_version` reports the newly installed version, `previous_version` records the replaced version, and `update_available` is `false`.
+- **`5am update --runtime-only`** provisions or repairs the version-matched runtime beside the binary (requires Node.js 20+; Chrome/Chromium is only needed for `--engine chrome`). If `skia` installation fails (offline / no npm), the JSON reports the error under `.skia` and exits non-zero.
+- To see what changed between releases, inspect commit diffs and changelists in the public repo: https://github.com/digvan/5am-cli/.
+
+## Setup, login & logout
+
+```sh
+5am --version                          # confirm version and baked-in BASE_URL
+5am doctor                             # setup check: version, ffmpeg, login, Node, runtime; .ready says what can run
+5am login                              # interactive: prints token URL, prompts for personal access token
+5am login --token <TOKEN>              # non-interactive login (saves token locally; never prints it back)
+5am whoami                             # verify active login & scopes; exit 2 if signed out or bad token
+5am logout                             # remove saved token from local config (does NOT revoke server-side)
+```
+
+- **Getting a token:** Mint personal access tokens at `https://5am.app/settings?utm_source=cli&utm_medium=login_handoff#keys` (**Settings → CLI Access Tokens → Generate token**). Scopes are `read`, `write`, `admin`. Each token is shown once. From CLI v1.8.95, `5am login` without `--token` prints that URL first.
+- **Logging out vs revoking vs temporary signed-out runs:**
+  - `5am logout` clears the saved local credential only; it prints a reminder on stderr to revoke the token in **Settings → CLI Access Tokens** if you want to invalidate it server-side. If `FIVEAM_TOKEN` or `5AM_TOKEN` is exported in the shell, unset it too (`unset FIVEAM_TOKEN 5AM_TOKEN`).
+  - **Signed-out mode (From CLI v1.8.105):** pass `--signed-out` (or set `FIVEAM_SIGNED_OUT=1`) on any command — including `5am --signed-out mcp` — to ignore saved logins, token env vars, AI credits, and saved/environment Gemini or OpenAI credentials (`GEMINI_API_KEY`, `GOOGLE_GEMINI_BASE_URL`, `OPENAI_API_KEY`) for that single run without logging out.
 
 `whoami` nests the account under `user` — the email is **`.user.email`**, not a
 top-level `.email`, and reading the wrong key yields a silently empty string
@@ -93,9 +142,24 @@ Base URL override (default is baked in at build time):
 FIVEAM_BASE_URL=http://localhost:8080 5am whoami
 ```
 
-Signed-out mode (From CLI v1.8.105): pass `--signed-out` (or `FIVEAM_SIGNED_OUT=1`) on any command — including `5am --signed-out mcp` — to ignore saved logins, token env vars, AI credits, and saved/environment Gemini or OpenAI credentials (`GEMINI_API_KEY`, `GOOGLE_GEMINI_BASE_URL`, `OPENAI_API_KEY`) for that run without logging out.
+## Credits & costs (quick guide)
 
-Mint tokens in the web UI: **Settings → CLI Access Tokens → Generate token**. Scopes are `read`, `write`, `admin`. Token is shown once.
+Check balances, inspect spend, or create a user-approved payment link before running paid commands (see [API keys (third-party providers)](#api-keys-third-party-providers) below for full JSON schemas, Link wallet SPTs, `--ask-owner`, and BYOK key precedence):
+
+```sh
+5am credits                                         # AI credit balance, open holds, packs on sale, buy_url
+5am credits --pretty                                # human-readable summary
+5am credits history --limit 50                      # credit ledger grouped by request
+5am credits buy --pack <id> --no-wait --reason "…"  # payment link for the user (never charges until they pay)
+5am keys list                                       # shows gemini_access.mode (byok | credits | none) + ai_credits
+```
+
+- **Always free (0 AI credits):** `login`, `logout`, `whoami`, `account`, `doctor`, `update`, `credits`, album and media listing, upload, download and metadata updates without AI options, `media publish` (YouTube/Instagram), `reels create|publish|unpublish`, `media convert|resize|concat|mix|visualize|collage` with local inputs and no AI options, `media generate music --engine local`, `media reel --local`, `media edit check|inspect|stills|sheet|measure` (without `--qa`), and `motion lint|inspect|stills|sheet|preview` (without `--qa`). A draft waives the export fee. `media clips --draft` and `media highlight --draft` can still spend credits on transcription and selection.
+- **Gemini model calls (AI credits OR your own Gemini API key):** `media generate`, `media transcribe`, `media clips`, `media highlight`, `media smartcrop`, `media semantic-search`, `ai ask`, `motion generate|revise|narrate|podcast`, and `--qa` visual checks (~`0.08–0.17` credits / under 1 credit). No Gemini key is needed while the account has AI credits; with a saved BYOK Gemini key (`GEMINI_API_KEY` or `5am keys set gemini`), Gemini calls spend `0` 5AM credits.
+- **Flat-fee exports (AI credits on every account, even with a BYOK Gemini key):**
+  - **VEDL / Clip Maker unmarked export** (`media edit render`, `media highlight`, `media clips`, `media edit export-fcpxml`): **50 AI credits per newly exported clip**. For example, five new clips cost 250 credits plus any model calls.
+  - **Motion export** (`motion render`): **20 AI credits** (**100** for a `motion podcast` clip; keeps the `"Made with 5AM.app"` mark on all CLI exports by design).
+  - **Agent best practice:** Iterate with free `--draft` / `stills` / `sheet`, run `--dry-run` to inspect price and balance, ask the user before exporting or buying credits, and if an export's payment is refused after rendering, recover it with `5am media edit finalize <id>` or `5am motion finalize <requestId>` (never render again).
 
 ## Account
 
@@ -259,15 +323,18 @@ Sharing nuances:
 5am media public-link publish <mediaId> [--slug rust-for-python-devs]   # needs headline >= 10, description >= 40; indexable (sitemap, no noindex) whatever the body, which is optional (`indexable` in the answer); slug_taken -> pick another --slug
 5am media public-link unpublish <mediaId>            # leaves search again; the slug is kept, so publishing again restores the URL
 
+# From CLI v1.8.107, ask MCP cli_help for media_publish (YouTube) or
+# media_publish_instagram (Instagram) to get that platform’s flags and result.
 # Publish a library video directly to a connected YouTube channel (From CLI v1.8.104).
 # Multi-channel aware: connect channels at https://5am.app/settings#youtube, list them with
-# --list-channels, and pick one with --channel <id|@handle|title> (defaults to default channel).
+# --list-channels, and pick one with --channel <id|@handle|title>. Without --channel it publishes to
+# your default channel (Settings "Set default"), or the only one connected; several and no default: 409.
 # Library mediaId only (upload local files first with `5am media upload`).
 # Defaults to --privacy private; vertical clips <= 180s auto-detect as Shorts unless --short/--no-short.
 5am media publish --youtube --list-channels
-5am media publish <mediaId> --youtube --title "Launch clip" --dry-run
+5am media publish <mediaId> --youtube --channel @mychannel --title "Launch clip" --dry-run
 5am media publish <mediaId> --youtube --channel @mychannel --title "Launch clip" --description "Demo" --tags "demo,launch" --privacy private
-5am media publish <mediaId> --youtube --title "Scheduled drop" --publish-at 2026-12-20T18:00:00Z --no-wait
+5am media publish <mediaId> --youtube --channel @mychannel --title "Scheduled drop" --publish-at 2026-12-20T18:00:00Z --no-wait
 
 # Publish a library photo or video (Reel) directly to a connected Instagram Business/Creator account (From CLI v1.8.105).
 # Connect your account at https://5am.app/settings#instagram first.
@@ -480,10 +547,29 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 5am media generate music --prompt "lo-fi hip hop for studying" -o chill.mp3
 # From CLI v1.8.105: --engine auto (default: Lyria signed in, free local studio signed out), local, or lyria.
 # From CLI v1.8.106, local music reports pre-encode peak, rms_db and lufs.
-# Local styles (also exposed as enums on MCP media_generate_music from CLI v1.8.106):
-#   Electronic Studio (-14 LUFS): melodic-house, progressive-house, tech-house, classic-house
+# Local styles (also exposed as enums on MCP media_generate_music; jazz/rock/pop/hiphop/dance from CLI v1.8.107):
+#   Electronic & Band Studio (-14 LUFS): melodic-house, progressive-house, tech-house, classic-house, jazz, rock, pop, hiphop, dance
 #   Classical Studio (-16 LUFS): classical-piano, classical-violin, classical-cello, classical-guitar
+# From CLI v1.8.107, the updated local runtime adds tuned house kicks, new room
+# effects, and more expressive piano and strings. Sample packs are downloaded
+# automatically and lazily on first use (not upfront during `5am update --runtime-only`):
+# - Online (`5am media generate music --engine local --style <style>` without --synth):
+#   checks ~/.5am/studio-samples/ (or FIVEAM_STUDIO_SAMPLES_DIR) first, then automatically
+#   downloads only the pack(s) that track needs from https://assets.5am.app/studio-samples/
+#   and caches them atomically in ~/.5am/studio-samples/ for future offline runs.
+# - Missing/offline: required classical/v3 and band/v1 instruments fail with an error naming
+#   the missing sample instead of silently falling back to synth; pass --synth to skip all
+#   downloads and cached samples completely.
+# - Exception (`5am media reel --local --music auto`): runs strictly offline (no downloads),
+#   so for classic-house, jazz, rock, pop, hiphop or dance run `5am media generate music
+#   --engine local --style <style>` once while online to populate ~/.5am/studio-samples/,
+#   or pass --synth.
+# For repeatable audio, keep the same runtime, seed, prompt, settings and sample cache, or reuse the rendered WAV.
+# From CLI v1.8.107: --loop / --bars (2|4|8|16) write a sample-exact seamless loop (.wav or .flac only), --stems one file per instrument in <name>-stems/ that add up to the mix (local engine).
+# From CLI v1.8.107: --vocals (auto|none|choir|chops|both) adds Tier 1 choir pads and key-synced vocal chops (local engine).
+# From CLI v1.8.107: recorded studio packs (band/v1, winds/v1, drums-acoustic/v2, vocals/v1) stream on demand and cache locally; prompt cues (whole words, the prompt only) select a Jazz wind lead (sax/trumpet/flute/clarinet/french horn) or Classical French horn harmonies (horn/brass/winds/symphonic/orchestral). Full guide: https://5am.app/cli/docs/music
 5am media generate music --prompt "warm melodic house for travel reel" --engine local --duration 30 -o bed.mp3
+5am media generate music --engine local --style dance --loop --bars 8 --stems --vocals chops -o dance-loop.wav
 5am media generate music --engine local --style classical-piano --key Dm --bpm 68 --duration 20 --synth -o piano.wav
 5am media generate audio --text "Hello, I am your AI assistant" --voice Puck --output hello.wav
 5am media generate text --prompt "Write 3 b-roll scene ideas, one per line"   # → stdout
@@ -721,8 +807,7 @@ Turn a long talking video into a highlight reel. The interchange format is
 `.vedl` — a line-based edit DSL (cuts, transitions, text/image overlays,
 color grading, ducked music bed, normalize, fades) executed by a
 deterministic ffmpeg engine (local ffmpeg, `--ffmpeg` → `$FFMPEG` → PATH).
-Transcription + edit generation need a Gemini key. Reference:
-https://5am.app/cli/docs/vedl.
+Transcription + edit generation use Gemini access (AI credits or your own Gemini key); hand-written `.vedl` edits and `--draft` renders run offline with no login. Public guide: https://5am.app/cli/docs/vedl.
 
 ```sh
 5am media highlight talk.mp4 --output reel.mp4 --brief "a 60s teaser" --target-duration 60
@@ -743,7 +828,7 @@ https://5am.app/cli/docs/vedl.
                                                                   # → Final Cut Pro project (FCPXML 1.10, Resolve opens it) + .srt; the clip fee
 
 5am media edit sample [dir]                  # sample.vedl + an 8 s test video (ffmpeg only, no login)
-5am media edit check talk.vedl [--pretty] [--qa]    # every parse error on its line, then the media; exit 3 if it would not render; --qa (v1.8.104) runs visual QA on a contact sheet
+5am media edit check talk.vedl [--pretty] [--qa]    # every parse error on its line, then the media; exit 3 if it would not render; --qa (v1.8.104) runs automated visual QA (~0.08-0.17 credits / under 1 credit, or 0 with BYOK key)
 5am media edit ops --pretty                  # every op, one line each (offline)
 5am media edit ops card                      # one op as JSON: args, options, values, ranges, a line that parses
 5am media edit inspect talk.vedl [--fit blur] --pretty   # the timeline a render builds, in seconds and frames; renders nothing (snake_case captions/normalize JSON from v1.8.105)
@@ -777,8 +862,8 @@ server also serves the media commands (`media_list`, `media_upload`,
 albums (`albums_*`) and clip outreach with the pipeline's review queue and clip
 pages (`outreach_*`, `pipeline_*`, `media_public_link_*`; `outreach://guide`),
 each running the matching `5am` command; `--tools edit,image` serves fewer, and
-the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft) and `--tools podcast`
-(an episode to clips) serve 29 and 27 tools instead of 92; from CLI v1.8.95 an
+the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft; includes `media_reel` from CLI v1.8.107) and `--tools podcast`
+(an episode to clips) serve 30 and 27 tools instead of 93; from CLI v1.8.95 an
 empty `--tools` serves `local`. The Claude Desktop bundle (from CLI v1.8.95)
 starts on `local` too: its "Toolsets or preset" setting takes `all` for the
 library and AI tools, and its optional token setting is a personal access token
@@ -809,8 +894,12 @@ Key facts for agents:
   frames (`-o` is shorthand for `--out-dir` from CLI v1.8.105). Both are the
   render's own frames (same layers, same tone mapping), local and free; open
   the image, fix the `.vedl`, look again, then render. From CLI v1.8.106,
-  `edit stills`, `edit sheet`, `edit check` and `edit measure` accept `--font <path>` (matching `edit render`,
-  which now propagates `--font` through libass too). Use a regular font file up to 64 MiB.
+  `edit stills`, `edit sheet`, `edit check` and `edit measure` accept `--font <path>`.
+  From CLI v1.8.107, `--font <path>` propagates through libass to captions, cards,
+  speaker chips, and titles alike (keeping the draft "Powered by 5AM" mark locked to
+  embedded Inter; Persian, Arabic or Japanese text the font has no letters for still
+  uses the embedded Lalezar or M+ face), and `--aspect 16:9` unifies to `1920×1080` (matching `media clips`,
+  Clip Maker projects, and `5am motion`). Use a regular font file up to 64 MiB.
 - From CLI v1.8.106, `--font` and `--force-fit` each create a separate render version. FCPXML does not apply these overrides, so exporting XML as well can cost another fee. Use `--dry-run` to check the price before exporting.
 - **Framing (`frame=blur`, `--fit`, `--force-fit`):** `frame=blur` (from CLI
   v1.8.105) centers the full picture over a blurred, dimmed backdrop instead of
@@ -987,7 +1076,7 @@ Choosing between them:
 | ------------ | ---------------------------------------- | ---------------------------------------------------------------------------- |
 | Answers      | "summarize this video"                   | "mine this video for posts"                                                  |
 | Output       | ONE composed reel, many ranges joined    | N separate videos, one contiguous moment each                                |
-| Only it does | ducked music bed, normalize, color grade | burned-in subtitles, cover-crop to 9:16/1:1, per-clip title, `manifest.json` |
+| Only it does | ducked music bed, normalize, color grade | burned-in subtitles, cover-crop to 9:16/1:1/16:9, per-clip title, `manifest.json` |
 
 Flags:
 
@@ -1075,20 +1164,38 @@ and photos (no login, no uploads, no AI credits). Distinct from `5am reels`
   centered window rather than keeping full clip lengths, and selecting an evenly
   spaced subset whenever many inputs would otherwise go below `0.8`s per clip or
   overshoot `--duration` after fade clamping.
-- **Framing & overlays:** defaults to `--aspect 9:16` and `--fit blur`
+- **Framing & overlays:** defaults to `--aspect 9:16` (`1080×1920`; also `1:1`
+  `1080×1080`, `16:9` `1920×1080` from CLI v1.8.107) and `--fit blur`
   (`frame=blur` for landscape/mismatched clips, crisp `frame=fill` for matching
-  portrait clips). Optional `--title`, repeatable `--caption`, `--captions-file`
+  portrait clips). Optional `--title`, repeatable `--caption` (explicit
+  `size=44`, 2–4.5s reading hold per line within its slot), `--captions-file`
   (`.srt`/`.vtt`/`.json`), `--captions-style` (default `bold`), `--transition`
-  (`fade` or `cut`), `--font <path>`.
+  (`fade` or `cut`), `--font <path>` (applies through libass to captions, cards,
+  speaker chips, and titles while keeping the draft "Powered by 5AM" mark in Inter,
+  from CLI v1.8.107).
+- From CLI v1.8.107, MCP `media_reel` (like `media_generate_music`) uses the
+  server’s FFmpeg, Node and runtime. Set `5am mcp --ffmpeg PATH` or `FFMPEG` when
+  starting the server. Read
+  `clips[]`, `duration_s`, `vedl` and `music` in both modes. A dry run returns
+  `dry_run: true`, `aspect`, `fit` and `transition`. A render returns `draft: true`,
+  `credits: 0`, `watermarked`, `fps`, `frames` and `measure` or `measure_error`.
+  Only `options.save_vedl` adds `vedl_path` and `render_argv`.
 - **Music:** `--music none` (default), `--music <file>`, or `--music auto`
   (synthesizes a matched-duration track locally via Electronic/Classical Studio
   using `--music-style`, default `melodic-house`, and ducks it under speech).
 - Local reels are always free watermarked drafts. `--draft=false` is rejected.
 - With `--music auto`, install Node.js 20+ and run `5am update --runtime-only`
-  before going offline. Cached samples are optional. `--synth` ignores them.
+  before going offline. `media reel --local` runs strictly offline (no sample
+  downloads), reading cached packs from `~/.5am/studio-samples/` (or
+  `FIVEAM_STUDIO_SAMPLES_DIR`). From CLI v1.8.107, `classic-house`, `jazz`,
+  `rock`, `pop`, `hiphop` and `dance` require their cached `classical/v3` /
+  `band/v1` instruments and fail if missing: warm the cache once while online
+  with `5am media generate music --engine local --style <style>`, or pass
+  `--synth` to skip downloads and cached samples completely.
 - `--save-vedl reel.vedl` keeps auto music in `reel.music.wav`. Keep it beside
   the script and use the returned `render_argv` for a draft with the same
-  canvas, font and output-timed transcript. Check the preview path first.
+  canvas, font and output-timed transcript (writes `<output-stem>.preview.mp4`
+  derived from `-o`, skipped on folder re-runs). Check the preview path first.
   To export unmarked, sign in, remove `--draft` and choose a new output.
 - `--yes` allows replacing all three destinations. `--dry-run` still writes
   a requested script, omitting pending auto music. When both duration flags
@@ -1163,11 +1270,11 @@ Post a Reel Studio reel or any owned library video to the public feed at
 an owned library video charges 0 AI credits.
 
 ```sh
-5am reels list [--published]                             # JSON array: id, title, mood, status, renderMediaId, rendered, publishedAt, feedHidden, viewCount, url
-5am reels create --media <media-id> [--title "..."] [--mood calm|exciting|dramatic] [--publish]
+5am reels list [--published] [--limit N]                 # JSON array (up to --limit 1..100, default 100; --limit from CLI v1.8.107): id, title, mood, status, renderMediaId, rendered, publishedAt, feedHidden, viewCount, url
+5am reels create --media <media-id> [--title "..."] [--mood calm|exciting|dramatic] [--publish] [--wait] [--wait-timeout 5m]
 5am reels update <reel-id> --title "..." [--mood ...]    # or: --media <renderMediaId>
 5am reels publish <reel-id> [--title "..."] [--mood ...]
-5am reels publish --media <media-id> [--title "..."]     # publishes an existing reel OR creates & publishes a reel from any owned library video (0 credits)
+5am reels publish --media <media-id> [--title "..."] [--wait] [--wait-timeout 5m] # publishes an existing reel OR creates & publishes a reel from any owned library video (0 credits)
 5am reels unpublish <reel-id>                            # off the feed; the link keeps working (or: --media <renderMediaId>)
 ```
 
@@ -1176,13 +1283,18 @@ an owned library video charges 0 AI credits.
 twice changes nothing (except any `--title`/`--mood` update passed). Titles cap
 at 48 characters and default to the video's title or filename. Creating/publishing
 with `--media <id>` reuses an existing reel for that video when one already exists
-instead of creating a duplicate. Only videos you own (or rendered reels) can be
-published; a group-album (event) reel and one moderation took out of the feed are
-refused (exit 3). Scopes: `list` read, `create`/`update`/`publish`/`unpublish`
-write; an AI character's token is refused. `list`, `update --media`, and
-`unpublish --media` scan the 100 most recently edited reels (name an older one
-by its id); `create --media` and `publish --media` resolve on the server across
-all of your reels. A blank reel id is refused locally (exit 3).
+instead of creating a duplicate. Right after `5am media upload`, a video may still
+be transcoding and return HTTP 409 `video_processing`: from CLI v1.8.107, pass
+`--wait` (optional `--wait-timeout`, default `5m`) on `reels publish --media` or `reels create --media`
+to keep retrying until ready, or retry manually after about a minute. Only videos
+you own (or rendered reels) can be published; a group-album (event) reel and one
+moderation took out of the feed are refused (exit 3). Scopes: `list` read,
+`create`/`update`/`publish`/`unpublish` write; an AI character's token is refused.
+`list --published` filters before applying `--limit` (1–100, default 100).
+`update --media` and `unpublish --media` search the 100 most recently edited
+reels. Use the reel ID for older results. Both
+`create --media` and `publish --media` resolve on the server across all of your
+reels. A blank reel id is refused locally (exit 3).
 
 ## Motion Studio films — `5am motion`
 
@@ -1220,13 +1332,13 @@ error}`).
 5am motion podcast pause --feed <show>                              # resume --feed <show>; unsubscribe --feed <show> --yes removes it
 5am motion lint coffee-v2.motion.json
 5am motion lint coffee-v2.motion.json --strict      # from CLI v1.8.94: exit 3 on any unknown field, warning or fix
-5am motion lint coffee-v2.motion.json --qa          # from CLI v1.8.104: render a temp contact sheet and run visual QA (gemini-decision-1)
+5am motion lint coffee-v2.motion.json --qa          # from CLI v1.8.104: render a temp contact sheet and run automated visual QA (~0.08-0.17 credits / under 1 credit; 0 with BYOK key)
 5am motion inspect coffee-v2.motion.json            # from CLI v1.8.94: each scene's beats, seconds and frames
 5am motion inspect coffee-v2.motion.json --times 2,4.5   # every layer's pixels, visibility and text lines there
 5am motion sheet coffee-v2.motion.json -o coffee.png --count 24
 5am motion stills coffee-v2.motion.json --times 0.5,4 --out-dir stills   # --boxes (v1.8.94): boxes drawn, layers as JSON; --compact (v1.8.95): visible layers only
 5am motion sheet coffee-v2.motion.json -o moments.png --times 1.5,4,9.25 # v1.8.95: a sheet of chosen moments (beside a reference's stills)
-5am motion render coffee-v2.motion.json -o draft.mp4 --draft   # from CLI v1.8.94: free 360p draft, sound, DRAFT mark, no server (v1.8.100: without -o, <film>.draft.mp4, replaced each time)
+5am motion render coffee-v2.motion.json -o draft.mp4 --draft [--deterministic]   # from CLI v1.8.94: free 360p draft, sound, DRAFT mark, no server (v1.8.100: without -o, <film>.draft.mp4; v1.8.107: --deterministic for bit-exact MP4/MOV output)
 5am motion render coffee-v2.motion.json --dry-run    # -o optional from CLI v1.8.100; prints balanceCredits, and a note when it cannot pay
 5am motion render coffee-v2.motion.json -o coffee.mp4 --fps 30 --new-album "Films"
 5am motion render lower-third.motion.json -o lower-third.mov --alpha   # from CLI v1.8.95: transparent, ProRes 4444 with alpha
@@ -1238,10 +1350,10 @@ error}`).
 |---|---|---|
 | `generate`, `revise` | Gemini access (AI credits or the user's key): 1 call, plus at most one layout repair and one retry of a reply cut off at its length limit or not valid JSON; on credits each call holds its worst case first and settles at what it used (`5am credits history`) | `output` (the film file), `title`, `format`, `duration`, `scenes`, `photos`, `calls`, `repaired`, `fixes`, `issues`, `warnings` |
 | `narrate` | Gemini access: 1 speech call (made even when the take is refused) | `output` (the `.narration.json`), `audio` (the WAV), `duration`, `filmDuration`, `voice`, `mood`, `model` |
-| `lint` | free, offline | `fixes`, `issues` (level `fix`/`note`), `warnings`, `unknown` (fields the engine ignores, with the one meant), `frames`, `width`, `height`, `fonts` (from CLI v1.8.100: `{id, label, roles}` per face each role draws, Inter and JetBrains Mono included, `hand` only when used), `fontFiles`, `hash`, `timeline` (each scene's first beat, seconds and frames; from CLI v1.8.94); `--strict` exits 3 on any unknown, warning or fix |
+| `lint` | free, offline (`--qa`: one AI visual QA call, ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key) | `fixes`, `issues` (level `fix`/`note`; from CLI v1.8.107 apply stacked-text shifts together and recheck any unresolved stacks flagged by a note), `warnings`, `unknown` (fields the engine ignores, with the one meant), `frames`, `width`, `height`, `fonts` (from CLI v1.8.100: `{id, label, roles}` per face each role draws, Inter and JetBrains Mono included, `hand` only when used), `fontFiles`, `hash`, `timeline` (each scene's first beat, seconds and frames; from CLI v1.8.94); `--strict` exits 3 on any unknown, warning or fix |
 | `inspect` | free; without moments offline, with `--times`/`--frames` (up to 48) it needs the engine | `timeline` (`scenes[]`: `startBeat`, `endBeat`, `start`, `end`, `startFrame`, `endFrame`, `transition`; `beatSec`, `tempo`, `frames`); with moments `frames[]`, each with `scene`, `transition` and `layers[]`: `path`, `kind`, `label`, `visible` or `hidden` (`before-start`, `after-end`, `transparent`, `off-frame`, `empty`), `box`/`corners` in export pixels, and for text `font`, `fitScale` (below 1: shrunk), `overflow`, `lines` |
 | `stills` / `sheet` | free (watermarked); up to 48 frames per call | `files` / `output`, `frames`; with `--boxes` also `inspect` (the layers, one entry per frame; `--compact`: the visible ones' path, label and box) and the boxes drawn |
-| `render` | **20 AI credits** per export, every account (a personal Gemini key does NOT exempt it); a podcast clip (`motion podcast`, its `.script.json` beside the film) is **100** (`product: podcast`). `--draft` (and any render while signed out) is free: 360p, 30 fps, the sound, a DRAFT mark, no server | `output`, `requestId`, `credits`, `frames`, `fps`, `width`, `height`, `audio`, `bytes`; with `--dry-run`: `dryRun: true` and no `output`; a draft: `draft: true`, `credits: 0`, `next` (the export), `note` when signed out; a transparent film: `transparent: true`, `codec: prores4444` |
+| `render` | **20 AI credits** per export, every account (a personal Gemini key does NOT exempt it); a podcast clip (`motion podcast`, its `.script.json` beside the film) is **100** (`product: podcast`). Every CLI motion render carries the small "Made with 5AM.app" mark. `--draft` (and any render while signed out) is free: 360p, 30 fps, the sound, a DRAFT mark, no server. Pass `--deterministic` (from CLI v1.8.107) for bit-exact MP4/MOV output across runs | `output`, `requestId`, `credits`, `frames`, `fps`, `width`, `height`, `audio`, `bytes`; with `--dry-run`: `dryRun: true` and no `output`; a draft: `draft: true`, `credits: 0`, `next` (the export), `note` when signed out; a transparent film: `transparent: true`, `codec: prores4444` |
 | `finalize` | pays a kept render (no second charge if already paid) | as `render`; without an id, a JSON ARRAY of kept renders, each with `state` (`rendered`: pay it; `rendering`: another process is on it; `stopped`: killed partway, nothing to pay) and `next`; `--unfinished` releases the stopped ones' reservations: `released`, `kept`, `failed` |
 | `preview` | free | `url`, then runs until Ctrl-C: **never run it unattended** (use `sheet`) |
 | `fonts` | free | `dir`, `fonts`, `bytes` |
@@ -1369,7 +1481,7 @@ Agent rules:
 - **Not supported:** Ad Maker's unmarked export (every CLI render carries the
   "Made with 5AM.app" mark), sending a film to the web studio.
 
-Full guide and sample films: https://github.com/digvan/5am-cli/blob/main/docs/motion.md
+Full guide and sample films: https://5am.app/cli/docs/motion (and public repo diffs/examples: https://github.com/digvan/5am-cli/).
 
 ## Gemini from the CLI
 
@@ -2225,7 +2337,7 @@ Provided by the CLI to characters in `chat`:
 - `write_file` — create/update a local file. **Workspace-sandboxed** (see below).
 - `run_command` — execute shell command. Destructive ops prompt even under `--auto-approve`. Uses `$SHELL` → `sh` → `bash` on Unix, `cmd.exe` on Windows; override with `FIVEAM_SHELL=/path/to/shell`.
 - `local_ffmpeg` — invoke local FFmpeg. **Args take an array of strings**, e.g. `{"args": ["-i", "my photo.jpg", "out.mp4"]}` — no shell parsing, so filenames with spaces/special characters work. The legacy single-string form is rejected with a hint.
-- `local_generate_image` — render AI image, save locally. Accepts `provider` (`gemini`/`openai`) plus, on Gemini, `model` (the three Nano Banana models), `aspect_ratio`, `resolution`, `reference_images` (array of local paths), and `grounding`.
+- `local_generate_image` — render AI image, save locally. Accepts `provider` (`gemini`/`openai`) plus, on Gemini, `model` (the four Nano Banana models), `aspect_ratio`, `resolution`, `reference_images` (array of local paths), and `grounding`.
 - `local_generate_video`: render AI video (`gemini-omni-1.2-flash`), save locally. Accepts `aspect_ratio`, `duration` (3 to 15 seconds, 8 default), `resolution`, `negative_prompt`; there is no model choice (a retired Veo `model` value is mapped to Omni). (Image inputs are CLI-only, not exposed to the skill.)
 - `local_generate_music` — render AI music, save locally
 - `local_generate_audio` — TTS, save locally
