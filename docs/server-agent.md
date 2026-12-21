@@ -586,9 +586,10 @@ waiting.
   checked by the backend and again by the agent (see *Capabilities for some
   characters only*). Without it, any character with Query Server Agent
   enabled may call any of your manifests.
-- **Caps**: results are truncated at 32 KB (agent AND backend), commands
-  expire after 60 s, at most 8 commands may be in flight per agent, and the
-  character-facing skill truncates further to 8 KB.
+- **Caps**: results are truncated at 32 KB by the agent (and at 32,768
+  characters by the backend), commands expire after 60 s, at most 8 commands
+  may be in flight per agent, and the character-facing skill truncates further
+  to 8,192 characters.
 - **Injection**: dataset/field identifiers are regex-validated against the
   stored schema, operators are enum-mapped, values are bound parameters — a
   model-authored string never becomes SQL text.
@@ -601,7 +602,7 @@ waiting.
 |---|---|
 | character says the agent is offline | `5am agent list` — `online` flips ~90 s after the daemon stops polling; `journalctl -u 5am-agent` |
 | `unknown_agent` in the daemon log | the name was revoked (`5am agent remove`) — the daemon re-registers automatically within seconds |
-| `agent_timeout` answers | command took >45 s: slow custom skill, or the box is swamped; dataset queries should be ms |
+| `agent_timeout` answers | the agent still had the command at 45 s: slow custom skill, or the box is swamped; dataset queries should be ms. A result the backend accepted (the daemon's post was not refused) normally reaches the character, late if need be, rather than a timeout; the exception is a backend whose database is failing or too slow to answer within a few seconds |
 | `destructive_refused` | expected: start the daemon with `--allow-destructive` if you really want that skill callable headlessly |
 | `destructive_refused` on a harmless skill | the heuristic screens argument VALUES too — an arg that contains a deny token (a path with `rm` in it, a message mentioning `kill`) trips it. Rename the input or start with `--allow-destructive` |
 | character can't see a new dataset | capabilities refresh on registration (startup + every 10 min) — restart the daemon to advertise immediately |
