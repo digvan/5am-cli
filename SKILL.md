@@ -3235,17 +3235,3 @@ For direct IEDL authoring when explicitly requested, use the focused
 [IEDL skill](skills/iedl/SKILL.md) in the repository. Workflow code generation
 needs only the CLI guidance above. The public [IEDL reference](https://5am.app/cli/docs/iedl)
 covers presets, local analysis, masks, and the complete language.
-
-
-## Product Vlog Primitives (`capture-url`, `mockup`, `screen-replace`, VEDL `screen`)
-
-From CLI v1.8.109:
-
-None of the three commands replaces an existing `--output` without `--yes`.
-
-- **`5am media capture-url <https://url> -o out.png`**: Captures a signed-out desktop (`1440x900@2x`) or mobile (`390x844@3x`) PNG of a live public HTTPS URL behind a connect-time public-IP egress proxy; fails closed on CAPTCHA/consent/login walls. Flags: `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark`, `--hide-selectors`, `--browser`, `--allow-localhost` (local dev only).
-- **`5am media mockup [<screenshot.png>] -o card.png --frame browser|iphone|split-iphone|thumbnail|endcard`**: Deterministic Skia Brand-Kit mockup / `1280x720` thumbnail / dark editorial end-card (`0` AI credits, embedded `Instrument Serif` regular + italic & `Inter`). Flags: `--aspect 16:9|9:16|1:1`, `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper`, `--font`.
-- **`5am media screen-replace <clip.mp4> --screen <ui.png|demo.mp4> -o composited.mp4`**: Tracked homography laptop/phone screen replacement with bezel edge refit, macOS/iPhone chrome, ambient lighting & grain match, automatic lid-opening fade-in, YCrCb+HSV foreground hand masking, and optional `--qa-sheet alignment_qa.png`. Flags: `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none`, `--corners auto|x1,y1,...`, `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC`, `--qa-sheet`.
-- **VEDL `screen` op & `captions style=plain`**:
-  - `screen "clip.mp4" with "ui.png" [device=..] [chrome=..] [corners=..] [url=".."] [clock=".."] [hands=..] [lighting=..] [grain=..] [fade_in=..]` — materialized in a pre-render pass before `normalize`/`compile`.
-  - `captions style=plain font="Instrument Serif" size=80` — clean borderless editorial captions with subtle drop shadow (no box); `Instrument Serif` is upright in this style and italic in every other style, card and title.
