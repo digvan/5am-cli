@@ -1,12 +1,12 @@
 ---
 name: 5am
-description: Reference for the `5am` CLI — the command-line client and 93-tool MCP server (`5am mcp`) for the 5AM Media Hub (`https://5am.app`). Use when the user asks to sign in/out (`5am login`, `5am logout`, `5am whoami`), check or buy AI credits (`5am credits`), check for or install CLI/runtime updates (`5am update`), upload/download/organize media, publish videos or photos to YouTube, Instagram, or the 5AM Reels feed, manage albums, generate AI media (image/video/music/audio/text) or free offline local music (`media generate music --engine local`), build deterministic offline reels from local clips/photos (`media reel --local`), edit videos with VEDL (`media edit`), cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel, transcribe a video or podcast, build a memory collage / photo-montage video (Ken Burns + crossfades), generate and render reusable image-edit recipes (IEDL), AI smart-crop photos, make Motion Studio 2D/3D/WebGL motion graphics films from a brief (`5am motion`), render a podcast WAV into a video, mix voice over music with automatic ducking, create or chat with AI characters, manage webhooks, run multi-character orchestration in the Playground, drive clip-outreach batches and pipelines, or do anything via the `5am` binary. Trigger on phrases like "5am", "5am login", "5am logout", "5am credits", "5am update", "5am mcp", "upload to 5am", "5am album", "5am character", "publish to YouTube with 5am", "publish to Instagram with 5am", "5am reels", "offline reel", "media reel --local", "generate an image with 5am", "generate a video with 5am", "local music with 5am", "vedl", "iedl", "turn this video into shorts", "make tiktoks from", "make reels from", "clip maker", "5am studio", "highlight reel", "transcribe this video", "memory collage", "smart crop", "5am characters chat", "5am characters webhooks", "5am playground", "wrap audio as video", "podcast to mp4", "mix voice over music", "motion graphics", "kinetic typography", "5am motion", "motion studio", "5am pipeline", "5am outreach".
+description: Reference for the `5am` CLI — the command-line client and MCP server (`5am mcp`) for the 5AM Media Hub (`https://5am.app`). Use when the user asks to sign in/out (`5am login`, `5am logout`, `5am whoami`), check or buy AI credits (`5am credits`), check for or install CLI/runtime updates (`5am update`), upload/download/organize media, publish videos or photos to YouTube, Instagram, or the 5AM Reels feed, manage albums, generate AI media (image/video/music/audio/text) or free offline local music (`media generate music --engine local`), build deterministic offline reels from local clips/photos (`media reel --local`), edit videos with VEDL (`media edit`), cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel, transcribe a video or podcast, build a memory collage / photo-montage video (Ken Burns + crossfades), generate and render reusable image-edit recipes (IEDL), AI smart-crop photos, make Motion Studio 2D/3D/WebGL motion graphics films from a brief (`5am motion`), render a podcast WAV into a video, mix voice over music with automatic ducking, create or chat with AI characters, manage webhooks, run multi-character orchestration in the Playground, drive clip-outreach batches and pipelines, or do anything via the `5am` binary. Trigger on phrases like "5am", "5am login", "5am logout", "5am credits", "5am update", "5am mcp", "upload to 5am", "5am album", "5am character", "publish to YouTube with 5am", "publish to Instagram with 5am", "5am reels", "offline reel", "media reel --local", "generate an image with 5am", "generate a video with 5am", "local music with 5am", "vedl", "iedl", "turn this video into shorts", "make tiktoks from", "make reels from", "clip maker", "5am studio", "highlight reel", "transcribe this video", "memory collage", "smart crop", "5am characters chat", "5am characters webhooks", "5am playground", "wrap audio as video", "podcast to mp4", "mix voice over music", "motion graphics", "kinetic typography", "5am motion", "motion studio", "5am pipeline", "5am outreach".
 when_to_use: User mentions the `5am` CLI, `5am mcp`, 5AM Media Hub, `5am.app`, or wants to perform any media, music-generation, video-editing, motion-graphics, image-editing, publishing, credits, or AI-character workflow from the terminal. Also invoke when the user pastes a `5am ...` command, asks how to update/login/logout/check credits, or asks to script against 5AM.
 ---
 
 # 5am CLI Reference
 
-The `5am` binary is a Go CLI (and 93-tool MCP server via `5am mcp`) for the 5AM Media Hub (`https://5am.app`). It is **JSON-by-default** on stdout and **agent-optimized** — pipe stdout to `jq`, branch on exit codes, and run non-interactively unless explicitly prompted.
+The `5am` binary is a Go CLI (and MCP server via `5am mcp`) for the 5AM Media Hub (`https://5am.app`). It is **JSON-by-default** on stdout and **agent-optimized** — pipe stdout to `jq`, branch on exit codes, and run non-interactively unless explicitly prompted.
 
 ## Capability map (what `5am` can do)
 
@@ -21,7 +21,7 @@ The `5am` binary is a Go CLI (and 93-tool MCP server via `5am mcp`) for the 5AM 
 | **AI media generation & local ffmpeg tools** | `5am media generate image\|video\|music\|audio\|text`, `5am media convert\|resize\|smartcrop\|concat\|mix\|visualize\|collage` | Local tools & `media generate music --engine local` are **free & offline**; Gemini models use AI credits or BYOK key | [Media generation](#media-generation-text--media), https://5am.app/cli/docs/music, https://5am.app/cli/docs/ai-video-clip |
 | **AI Characters, Playground & Server Agents** | `5am characters`, `5am characters chat`, `5am characters webhooks`, `5am skills`, `5am playground`, `5am data`, `5am agent` | Login required | [AI Characters](#ai-characters), https://5am.app/cli/docs/ai-character |
 | **Clip outreach & pipeline** | `5am outreach ...`, `5am pipeline ...`, `5am media public-link ...` | Login required; 20 AI credits per rendered outreach clip | [Pipeline](#pipeline-5am-pipeline), [Clip outreach](#clip-outreach-5am-outreach), https://5am.app/cli/docs/outreach |
-| **MCP server for AI agents** | `5am mcp` (`--tools all\|local\|podcast\|edit,media,...`) | 93 tools total (`--tools local` serves 30 offline tools signed out) | https://5am.app/cli/docs/mcp |
+| **MCP server for AI agents** | `5am mcp` (`--tools all\|local\|podcast\|edit,media,...`) | Six toolsets (`--tools local` serves 30 offline tools signed out) | https://5am.app/cli/docs/mcp |
 
 ## Public docs, changelists & feedback
 
@@ -528,6 +528,21 @@ Download notes:
 - Filename collisions (two media items with the same `fileName`) get `_<id-prefix-8>` spliced before the extension. Items with no `fileName` save as `<id>.bin`.
 - Path-traversal in server-supplied filenames is sanitized to basename — files always land inside `--output`.
 
+## Local product demos
+
+From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture visits a public HTTPS page signed out. Managed workflow compute, AI generation and paid exports have separate costs. Choose a fresh output path unless the user has approved overwriting it with `--yes`.
+
+```sh
+5am media capture-url https://example.com -o page.png --viewport desktop
+5am media mockup page.png -o browser.png --frame browser --url-bar example.com
+5am media screen-replace laptop.mp4 --screen page.png -o demo.mp4 --device laptop --chrome macos --qa-sheet check.png
+```
+
+- **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Reserve `--allow-localhost` for local development. Inspect the PNG for sign-in, consent or CAPTCHA screens.
+- **Mockup** requires Node.js 22+ and Skia (`5am update --runtime-only`). Use `--frame browser|iphone|split-iphone|thumbnail|endcard` with `--aspect 16:9|9:16|1:1`. Thumbnails are 1280×720. Omit the screenshot for an endcard. Branding options include `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper` and `--font`.
+- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`.
+- **MCP** exposes `media_capture_url`, `media_mockup` and `media_screen_replace` with `--tools media` or `--tools all`. The `local` preset omits them. See [tool arguments](https://5am.app/cli/docs/mcp#local-product-demos).
+
 ## Media generation (text → media)
 
 Requires API keys configured via `5am keys set` (see API Keys). All generators write the resulting file locally **and** return a JSON manifest on stdout (`media generate text` is the exception — it prints the text itself).
@@ -863,7 +878,7 @@ albums (`albums_*`) and clip outreach with the pipeline's review queue and clip
 pages (`outreach_*`, `pipeline_*`, `media_public_link_*`; `outreach://guide`),
 each running the matching `5am` command; `--tools edit,image` serves fewer, and
 the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft; includes `media_reel` from CLI v1.8.107) and `--tools podcast`
-(an episode to clips) serve 30 and 27 tools instead of 93; from CLI v1.8.95 an
+(an episode to clips) serve 30 and 27 tools instead of the full list; from CLI v1.8.95 an
 empty `--tools` serves `local`. The Claude Desktop bundle (from CLI v1.8.95)
 starts on `local` too: its "Toolsets or preset" setting takes `all` for the
 library and AI tools, and its optional token setting is a personal access token
