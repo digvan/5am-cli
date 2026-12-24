@@ -75,7 +75,7 @@ Every command prints one JSON document on stdout; progress goes to stderr. No co
 
 | Command | Cost |
 |---|---|
-| `generate`, `revise` | Gemini access (AI credits or your own key): one model call, plus at most one layout repair and one more try when a reply is cut off or is not valid JSON |
+| `generate`, `revise` | Gemini access (AI credits or your own key): one model call, plus at most one layout repair (from CLI v1.8.110, new films settle mechanical defects in code first, so many stay at one call) and one more try when a reply is cut off or is not valid JSON |
 | `narrate` | Gemini access: one speech call |
 | `lint`, `inspect`, `stills`, `sheet`, `preview`, `fonts` | free (`lint --qa` adds one AI visual QA call: ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key) |
 | `render --draft` | free: a 360p draft with the sound and a DRAFT mark, made on your computer (from CLI v1.8.94) |
@@ -464,7 +464,7 @@ export function draw(state, { t, duration = 8, project }) {
   [--cues cues.json] [--audio voice.m4a] -o film.motion.json
 ```
 
-Writes a new film. The brief can come from `--brief-file` instead (`-` reads stdin). The model composes the film; a checker then looks for layout problems (text running into text or photos, unreadable timing, low contrast), asks for one repair when it finds some, and settles what it can in code. The result reports what is left:
+Writes a new film. The brief can come from `--brief-file` instead (`-` reads stdin). The model composes the film; a checker then looks for layout problems (text running into text or photos, unreadable timing, low contrast). From CLI v1.8.110, deterministic cleanup runs in code first on new films (saving a paid repair call when it clears everything), followed by at most one AI repair for problems code cannot fix, and a final cleanup pass. On `revise`, the AI repair runs before cleanup so hand-placed layout is not shifted before the model sees it. The result reports what is left:
 
 ```json
 { "output": "coffee.motion.json", "title": "…", "format": "9:16", "duration": 10, "scenes": 5,
