@@ -530,7 +530,7 @@ Download notes:
 
 ## Local product demos
 
-From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture visits a public HTTPS page signed out. Managed workflow compute, AI generation and paid exports have separate costs. Choose a fresh output path unless the user has approved overwriting it with `--yes`.
+From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture visits a public HTTPS page signed out. Managed workflow compute, AI generation and paid exports have separate costs. Choose a fresh output path unless the user has approved overwriting it with `--yes`, and always choose a fresh `--qa-sheet` path since it overwrites without `--yes`.
 
 ```sh
 5am media capture-url https://example.com -o page.png --viewport desktop
@@ -538,10 +538,10 @@ From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture 
 5am media screen-replace laptop.mp4 --screen page.png -o demo.mp4 --device laptop --chrome macos --qa-sheet check.png
 ```
 
-- **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Reserve `--allow-localhost` for local development. Inspect the PNG for sign-in, consent or CAPTCHA screens.
-- **Mockup** requires Node.js 22+ and Skia (`5am update --runtime-only`). Use `--frame browser|iphone|split-iphone|thumbnail|endcard` with `--aspect 16:9|9:16|1:1`. Thumbnails are 1280×720. Omit the screenshot for an endcard. Branding options include `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper` and `--font`.
-- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`.
-- **MCP** exposes `media_capture_url`, `media_mockup` and `media_screen_replace` with `--tools media` or `--tools all`. The `local` preset omits them. See [tool arguments](https://5am.app/cli/docs/mcp#local-product-demos).
+- **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Reserve `--allow-localhost` for trusted development servers because loopback captures bypass the proxy. From CLI v1.8.110, managed workflows accept only public HTTPS targets. Inspect the PNG for sign-in, consent or CAPTCHA screens.
+- **Mockup** requires Node.js 22+ and Skia (`5am update --runtime-only`). Use `--frame browser|iphone|split-iphone|thumbnail|endcard` with `--aspect 16:9|9:16|1:1`. Thumbnails are 1280×720. Omit the screenshot for an endcard. From CLI v1.8.110, thumbnails fit the whole screenshot beside up to three headline lines. For a text-only thumbnail, omit the screenshot and supply `--headline` (up to four lines). Both layouts cap subtitles at two lines. Branding options include `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper` and `--font`.
+- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`. From CLI v1.8.110, tracking uses the device rim in a reference frame and can probe later frames. When the lid opens or tracking starts late, `--fade-in auto` waits for three stable tracked frames. If there are none, the original screen stays visible. Use `--fade-in 0` to skip the wait and fade. `--fit cover` crops to fill the screen by default and `--fit contain` shows the whole image with black bars.
+- **MCP** exposes `media_capture_url`, `media_mockup` and `media_screen_replace` with `--tools media` or `--tools all`. The `local` preset omits them. From CLI v1.8.110, use `options.fit` for the screen fit. For a text-only thumbnail, set `frame` to `thumbnail`, pass `options.headline` and omit `screenshot`. See [tool arguments](https://5am.app/cli/docs/mcp#local-product-demos).
 
 ## Media generation (text → media)
 
@@ -565,6 +565,8 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 # Local styles (also exposed as enums on MCP media_generate_music; jazz/rock/pop/hiphop/dance from CLI v1.8.107):
 #   Electronic & Band Studio (-14 LUFS): melodic-house, progressive-house, tech-house, classic-house, jazz, rock, pop, hiphop, dance
 #   Classical Studio (-16 LUFS): classical-piano, classical-violin, classical-cello, classical-guitar
+# From CLI v1.8.109, --style auto: "acoustic", "folk", "unplugged" or "ukulele" picks classical-guitar and a calm "beat" or "groove"
+#   picks hiphop, unless the prompt names a genre or another instrument.
 # From CLI v1.8.107, the updated local runtime adds tuned house kicks, new room
 # effects, and more expressive piano and strings. Sample packs are downloaded
 # automatically and lazily on first use (not upfront during `5am update --runtime-only`):
@@ -582,7 +584,9 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 # For repeatable audio, keep the same runtime, seed, prompt, settings and sample cache, or reuse the rendered WAV.
 # From CLI v1.8.107: --loop / --bars (2|4|8|16) write a sample-exact seamless loop (.wav or .flac only), --stems one file per instrument in <name>-stems/ that add up to the mix (local engine).
 # From CLI v1.8.107: --vocals (auto|none|choir|chops|both) adds Tier 1 choir pads and key-synced vocal chops (local engine).
-# From CLI v1.8.107: recorded studio packs (band/v1, winds/v1, drums-acoustic/v2, vocals/v1) stream on demand and cache locally; prompt cues (whole words, the prompt only) select a Jazz wind lead (sax/trumpet/flute/clarinet/french horn) or Classical French horn harmonies (horn/brass/winds/symphonic/orchestral). Full guide: https://5am.app/cli/docs/music
+# From CLI v1.8.110: --match-audio <path> analyzes a reference track locally (locks key/BPM on local engine — failing if detected BPM is outside 70-155 electronic or 44-132 classical unless --bpm overrides it — or enriches the prompt on Lyria; needs Node.js 20+ and the optional runtime; .wav native incl. extensible PCM24, lossy/FLAC via ffmpeg).
+# From CLI v1.8.110: local outputs embed summary metadata (style, studio, bpm, key, seed — never raw prompt text or reference filename) in trailing RIFF LIST/INFO on .wav and FFmpeg tags on transcoded formats (.aac via -write_id3v2 1). Tags alone are not enough for exact reproducibility (also keep prompt, flags, runtime version, sample cache, and JSON stdout). Omitted --seed hashes prompt/settings; pass an explicit independent --seed for sensitive work.
+# From CLI v1.8.107: recorded studio packs (band/v1, bass/v1 optional on jazz, winds/v1, drums-acoustic/v2, vocals/v1) stream on demand and cache locally; prompt cues (whole words, the prompt only) select a Jazz wind lead (sax/trumpet/flute/clarinet/french horn) or Classical French horn harmonies (horn/brass/winds/symphonic/orchestral). Full guide: https://5am.app/cli/docs/music
 5am media generate music --prompt "warm melodic house for travel reel" --engine local --duration 30 -o bed.mp3
 5am media generate music --engine local --style dance --loop --bars 8 --stems --vocals chops -o dance-loop.wav
 5am media generate music --engine local --style classical-piano --key Dm --bpm 68 --duration 20 --synth -o piano.wav
@@ -752,7 +756,8 @@ printf '%s' "$LONG_PROMPT" | 5am media generate text --prompt -
 > answer, which looks like a working pipeline and is not.
 
 Models (`--model`, default `gemini-3-flash-preview`): `gemini-3-flash-preview`
-(fast), `gemini-3.8-flash` (flash), `gemini-4-hydrogen` (newest flash, from CLI v1.8.97),
+(fast), `gemini-3.8-flash` (flash), `gemini-4-hydrogen` (Gemini 4, from CLI v1.8.97),
+`gemini-helium` (newest Gemini 4, from CLI v1.8.110),
 `gemini-3.5-flash-lite` (lightest), `gemini-3.1-flash-lite`,
 `gemini-3.1-pro-preview` (strongest). Anything else is refused before the
 API call (`internal/textmodels.Supported`). This backs the
@@ -1363,7 +1368,7 @@ error}`).
 
 | Command | Costs | Prints |
 |---|---|---|
-| `generate`, `revise` | Gemini access (AI credits or the user's key): 1 call, plus at most one layout repair and one retry of a reply cut off at its length limit or not valid JSON; on credits each call holds its worst case first and settles at what it used (`5am credits history`) | `output` (the film file), `title`, `format`, `duration`, `scenes`, `photos`, `calls`, `repaired`, `fixes`, `issues`, `warnings` |
+| `generate`, `revise` | Gemini access (AI credits or the user's key): 1 call, plus at most one layout repair (from CLI v1.8.110, new films tidy mechanical defects in code first, saving the repair call when resolved; `revise` runs repair first) and one retry of a reply cut off at its length limit or not valid JSON; on credits each call holds its worst case first and settles at what it used (`5am credits history`) | `output` (the film file), `title`, `format`, `duration`, `scenes`, `photos`, `calls`, `repaired`, `fixes`, `issues`, `warnings` |
 | `narrate` | Gemini access: 1 speech call (made even when the take is refused) | `output` (the `.narration.json`), `audio` (the WAV), `duration`, `filmDuration`, `voice`, `mood`, `model` |
 | `lint` | free, offline (`--qa`: one AI visual QA call, ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key) | `fixes`, `issues` (level `fix`/`note`; from CLI v1.8.107 apply stacked-text shifts together and recheck any unresolved stacks flagged by a note), `warnings`, `unknown` (fields the engine ignores, with the one meant), `frames`, `width`, `height`, `fonts` (from CLI v1.8.100: `{id, label, roles}` per face each role draws, Inter and JetBrains Mono included, `hand` only when used), `fontFiles`, `hash`, `timeline` (each scene's first beat, seconds and frames; from CLI v1.8.94); `--strict` exits 3 on any unknown, warning or fix |
 | `inspect` | free; without moments offline, with `--times`/`--frames` (up to 48) it needs the engine | `timeline` (`scenes[]`: `startBeat`, `endBeat`, `start`, `end`, `startFrame`, `endFrame`, `transition`; `beatSec`, `tempo`, `frames`); with moments `frames[]`, each with `scene`, `transition` and `layers[]`: `path`, `kind`, `label`, `visible` or `hidden` (`before-start`, `after-end`, `transparent`, `off-frame`, `empty`), `box`/`corners` in export pixels, and for text `font`, `fitScale` (below 1: shrunk), `overflow`, `lines` |
@@ -1502,10 +1507,10 @@ Full guide and sample films: https://5am.app/cli/docs/motion (and public repo di
 
 ```sh
 5am ai ask --prompt "Which year did the Talk Python podcast start?" --search        # grounded in Google Search: text + sources[] {title,url,domain} + queries[]
-5am ai ask --prompt-file question.txt --json [--search] [--system "Answer tersely."] [--model gemini-3.8-flash] [--thinking low|medium|high]   # one JSON value, parsed into `json`; --model takes any Gemini text model, e.g. gemini-4-hydrogen
+5am ai ask --prompt-file question.txt --json [--search] [--system "Answer tersely."] [--model gemini-3.8-flash] [--thinking low|medium|high]   # one JSON value, parsed into `json`; --model takes any Gemini text model, e.g. gemini-4-hydrogen or gemini-helium
 ```
 
-One question, one answer, on the user's saved Gemini key or their AI credits (a credits refusal is category `credits`, exit 3). With `--search` the answer is grounded and the pages it rests on come back as `sources[]`; `grounded` says whether a search informed the answer: Google cited pages, or ran its searches step by step and fed the results into the model's context (such answers, and every JSON answer, carry no citations; the CLI tells by counting the prompt's own tokens, free). False: the model answered from memory, which a caller may trust less. With `--json` the first JSON value in the answer is returned parsed (refused when there is none). `--thinking` sets a Gemini 3 thinking level; Gemini 4 models (`gemini-4-hydrogen`) take low, medium or high, and `--thinking minimal` is refused for them before the call (from CLI v1.8.97). A grounded run comes back from Google with no candidate at all now and then (after a minute or more of searching): the CLI tries once more, thinking less, and when that is empty too the error names what came back (`FIVEAM_AI_DEBUG=1` prints the raw responses). Programs that need grounded research can call `5am ai ask --search --json` and verify the returned sources before acting.
+One question, one answer, on the user's saved Gemini key or their AI credits (a credits refusal is category `credits`, exit 3). With `--search` the answer is grounded and the pages it rests on come back as `sources[]`; `grounded` says whether a search informed the answer: Google cited pages, or ran its searches step by step and fed the results into the model's context (such answers, and every JSON answer, carry no citations; the CLI tells by counting the prompt's own tokens, free). False: the model answered from memory, which a caller may trust less. With `--json` the first JSON value in the answer is returned parsed (refused when there is none). `--thinking` sets a Gemini 3 thinking level; Gemini 4 models (`gemini-4-hydrogen`) take low, medium or high, and `--thinking minimal` is refused for them before the call (from CLI v1.8.97). `gemini-helium`, also Gemini 4, does take `minimal`. A grounded run comes back from Google with no candidate at all now and then (after a minute or more of searching): the CLI tries once more, thinking less, and when that is empty too the error names what came back (`FIVEAM_AI_DEBUG=1` prints the raw responses). Programs that need grounded research can call `5am ai ask --search --json` and verify the returned sources before acting.
 
 ## Pipeline: `5am pipeline`
 
@@ -2412,6 +2417,33 @@ The detector errs aggressive: false positives just mean an extra prompt; false n
 ```
 
 Use the same write-scoped token to check or wait for a job. Before it waits, `execute` prints the job ID and the resume command to stderr (`Queued as job <jobId>. If this wait stops, run: 5am characters skills wait <characterId> <jobId>`). A wait ends after 35 minutes. If it is interrupted (Ctrl+C, a closed terminal, the 35 minutes), the job keeps running: resume with that `wait` command. Running `execute` again starts a new request and can incur another charge. A skill can finish by dispatching a render, so a result of `rendering` means the video is still being made. Paid video approval rules still apply.
+
+**Videos by the Marketing Director** need three more things in the input of `generate_motion_clip`, `produce_video_clip` and `render_vedl_clip`. Other characters don't need them.
+
+```json
+{
+  "brief": "Reel for our bakery. The sourdough sells out early: reserve a loaf the night before. CTA: Reserve tonight",
+  "caption": "Reserve tonight, pick up at the side window.",
+  "photo_ids": ["<mediaId>"],
+  "business_name": "Hearth & Rye",
+  "creative_plan": {
+    "audience": "Neighbours who love good bread but arrive too late",
+    "intention": "Reserve a loaf tonight",
+    "subject": "Sourdough leaving the oven and handed over at the window",
+    "lighting": "Warm oven glow against blue pre-dawn light",
+    "audio": "Quiet acoustic guitar, no voiceover",
+    "basis": "owner_answered"
+  }
+}
+```
+
+- `creative_plan`: every part is required, with at least 8 characters; anything past 400 is cut. `basis` says who decided: `owner_answered` or `owner_said_go_ahead`.
+- `business_name`: the business the video is for. Required, except with a `custom_doc`. If it isn't the one in your saved Brand Kit, the kit is left out and the answer says so in `brand_note`.
+- Music: `generate_motion_clip` and `produce_video_clip` make a free track from `creative_plan.audio`, so describe instruments, style and energy there. For your own track pass `music_media_id` (either skill; `music.media_id` also works in `produce_video_clip`). For silence write "No music" in `creative_plan.audio`, or pass `"sound": "none"`. If a track can't be made the video is still made, with simple built-in tones or, when it is a video edit, no music. The answer says what the video has in `music`.
+- Media: at least one of your own photos or videos. That is `photo_ids` or `clip_ids` for `generate_motion_clip`, a library, generated or web page beat for `produce_video_clip`, and a photo or video in `sources` for `render_vedl_clip`. A `custom_doc` must list yours as `media:<mediaId>` and show it in a scene. It keeps at most 12 photos and 12 clips.
+- Refusals come back as `success: false` with a `code`, before anything is made or charged: `creative_plan_required` (with the `missing` parts), `business_name_required`, `media_required`, `brief_too_long` (over 8,000 characters), `custom_doc_invalid` (your film can't be rendered; the message says why). `film_check_unavailable` means your `custom_doc` couldn't be checked just now: send the same call again in a minute. Retrying a post whose photos or videos you deleted answers 409 `media_deleted`: ask for a new clip. `monthly_budget_exceeded` means the marketing budget is used up; pictures made with `generate_image` count in it too.
+- `style` (`generate_motion_clip`): `headline` (big words over photos), `cinematic` (full-frame shots, words between them; at least 8 seconds), `ask` (a question typed in a search bar, then the answer) or `quiet` (framed photos on plain paper). Leave it out and each clip gets the look you have used least recently. When yours doesn't fit, `style_note` says why. `produce_video_clip` takes its scenes from your beats, so it has no `style`.
+- `generate_motion_clip`, and `produce_video_clip` when the whole video is a Motion film, compare every number and promise word ("never", "guaranteed") on screen and in the caption with what you gave: your `brief` when you run the skill yourself, your own messages when you ask in chat, and your saved brand profile and Brand Kit. If one is in none of them, the answer carries `needs_owner_check` and the clip waits for your review instead of posting by itself. A `custom_doc` is your own film: its words are not checked. Amounts must match with their unit: a "5" you mentioned does not cover "5%" or "5 dollars".
 
 Insufficient scope returns a **structured denial in the response**, not an HTTP error — check the JSON, don't rely on exit code alone.
 
