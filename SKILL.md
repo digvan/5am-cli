@@ -538,9 +538,12 @@ From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture 
 5am media screen-replace laptop.mp4 --screen page.png -o demo.mp4 --device laptop --chrome macos --qa-sheet check.png
 ```
 
-- **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Reserve `--allow-localhost` for trusted development servers because loopback captures bypass the proxy. From CLI v1.8.110, managed workflows accept only public HTTPS targets. Inspect the PNG for sign-in, consent or CAPTCHA screens.
+- **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Inspect the PNG for sign-in, consent or CAPTCHA screens.
+  - From CLI v1.8.110, if the initial DNS check finds a private address, the error names its range without listing the individual DNS answers. Managed workflows and MCP accept only public HTTPS targets on port 443.
+  - On the local CLI, reserve `--allow-localhost` for trusted development servers because loopback captures bypass the proxy.
+  - From CLI v1.8.110, use `--allow-private-network` only on the local CLI for trusted pages behind a VPN or fake-IP DNS proxy. **Never retry automatically with this flag.** The page, embedded resources and third-party scripts can reach `10/8`, `172.16/12`, `192.168/16`, `100.64/10`, `198.18/15` and `fc00::/7`. HTTPS on port 443 is still required. Loopback, link-local and known metadata addresses stay blocked. Never combine this flag with `--allow-localhost`.
 - **Mockup** requires Node.js 22+ and Skia (`5am update --runtime-only`). Use `--frame browser|iphone|split-iphone|thumbnail|endcard` with `--aspect 16:9|9:16|1:1`. Thumbnails are 1280×720. Omit the screenshot for an endcard. From CLI v1.8.110, thumbnails fit the whole screenshot beside up to three headline lines. For a text-only thumbnail, omit the screenshot and supply `--headline` (up to four lines). Both layouts cap subtitles at two lines. Branding options include `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper` and `--font`.
-- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`. From CLI v1.8.110, tracking uses the device rim in a reference frame and can probe later frames. When the lid opens or tracking starts late, `--fade-in auto` waits for three stable tracked frames. If there are none, the original screen stays visible. Use `--fade-in 0` to skip the wait and fade. `--fit cover` crops to fill the screen by default and `--fit contain` shows the whole image with black bars.
+- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`. From CLI v1.8.110, tracking uses the device rim in a reference frame and can probe later frames. When the lid opens or tracking starts late, `--fade-in auto` waits for three stable tracked frames. If there are none, the original screen stays visible. From CLI v1.8.111, `--fade-in SEC` waits too: `0` then shows the screen at once, without a fade. From CLI v1.8.111, a phone with a lit screen is followed by its bezel's inner edge, `--corners` a little off are pulled onto it, and its own notch stays visible: film the phone with its screen on and bright. `--fit cover` crops to fill the screen by default and `--fit contain` shows the whole image with black bars.
 - **MCP** exposes `media_capture_url`, `media_mockup` and `media_screen_replace` with `--tools media` or `--tools all`. The `local` preset omits them. From CLI v1.8.110, use `options.fit` for the screen fit. For a text-only thumbnail, set `frame` to `thumbnail`, pass `options.headline` and omit `screenshot`. See [tool arguments](https://5am.app/cli/docs/mcp#local-product-demos).
 
 ## Media generation (text → media)
@@ -567,6 +570,7 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 #   Classical Studio (-16 LUFS): classical-piano, classical-violin, classical-cello, classical-guitar
 # From CLI v1.8.109, --style auto: "acoustic", "folk", "unplugged" or "ukulele" picks classical-guitar and a calm "beat" or "groove"
 #   picks hiphop, unless the prompt names a genre or another instrument.
+# From CLI v1.8.111, classical-guitar is a solo fingerstyle guitar (bass, picked chords and tune; 88 BPM by default).
 # From CLI v1.8.107, the updated local runtime adds tuned house kicks, new room
 # effects, and more expressive piano and strings. Sample packs are downloaded
 # automatically and lazily on first use (not upfront during `5am update --runtime-only`):
@@ -574,17 +578,19 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 #   checks ~/.5am/studio-samples/ (or FIVEAM_STUDIO_SAMPLES_DIR) first, then automatically
 #   downloads only the pack(s) that track needs from https://assets.5am.app/studio-samples/
 #   and caches them atomically in ~/.5am/studio-samples/ for future offline runs.
-# - Missing/offline: required classical/v3 and band/v1 instruments fail with an error naming
-#   the missing sample instead of silently falling back to synth; pass --synth to skip all
-#   downloads and cached samples completely.
+# - Missing/offline: from CLI v1.8.111 every style fails when a recording it needs is missing
+#   (drum kit, classical/v3, solo violin/cello, band/v1), naming the style and the instruments,
+#   and writes no file; pass --synth to skip all downloads and cached samples completely.
+#   Optional packs (bass, winds, drums-acoustic, vocals) still fall back.
 # - Exception (`5am media reel --local --music auto`): runs strictly offline (no downloads),
-#   so for classic-house, jazz, rock, pop, hiphop or dance run `5am media generate music
-#   --engine local --style <style>` once while online to populate ~/.5am/studio-samples/,
-#   or pass --synth.
+#   so for any style (the default melodic-house included) run the command its error prints once
+#   while online to populate ~/.5am/studio-samples/ (it repeats the length, tempo, key and seed,
+#   which decide the instruments; --style alone can miss some; its output is a new sample-cache-*.wav),
+#   or pass --synth. A damaged cached recording is downloaded again online, and named offline.
 # For repeatable audio, keep the same runtime, seed, prompt, settings and sample cache, or reuse the rendered WAV.
 # From CLI v1.8.107: --loop / --bars (2|4|8|16) write a sample-exact seamless loop (.wav or .flac only), --stems one file per instrument in <name>-stems/ that add up to the mix (local engine).
 # From CLI v1.8.107: --vocals (auto|none|choir|chops|both) adds Tier 1 choir pads and key-synced vocal chops (local engine).
-# From CLI v1.8.110: --match-audio <path> analyzes a reference track locally (locks key/BPM on local engine — failing if detected BPM is outside 70-155 electronic or 44-132 classical unless --bpm overrides it — or enriches the prompt on Lyria; needs Node.js 20+ and the optional runtime; .wav native incl. extensible PCM24, lossy/FLAC via ffmpeg).
+# From CLI v1.8.110: --match-audio <path> analyzes a reference track locally (locks key/BPM on local engine — failing if detected BPM is outside 70-155 electronic or 44-132 classical unless --bpm overrides it — or enriches the prompt on Lyria; needs Node.js 20+ and the optional runtime; .wav native incl. extensible PCM24, lossy/FLAC via ffmpeg). From CLI v1.8.111 stderr says what it read before composing, e.g. "[5am] reference: Bb, 96 BPM", also when the tempo is then refused.
 # From CLI v1.8.110: local outputs embed summary metadata (style, studio, bpm, key, seed — never raw prompt text or reference filename) in trailing RIFF LIST/INFO on .wav and FFmpeg tags on transcoded formats (.aac via -write_id3v2 1). Tags alone are not enough for exact reproducibility (also keep prompt, flags, runtime version, sample cache, and JSON stdout). Omitted --seed hashes prompt/settings; pass an explicit independent --seed for sensitive work.
 # From CLI v1.8.107: recorded studio packs (band/v1, bass/v1 optional on jazz, winds/v1, drums-acoustic/v2, vocals/v1) stream on demand and cache locally; prompt cues (whole words, the prompt only) select a Jazz wind lead (sax/trumpet/flute/clarinet/french horn) or Classical French horn harmonies (horn/brass/winds/symphonic/orchestral). Full guide: https://5am.app/cli/docs/music
 5am media generate music --prompt "warm melodic house for travel reel" --engine local --duration 30 -o bed.mp3
@@ -958,13 +964,15 @@ Key facts for agents:
   three, each at least 10 s). `media clips` writes `clip-NN.vtt` beside each
   `.srt` for web players.
 - **Check the render with `edit measure`.** It compares the file with its
-  document: frame count and rate (what `inspect` promised), BT.709 tags,
-  loudness and true peak against `normalize` or the music style, black frames
-  no fade explains, frozen video and dead air (warnings at a cut), the music
-  bed between lines, and every title, caption and card against the title-safe
-  margin. Each finding has a stable `code`; `--strict` exits 1 when any is a
-  warning or an error, also when libass or the embedded fonts are missing or
-  a `frame=face` was never resolved. Through CLI v1.8.8 the
+  document: frame count and rate (what `inspect` promised; from CLI v1.8.111
+  counted from decoded, presented frames rather than the ffmpeg status banner
+  or raw preroll/corrupt packets), BT.709 tags, loudness and true peak against
+  `normalize` or the music style, black frames no fade, fade-to-black join, or
+  (from CLI v1.8.111) `card` window explains, frozen video and dead air (warnings
+  at a cut), the music bed between lines, and every title, caption and card
+  against the title-safe margin. Each finding has a stable `code`; `--strict`
+  exits 1 when any is a warning or an error, also when libass or the embedded
+  fonts are missing or a `frame=face` was never resolved. Through CLI v1.8.8 the
   `outside_title_safe`/`in_ui_zone` box was the union of every layer on screen
   at that moment, so with several on screen together it can flag the wrong
   one (a centred title reported in the bottom app zone); from CLI v1.8.9 each
@@ -1207,10 +1215,11 @@ and photos (no login, no uploads, no AI credits). Distinct from `5am reels`
 - With `--music auto`, install Node.js 20+ and run `5am update --runtime-only`
   before going offline. `media reel --local` runs strictly offline (no sample
   downloads), reading cached packs from `~/.5am/studio-samples/` (or
-  `FIVEAM_STUDIO_SAMPLES_DIR`). From CLI v1.8.107, `classic-house`, `jazz`,
-  `rock`, `pop`, `hiphop` and `dance` require their cached `classical/v3` /
-  `band/v1` instruments and fail if missing: warm the cache once while online
-  with `5am media generate music --engine local --style <style>`, or pass
+  `FIVEAM_STUDIO_SAMPLES_DIR`). From CLI v1.8.111 every style, the default
+  `melodic-house` included, requires its recordings there and fails if any is
+  missing: warm the cache once while online with the command the error prints
+  (`5am media generate music --engine local --style <style> --duration ...`,
+  the same piece, since its length and seed decide the instruments), or pass
   `--synth` to skip downloads and cached samples completely.
 - `--save-vedl reel.vedl` keeps auto music in `reel.music.wav`. Keep it beside
   the script and use the returned `render_argv` for a draft with the same
@@ -2194,6 +2203,23 @@ Output behavior:
 - **`--json`**: full structured JSON → stdout, nothing on stderr.
 - **`--history <path>`**: file rewritten on each turn (one-shot) or once on REPL exit.
 - **`--no-save`**: disable history writing.
+
+### Chat history (`characters history`, from CLI v1.8.111)
+
+Read a character's recent server-side conversation, newest first, as JSON (without server-only `response_parts`). Requires read scope.
+
+```sh
+5am characters history <characterId>                                    # latest 50 chat turns
+5am characters history <characterId> --limit 20 --offset 20 --include-notices
+5am characters history <characterId> --limit 10 --pretty                # compact table
+```
+
+- `--limit`: maximum interactions to return (default `50`, range `1` to `200`; server caps at `200`).
+- `--offset`: number of newest interactions to skip (default `0`, range `0` to `9007199254740991`; invalid or oversized values return exit `3` / HTTP `400`). Offset-based, not cursor-based: new turns arriving between requests can shift pages.
+- `--include-notices`: include agent and platform notice cards (`interaction_type: "notice"`). Their `tool_calls` include full `render_html` payloads (up to 256 KB per agent notice).
+- `--pretty`: compact table with ANSI/control characters stripped and previews truncated.
+- A character-bound token reads only its own character's history (case-insensitive UUID match): requesting any other ID — including unknown or non-UUID IDs — returns `403 cli_token_not_allowed_here` first. `workflow_run` tokens with read scope may read it; `marketing_drafter` tokens are blocked.
+- For other authorized callers, unknown, other-user, and non-UUID character IDs return `[]` (HTTP 200). Invalid CLI arguments exit `3` (`validation`).
 
 ### Evals — `5am characters eval <id> --suite tests.json`
 
