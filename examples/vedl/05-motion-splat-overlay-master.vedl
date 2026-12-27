@@ -1,0 +1,12 @@
+# Example 05: Unified Motion + VEDL pipeline combining live footage, a transparent
+# .motion.json overlay insert, an embedded 3D Gaussian Splat Motion composition,
+# a J-cut out of the 3D graphic, SFX, look-ahead music, and loudness mastering.
+clip "media/interview-a.mp4" 0 6.2 frame=fill
+motion "../motion/splat-waveform.motion.json" for 6 frame=fill audio=mute
+clip "media/interview-b.mp4" 0.8 4.4 frame=fill audio_lead=0.8
+insert "media/overlay-callout.motion.json" at 0.1 for 6.0 mode=overlay
+sfx "media/whoosh.wav" at 5.85 for 0.85 gain=-6 fade_in=0.04 fade_out=0.12
+music "media/bed.mp3" style=documentary level=-22 duck=10 fade=1.4
+normalize target=-16 peak=-1.5
+fade in 0.3
+fade out 0.5

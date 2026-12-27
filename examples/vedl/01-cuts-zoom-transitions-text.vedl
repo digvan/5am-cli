@@ -1,0 +1,11 @@
+# Example 01: Cuts, animated zoom punch-in, camera pan, crossfade, titles, and cards.
+source "media/interview-a.mp4"
+cut 0 4.0 frame=fill focus=0.5,0.5 focus_end=0.38,0.48 zoom=1.0 zoom_end=1.32
+cut 4.0 6.8 frame=fill focus=0.38,0.48 zoom=1.32
+clip "media/interview-b.mp4" 0.4 4.2 frame=fill focus=0.64,0.48 zoom=1.18
+transition xfade 0.5
+text "RHYTHM AND FRAMING" at 0.3 for 2.6 pos=top size=44 color=white
+card lower_third "Alex Chen" atsrc 0.8 for 3.0 sub="Lead Editor" accent=#F59E0B
+card callout "1.32x" at 7.0 for 2.6 sub="animated push-in" pos=top accent=#38BDF8
+fade in 0.4
+fade out 0.5

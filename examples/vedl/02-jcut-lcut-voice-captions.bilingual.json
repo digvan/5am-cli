@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "language": "en",
+  "segments": [
+    {
+      "start_s": 0.6,
+      "end_s": 3.4,
+      "text": "Good editing starts with rhythm.\nتدوین خوب با ریتم شروع می‌شود."
+    },
+    {
+      "start_s": 3.5,
+      "end_s": 6.2,
+      "text": "Let the dialogue lead the cut, and the story flows naturally.\nبگذارید دیالوگ پیش از برش بیاید تا داستان روان پیش برود."
+    },
+    {
+      "start_s": 6.5,
+      "end_s": 11.4,
+      "text": "Carry the sound past the cut so the audience feels every beat.\nصدا را از برش عبور دهید تا مخاطب هر ضرب را حس کند."
+    }
+  ]
+}

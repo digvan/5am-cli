@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "title": "Lottie Retained Vector Presets",
+  "format": "16:9",
+  "duration": 12,
+  "tempo": 120,
+  "palette": {
+    "bg": "#080C16",
+    "ink": "#080C16",
+    "paper": "#F4F3EE",
+    "accent": "#38BDF8",
+    "accent2": "#F59E0B",
+    "muted": "#1E293B"
+  },
+  "fonts": {
+    "display": "inter",
+    "body": "inter",
+    "mono": "jetbrains-mono",
+    "hand": "caveat-bold"
+  },
+  "sound": { "style": "pulse", "intro": false },
+  "hud": true,
+  "hudStyle": "editorial",
+  "scenes": [
+    {
+      "id": "celebrate",
+      "beats": 6,
+      "bg": "#080C16",
+      "atmosphere": { "type": "aurora", "opacity": 0.25 },
+      "chapter": "celebrate",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "RETAINED LOTTIE PRESETS",
+          "x": 0,
+          "y": -0.74,
+          "size": 46,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "lottie",
+          "preset": "sparkle",
+          "x": -0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "accent",
+          "secondaryColor": "accent2"
+        },
+        {
+          "kind": "text",
+          "text": "sparkle",
+          "font": "mono",
+          "x": -0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "accent",
+          "unitEnter": "fade"
+        },
+        {
+          "kind": "lottie",
+          "preset": "confetti",
+          "x": 0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "accent2",
+          "secondaryColor": "accent"
+        },
+        {
+          "kind": "text",
+          "text": "confetti",
+          "font": "mono",
+          "x": 0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "accent2",
+          "unitEnter": "fade"
+        }
+      ]
+    },
+    {
+      "id": "status",
+      "beats": 6,
+      "bg": "#080C16",
+      "atmosphere": { "type": "contours", "opacity": 0.22 },
+      "enter": { "type": "wipe", "direction": "left", "beats": 0.5 },
+      "chapter": "signals",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "SIGNALS AND ACCENTS",
+          "x": 0,
+          "y": -0.74,
+          "size": 46,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "lottie",
+          "preset": "check",
+          "x": -0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "#10B981",
+          "secondaryColor": "paper"
+        },
+        {
+          "kind": "text",
+          "text": "check",
+          "font": "mono",
+          "x": -0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "#10B981",
+          "unitEnter": "fade"
+        },
+        {
+          "kind": "lottie",
+          "preset": "flame",
+          "x": 0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "#F97316",
+          "secondaryColor": "#FACC15"
+        },
+        {
+          "kind": "text",
+          "text": "flame",
+          "font": "mono",
+          "x": 0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "#F97316",
+          "unitEnter": "fade"
+        }
+      ]
+    },
+    {
+      "id": "rhythm",
+      "beats": 6,
+      "bg": "#080C16",
+      "atmosphere": { "type": "perspective-grid", "opacity": 0.22 },
+      "enter": { "type": "push", "direction": "left", "beats": 0.5 },
+      "chapter": "rhythm",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "BEAT AND AUDIO MOTION",
+          "x": 0,
+          "y": -0.74,
+          "size": 46,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "lottie",
+          "preset": "pulse-ring",
+          "x": -0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "accent",
+          "secondaryColor": "paper"
+        },
+        {
+          "kind": "text",
+          "text": "pulse-ring",
+          "font": "mono",
+          "x": -0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "accent",
+          "unitEnter": "fade"
+        },
+        {
+          "kind": "lottie",
+          "preset": "equalizer",
+          "x": 0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "#A855F7",
+          "secondaryColor": "accent"
+        },
+        {
+          "kind": "text",
+          "text": "equalizer",
+          "font": "mono",
+          "x": 0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "#C084FC",
+          "unitEnter": "fade"
+        }
+      ]
+    },
+    {
+      "id": "bursts",
+      "beats": 6,
+      "bg": "#080C16",
+      "atmosphere": { "type": "aurora", "opacity": 0.25 },
+      "enter": { "type": "circle", "beats": 0.5 },
+      "chapter": "bursts",
+      "layers": [
+        {
+          "kind": "text",
+          "text": "DIRECTIONAL BURSTS",
+          "x": 0,
+          "y": -0.74,
+          "size": 46,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "lottie",
+          "preset": "arrow-burst",
+          "x": -0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "accent2",
+          "secondaryColor": "paper"
+        },
+        {
+          "kind": "text",
+          "text": "arrow-burst",
+          "font": "mono",
+          "x": -0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "accent2",
+          "unitEnter": "fade"
+        },
+        {
+          "kind": "lottie",
+          "preset": "star-burst",
+          "x": 0.45,
+          "y": -0.02,
+          "width": 250,
+          "height": 250,
+          "primaryColor": "#F43F5E",
+          "secondaryColor": "accent2"
+        },
+        {
+          "kind": "text",
+          "text": "star-burst",
+          "font": "mono",
+          "x": 0.45,
+          "y": 0.58,
+          "size": 28,
+          "color": "#FB7185",
+          "unitEnter": "fade"
+        }
+      ]
+    }
+  ]
+}

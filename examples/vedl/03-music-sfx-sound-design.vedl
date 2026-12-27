@@ -1,0 +1,15 @@
+# Example 03: Look-ahead ducked music bed, timed SFX cues (whoosh + impact),
+# Ken Burns still, fade-to-black transition, hand-written kinetic captions, and loudness.
+still "media/photo-studio.jpg" for 2.6 frame=fill motion=zoom
+clip "media/interview-a.mp4" 0 4.5 frame=fill
+clip "media/interview-b.mp4" 0 3.8 frame=fill
+transition fadeblack 0.4
+captions style=pop color=white accent=#F59E0B size=44 pos=bottom
+caption "Look-ahead music ducking and timed SFX" at 0.4 for 1.9
+caption "Speech dips the music automatically" at 3.0 for 3.2
+caption "SFX punch across cuts without ducking" at 7.0 for 2.6
+music "media/bed.mp3" style=promo level=-18 duck=10 fade=1.2
+sfx "media/impact.wav" at 0.15 for 0.7 gain=-5 fade_out=0.1
+sfx "media/whoosh.wav" at 2.05 for 0.85 gain=-6 fade_in=0.04 fade_out=0.12
+sfx "media/whoosh.wav" at 6.15 for 0.85 gain=-6 fade_in=0.04 fade_out=0.12
+normalize target=-16 peak=-1.5

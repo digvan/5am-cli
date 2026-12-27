@@ -70,3 +70,15 @@ venv/
 # (examples/motion/README.md rebuilds them). The MP4s live on the CDN.
 !examples/motion/sheets/*.png
 !examples/motion/previews/*.webp
+!examples/motion/splat-generate/voice-sample.wav
+!examples/motion/explain-demo/audio/bed.mp3
+
+# Checked-in VEDL sample media, captions, contact sheets, and animated previews
+# (examples/vedl/README.md rebuilds the sheets and previews).
+!examples/vedl/media/*.mp4
+!examples/vedl/media/*.jpg
+!examples/vedl/media/*.mp3
+!examples/vedl/media/*.wav
+!examples/vedl/*.srt
+!examples/vedl/sheets/*.jpg
+!examples/vedl/previews/*.webp

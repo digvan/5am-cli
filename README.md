@@ -3,7 +3,9 @@
 
 Use the [5AM CLI](https://5am.app/cli) to manage media, edit images, create video/audio pipelines, and automate work through AI agents and managed workflows. This repository contains public documentation, agent skills, and runnable examples; it is not the CLI source distribution.
 
-**[Motion graphics with `5am motion`](docs/motion.md)** (from v1.5.0): films from a brief (kinetic type, counters, charts, your photos and clips, a narrator) by Motion Studio's engine, with a live preview, free contact sheets and [four sample films](examples/motion/README.md). From v1.7.0 they render on Native Skia, with no browser.
+**[Motion graphics with `5am motion`](docs/motion.md)** (from v1.5.0): films from a brief (kinetic type, counters, charts, Lottie presets, Three.js WebGL2, 3D Gaussian Splats, `motion explain`, your photos and clips, a narrator) by Motion Studio's engine, with a live preview, free contact sheets and [ten runnable sample films & pipelines](examples/motion/README.md). From v1.7.0 2D films render on Native Skia, with no browser.
+
+**[VEDL video editing with `5am media edit`](examples/vedl/README.md)**: text-based timelines for cuts, animated zoom/pan, transitions, J/L-cuts, voice cleanup, bilingual captions, look-ahead music ducking, timed SFX, 3D `.cube` LUT + HSL grading, and embedded Motion Studio 3D splats and transparent overlays, with [five self-contained sample edits](examples/vedl/README.md).
 
 **[IEDL visual field guide](examples/image-edit/GALLERY.md)** — 113 examples using one concert photograph: before/after comparisons, 20 presets, mask previews, and downloadable recipes. Browse the Markdown gallery directly on GitHub. For interactive sliders, clone the repo and open [`examples/image-edit/index.html`](examples/image-edit/index.html) in a browser; GitHub itself shows HTML source.
 
@@ -181,7 +183,8 @@ See the [motion guide](docs/motion.md) for every command, the film format and tr
 | [`skills/iedl/SKILL.md`](skills/iedl/SKILL.md) | Focused IEDL authoring instructions, with the portable language specification. |
 | [`docs/iedl.md`](docs/iedl.md) | IEDL grammar, capabilities, presets, coordinate semantics, and runtime contract. |
 | [`docs/motion.md`](docs/motion.md) | `5am motion`: commands, costs, clips, narration, the preview, the export sequence, the film format, and troubleshooting. |
-| [`examples/motion/`](examples/motion/README.md) | Four sample MotionDoc films (16:9, 9:16, 1:1, one with a photo) with contact sheets. |
+| [`examples/motion/`](examples/motion/README.md) | Ten runnable MotionDoc films and pipelines (2D/photo reels, all 8 Lottie presets, declarative and scripted Three.js WebGL2, procedural 3D Gaussian Splat generation, SparkJS choreography, and `motion explain`) with previews and contact sheets. |
+| [`examples/vedl/`](examples/vedl/README.md) | Five self-contained VEDL video-editing examples (cuts, zoom/pan, transitions, titles/cards, J/L-cuts, voice cleanup, bilingual captions, look-ahead music, SFX, per-clip/LUT/HSL color grading, and embedded Motion splats/overlays) with Apache 2.0 sample media, previews, and contact sheets. |
 | [`examples/image-edit/`](examples/image-edit/README.md) | Interactive HTML field guide, sample image, 113 recipes, real renders, masks, reports, [`engine_benchmark.md`](examples/image-edit/engine_benchmark.md), and rebuild script. |
 | [`docs/server-agent.md`](docs/server-agent.md) | Server-agent architecture, datasets, query operations, systemd deployment, and security. |
 | [`examples/install-agent.sh`](examples/install-agent.sh) | Install a persistent server agent under systemd. |

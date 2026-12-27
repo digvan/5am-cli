@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "title": "SparkJS Multi-Splat Choreography",
+  "format": "16:9",
+  "duration": 8,
+  "tempo": 120,
+  "palette": {
+    "bg": "#040812",
+    "ink": "#F2F1EC",
+    "paper": "#F2F1EC",
+    "accent": "#10B981",
+    "accent2": "#F59E0B",
+    "muted": "#1E293B"
+  },
+  "sound": { "style": "ambient" },
+  "scenes": [
+    {
+      "id": "spark_orbit",
+      "beats": 16,
+      "bg": "#040812",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "spark_stage",
+          "spark": true,
+          "antialias": false,
+          "assets": ["file:splat-generate/torus.ply"],
+          "script": "file:scenes/spark-orbit.mjs",
+          "anchors": ["beacon"]
+        },
+        {
+          "kind": "text",
+          "text": "SPARKJS + THREE.JS DEPTH COMPOSITE",
+          "x": -0.82,
+          "y": -0.76,
+          "align": "left",
+          "size": 40,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "note",
+          "text": "GPU Dyno twister",
+          "color": "accent2",
+          "size": 30,
+          "follow": { "anchor": "beacon", "dx": 90, "dy": -70 }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "title": "Studio PBR Glass and Particles",
+  "format": "16:9",
+  "duration": 8,
+  "tempo": 120,
+  "palette": {
+    "bg": "#060B14",
+    "ink": "#F2F1EC",
+    "paper": "#F2F1EC",
+    "accent": "#38BDF8",
+    "accent2": "#F59E0B",
+    "muted": "#0D9488"
+  },
+  "sound": { "style": "ambient" },
+  "scenes": [
+    {
+      "id": "orb",
+      "beats": 16,
+      "bg": "#060B14",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "stage",
+          "scene": {
+            "background": "transparent",
+            "environment": "studio",
+            "bloom": { "strength": 0.3, "threshold": 0.85, "radius": 0.4 },
+            "camera": {
+              "fov": 42,
+              "pos": [[[0, -2.6], [16, 2.6, "smooth"]], 1.5, 8.6],
+              "lookAt": [0, 0, 0]
+            },
+            "lights": [
+              { "kind": "ambient", "color": "#4B74A8", "intensity": 0.7 },
+              { "kind": "directional", "color": "#FFFFFF", "intensity": 2.0, "pos": [6, 8, 6] },
+              { "kind": "point", "color": "#38BDF8", "intensity": 4.0, "pos": [-4, 2, -3] }
+            ],
+            "objects": [
+              {
+                "kind": "icosahedron",
+                "id": "core",
+                "radius": 1.4,
+                "color": "#38BDF8",
+                "transmission": 0.88,
+                "roughness": 0.08,
+                "ior": 1.45,
+                "clearcoat": 1.0,
+                "rot": [0, [[0, 0], [16, 180]], 0]
+              },
+              {
+                "kind": "torus",
+                "id": "halo",
+                "radius": 2.35,
+                "tubeRadius": 0.045,
+                "color": "#F59E0B",
+                "emissive": "#F59E0B",
+                "emissiveIntensity": 1.6,
+                "rot": [63, [[0, 0], [16, -240]], 17]
+              },
+              {
+                "kind": "particles",
+                "count": 1200,
+                "shape": "sphere",
+                "radius": 3.4,
+                "color": "#38BDF8",
+                "color2": "#F59E0B"
+              }
+            ]
+          }
+        },
+        {
+          "kind": "text",
+          "text": "PHYSICAL GLASS + BLOOM",
+          "x": -0.82,
+          "y": -0.76,
+          "align": "left",
+          "size": 44,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "note",
+          "text": "live 3D anchor",
+          "color": "accent2",
+          "size": 38,
+          "follow": { "anchor": "stage:core", "dx": 280, "dy": -190 }
+        }
+      ]
+    }
+  ]
+}
