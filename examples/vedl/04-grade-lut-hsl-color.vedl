@@ -1,0 +1,14 @@
+# Example 04: Per-clip color and gain shot matching, document-wide primary grade,
+# 3D .cube LUT with mix, and selective per-band HSL grading.
+clip "media/interview-a.mp4" 0 4.4 frame=fill grade="contrast=1.04,saturation=1.06" gain=0
+clip "media/interview-b.mp4" 0 4.5 frame=fill grade="exposure=0.45,contrast=1.08,saturation=1.18,gamma=1.06" gain=-1
+transition xfade 0.5
+grade contrast=1.05 saturation=1.08
+grade lut "media/warm-film.cube" mix=0.8
+grade hsl blues hue=-6 sat=12
+grade hsl yellows hue=-4 sat=10
+text "PER-CLIP MATCH + 3D LUT + HSL" at 0.4 for 3.2 pos=top size=40 color=white
+text "EXPOSURE +0.45  •  WARM-FILM.CUBE" at 4.5 for 3.4 pos=top size=38 color=#F59E0B
+normalize target=-16 peak=-1.5
+fade in 0.4
+fade out 0.5

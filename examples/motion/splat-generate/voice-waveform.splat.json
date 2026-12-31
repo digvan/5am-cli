@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "kind": "audio_waveform",
+  "style": "ribbon",
+  "format": "spz",
+  "output": "voice-waveform.spz",
+  "content_hash": "997b3428829c6a07556c145001618b288e675e94150c6f6f6418bd31b61218a2",
+  "output_sha256": "538753ed41576498bff099cda8d73710a8ae6a763664e6eb6e342b1012620e47",
+  "splat_count": 13982,
+  "bytes": 137129,
+  "bounds": {
+    "min": [
+      -4.0078,
+      -2.1429,
+      -1.3463
+    ],
+    "max": [
+      4.0096,
+      2.0076,
+      1.3483
+    ],
+    "center": [
+      0.0009,
+      -0.0677,
+      0.001
+    ],
+    "radius": 4.3156
+  },
+  "recommended_camera": {
+    "position": [
+      2.2744,
+      2.9637,
+      12
+    ],
+    "target": [
+      0.0009,
+      -0.0677,
+      0.001
+    ],
+    "fov": 45
+  },
+  "legend": [
+    {
+      "label": "Base waveform",
+      "color": "#137DB3",
+      "description": "Low-to-mid acoustic energy"
+    },
+    {
+      "label": "Vocal peaks",
+      "color": "#57E3CF",
+      "description": "High-energy transients \u0026 formants"
+    },
+    {
+      "label": "J-cut audio lead",
+      "color": "#FF6B35",
+      "description": "0.00s–1.40s"
+    }
+  ],
+  "time_to_x": {
+    "start_s": 0,
+    "duration_s": 4.2,
+    "x_min": -4,
+    "x_max": 4
+  },
+  "highlights": [
+    {
+      "label": "J-cut audio lead",
+      "color": "#FF6B35",
+      "start_s": 0,
+      "end_s": 1.4,
+      "x_start": -4,
+      "x_end": -1.3333
+    }
+  ]
+}

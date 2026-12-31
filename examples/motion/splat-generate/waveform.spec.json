@@ -1,0 +1,21 @@
+{
+  "kind": "audio_waveform",
+  "format": "spz",
+  "palette": "ocean",
+  "splat_budget": 14000,
+  "seed": 42,
+  "audio_waveform": {
+    "source_path": "voice-sample.wav",
+    "start_s": 0,
+    "duration_s": 4.2,
+    "style": "ribbon",
+    "highlight_ranges": [
+      {
+        "start_s": 0.0,
+        "end_s": 1.4,
+        "label": "J-cut audio lead",
+        "color": "#FF6B35"
+      }
+    ]
+  }
+}

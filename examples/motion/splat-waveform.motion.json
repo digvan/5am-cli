@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "3D Audio Waveform Gaussian Splat",
+  "format": "16:9",
+  "duration": 8,
+  "tempo": 120,
+  "palette": {
+    "bg": "#050914",
+    "ink": "#F2F1EC",
+    "paper": "#F2F1EC",
+    "accent": "#38BDF8",
+    "accent2": "#FF6B35",
+    "muted": "#1E293B"
+  },
+  "sound": { "style": "ambient" },
+  "scenes": [
+    {
+      "id": "waveform",
+      "beats": 16,
+      "bg": "#050914",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "splat_stage",
+          "antialias": false,
+          "scene": {
+            "background": "#050914",
+            "splatSortPrecision": 32,
+            "splatFocalDistance": [[0, 10.8], [10, 9.4, "smooth"], [16, 10.2]],
+            "splatApertureAngle": [[0, 0.010], [8, 0.002, "smooth"], [16, 0.006]],
+            "camera": {
+              "fov": 45,
+              "pos": [[[0, -2.8], [8, 0.4, "smooth"], [16, 2.8]], 2.1, [[0, 10.8], [10, 9.4, "smooth"], [16, 10.2]]],
+              "lookAt": [0, -0.1, 0]
+            },
+            "objects": [
+              {
+                "kind": "splat",
+                "id": "voice_wave",
+                "src": "file:splat-generate/voice-waveform.spz",
+                "splatEffect": "unroll",
+                "splatProgress": [[0, 0.05], [7, 1.0, "outExpo"]],
+                "maxSh": 3,
+                "pos": [0, 0, 0],
+                "rot": [0, [[0, -14], [16, 22]], 0]
+              }
+            ]
+          }
+        },
+        {
+          "kind": "text",
+          "text": "3D AUDIO GAUSSIAN SPLAT",
+          "x": -0.82,
+          "y": -0.76,
+          "align": "left",
+          "size": 44,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "note",
+          "text": "1.4s J-cut audio lead",
+          "color": "accent2",
+          "size": 38,
+          "follow": { "anchor": "splat_stage:voice_wave", "dx": -340, "dy": -240 }
+        },
+        {
+          "kind": "text",
+          "text": "13,982 SPLATS  •  GENERATED FROM VOICE-SAMPLE.WAV",
+          "font": "mono",
+          "x": -0.82,
+          "y": 0.78,
+          "align": "left",
+          "size": 24,
+          "color": "accent",
+          "enter": { "type": "fade" }
+        }
+      ]
+    }
+  ]
+}

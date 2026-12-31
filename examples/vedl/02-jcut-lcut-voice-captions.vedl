@@ -1,0 +1,12 @@
+# Example 02: J-cut (audio_lead), L-cut (audio_trail), explicit ambience track,
+# voice cleanup, loudness normalization, and auto-loaded bilingual stacked SRT captions.
+clip "media/interview-b.mp4" 0 1.8 frame=fill audio=mute
+clip "media/interview-a.mp4" 1.2 5.8 frame=fill audio_lead=1.2
+clip "media/interview-b.mp4" 0 4.4 frame=fill audio_trail=0.9
+still "media/photo-studio.jpg" for 2.0 frame=fill motion=zoomout
+audio "media/room-tone.wav" at 0 for 6.0 gain=-24 fade_in=0.2 fade_out=0.3 role=ambience
+voice clean=auto
+captions style=clean color=white accent=#F59E0B size=40 pos=bottom
+normalize target=-16 peak=-1.5
+fade in 0.3
+fade out 0.4

@@ -1,0 +1,13 @@
+# After: Reference exposure matching (exposure_reference="a0" / automatic return cut).
+# Cam A stays untouched; Cam B lifts +0.96 EV within measured subject headroom while
+# neutral-chroma saturation (hue=s=1.06) keeps grays centered.
+clip "footage/cam-a-reference.mp4" 0 3.0 frame=fill zoom=1.0 zoom_end=1.14
+clip "footage/cam-b-underexposed.mp4" 0 3.0 frame=fill grade="exposure=0.96,saturation=1.06"
+clip "footage/cam-a-reference.mp4" 3.0 6.0 frame=fill
+captions style=clean color=white accent=#F59E0B size=40 pos=bottom
+sfx "../vedl/media/whoosh.wav" at 2.75 for 0.6 gain=-8 fade_in=0.04 fade_out=0.10
+music "../vedl/media/bed.mp3" style=documentary level=-22 duck=10 fade=1.0
+voice clean=auto
+normalize target=-16 peak=-1.5
+fade in 0.25
+fade out 0.35

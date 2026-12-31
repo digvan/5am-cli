@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "data_points",
+  "style": "ribbon",
+  "format": "spz",
+  "output": "metrics-chart.spz",
+  "content_hash": "8bfb9015c88e6fce4c5a0c069169a40848991d06e4ad1fd73164c3280e35965b",
+  "output_sha256": "36fbcdf90447f06d0e61d2d819f8ebdacf9d1b7bad5e4986fdebd94b1d78822d",
+  "splat_count": 10100,
+  "bytes": 53433,
+  "bounds": {
+    "min": [
+      -3.3,
+      -2.04,
+      -3.3
+    ],
+    "max": [
+      3.3,
+      1.9848,
+      3.3
+    ],
+    "center": [
+      0,
+      -0.0276,
+      0
+    ],
+    "radius": 5.0823
+  },
+  "recommended_camera": {
+    "position": [
+      2.6774,
+      3.5422,
+      14.1306
+    ],
+    "target": [
+      0,
+      -0.0276,
+      0
+    ],
+    "fov": 45
+  },
+  "legend": [
+    {
+      "label": "Asia",
+      "color": "#682580"
+    },
+    {
+      "label": "Europe",
+      "color": "#EA515E"
+    },
+    {
+      "label": "North",
+      "color": "#FFC062"
+    }
+  ],
+  "axes": {
+    "x_label": "month",
+    "y_label": "revenue",
+    "z_label": "margin",
+    "x_range": [
+      20454,
+      20788
+    ],
+    "y_range": [
+      120,
+      520
+    ],
+    "z_range": [
+      24,
+      49
+    ]
+  }
+}

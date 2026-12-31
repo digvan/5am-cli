@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "order_strict": true,
+  "exact_beat_count": true,
+  "no_extra_audio_tracks": true,
+  "required_beats": [
+    {
+      "beat_id": "listen",
+      "kind": "clip",
+      "source": "cam-b-underexposed.mp4",
+      "in_s": 0.0,
+      "out_s": 2.5,
+      "audio_mode": "mute"
+    },
+    {
+      "beat_id": "reveal",
+      "kind": "clip",
+      "source": "cam-a-reference.mp4",
+      "in_s": 2.0,
+      "out_s": 5.5,
+      "audio_mode": "keep",
+      "audio_lead_s": 1.5
+    }
+  ],
+  "protected_audio": [
+    {
+      "source": "cam-a-reference.mp4",
+      "in_s": 0.5,
+      "out_s": 5.5,
+      "min_play_count": 1
+    }
+  ],
+  "required_facts": [
+    {
+      "id": "jcut_lead",
+      "role": "audio_lead",
+      "value": 1.5,
+      "unit": "s",
+      "tolerance": 0.05,
+      "direction": "audio_before_picture",
+      "source_ref": "cam-a-reference.mp4",
+      "aliases": [
+        "audio lead"
+      ]
+    }
+  ]
+}

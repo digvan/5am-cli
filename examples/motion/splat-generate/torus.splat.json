@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "kind": "data_points",
+  "style": "surface",
+  "format": "ply",
+  "output": "torus.ply",
+  "content_hash": "771eed875e3648b7e01ae81580e8aa704baec350bb9935ed546d4569b5be08e0",
+  "output_sha256": "d16666e7ace7367aca6088ad3e8486d835ea381a7f56bb6649febbeb678be0d0",
+  "splat_count": 13924,
+  "bytes": 780105,
+  "bounds": {
+    "min": [
+      -2.9997,
+      -0.7627,
+      -3
+    ],
+    "max": [
+      2.9997,
+      0.7627,
+      3
+    ],
+    "center": [
+      0,
+      0,
+      0
+    ],
+    "radius": 3.0008
+  },
+  "recommended_camera": {
+    "position": [
+      1.5808,
+      2.1078,
+      8.3433
+    ],
+    "target": [
+      0,
+      0,
+      0
+    ],
+    "fov": 45
+  },
+  "legend": [
+    {
+      "label": "Parametric min",
+      "color": "#0C6D54"
+    },
+    {
+      "label": "Parametric max",
+      "color": "#A7F192"
+    }
+  ],
+  "axes": {
+    "x_label": "x",
+    "y_label": "y",
+    "z_label": "z",
+    "x_range": [
+      -2.9489,
+      2.95
+    ],
+    "y_range": [
+      -0.7499,
+      0.7499
+    ],
+    "z_range": [
+      -2.9497,
+      2.9497
+    ]
+  }
+}

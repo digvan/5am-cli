@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "title": "Custom Three.js Pillars Script",
+  "format": "16:9",
+  "duration": 8,
+  "tempo": 120,
+  "palette": {
+    "bg": "#070B14",
+    "ink": "#070B14",
+    "paper": "#F4F3EE",
+    "accent": "#38BDF8",
+    "accent2": "#F59E0B",
+    "muted": "#1E293B"
+  },
+  "sound": { "style": "house" },
+  "scenes": [
+    {
+      "id": "pillars",
+      "beats": 16,
+      "bg": "#070B14",
+      "layers": [
+        {
+          "kind": "webgl",
+          "id": "stage",
+          "script": "file:scenes/neon-pillars.mjs",
+          "anchors": ["q1", "q2", "q3"]
+        },
+        {
+          "kind": "text",
+          "text": "CUSTOM THREE.JS + LIVE ANCHORS",
+          "x": -0.84,
+          "y": -0.78,
+          "align": "left",
+          "size": 42,
+          "color": "paper",
+          "unitEnter": "mask-up"
+        },
+        {
+          "kind": "text",
+          "text": "Q1  2.1M",
+          "font": "mono",
+          "size": 26,
+          "color": "accent",
+          "follow": { "anchor": "q1", "dy": -36 },
+          "box": { "color": "#070B14", "opacity": 0.8, "padding": [8, 14], "radius": 8 }
+        },
+        {
+          "kind": "text",
+          "text": "Q2  3.3M",
+          "font": "mono",
+          "size": 26,
+          "color": "#C084FC",
+          "follow": { "anchor": "q2", "dy": -36 },
+          "box": { "color": "#070B14", "opacity": 0.8, "padding": [8, 14], "radius": 8 }
+        },
+        {
+          "kind": "text",
+          "text": "Q3  4.6M",
+          "font": "mono",
+          "size": 28,
+          "color": "accent2",
+          "follow": { "anchor": "q3", "dy": -38 },
+          "box": { "color": "#070B14", "opacity": 0.85, "padding": [8, 16], "radius": 8 }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "style": "code-walkthrough",
+  "palette_name": "dawn",
+  "palette": {
+    "accent": "#EA580C",
+    "accent2": "#38BDF8",
+    "bg": "#090A0D",
+    "ink": "#0A0A0A",
+    "muted": "#272B36",
+    "paper": "#F2F1EC"
+  },
+  "display_font": "inter",
+  "body_font": "inter",
+  "mono_font": "jetbrains-mono",
+  "hand_font": "instrument-serif",
+  "feel": "snappy",
+  "tempo": 120,
+  "illustration_prefix": "Clean editorial technical diagram illustration (Vercel / Linear / export2 craft) on matte obsidian #090A0D background, crisp precision geometry, ember orange #EA580C and crisp cyan #38BDF8 highlights, hairline details, strictly no embedded text or letters",
+  "music_style": "hiphop",
+  "music_prompt": "calm minimal lo-fi technical beat with warm Rhodes chords for a coding and engineering walkthrough, understated groove, no vocals"
+}

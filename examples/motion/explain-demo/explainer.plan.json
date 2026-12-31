@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "title": "Token Bucket Rate Limiting in Go",
+  "hook": "How do you stop a server from getting crushed by traffic?",
+  "style": "code-walkthrough",
+  "audience": "general",
+  "format": "16:9",
+  "narration": true,
+  "voice": "Kore",
+  "mood": "Crisp, knowledgeable, and engaging, like a senior engineer explaining clearly",
+  "captions_mode": "none",
+  "target_sec": 22,
+  "chapters": [
+    {
+      "id": "ch-01",
+      "title": "Token Bucket Mechanics",
+      "summary": "Understanding capacity, refill rates, and concurrency in a Go rate limiter.",
+      "beats": [
+        {
+          "id": "ch-01-b-01",
+          "title": "The Digital Bucket",
+          "narration": "How do you stop a server from getting crushed? Use a token bucket. It holds a strict capacity of digital tickets.",
+          "on_screen_text": [
+            "TOKEN BUCKET",
+            "CAPACITY \u0026 RATE"
+          ],
+          "visual_mode": "motion_mesh_3d",
+          "visual_brief": "Dark obsidian studio 3D scene. A translucent bucket (wireframe fading into a glowing bloom shader) continuously fills with glowing spherical tokens up to a glowing rim marked 'Capacity'.",
+          "claim_refs": [
+            "E1"
+          ],
+          "estimated_sec": 7.32,
+          "sfx_cue": "subtle whoosh"
+        },
+        {
+          "id": "ch-01-b-02",
+          "title": "Lock and Refill",
+          "narration": "When calling Allow, we lock the bucket. We check the elapsed time and safely refill the tokens at a steady rate.",
+          "on_screen_text": [
+            "CALCULATE REFILL",
+            "tokens + elapsed * rate"
+          ],
+          "visual_mode": "motion_2d",
+          "visual_brief": "Crisp warm-alabaster (#F2F1EC) schematic. A mono code plate on the left slides in smoothly. On the right, a dynamic connector diagram maps the elapsed time to the math: 'tokens = min(capacity, tokens + elapsed*rate)'.",
+          "code_excerpt": "func (b *Bucket) Allow(now time.Time) bool {\n\tb.mu.Lock()\n\tdefer b.mu.Unlock()\n\n\telapsed := now.Sub(b.last).Seconds()\n\tif elapsed \u003e 0 {\n\t\tb.tokens = min(b.capacity, b.tokens+elapsed*b.rate)",
+          "code_path": "token_bucket.go",
+          "claim_refs": [
+            "E1"
+          ],
+          "estimated_sec": 7.85,
+          "sfx_cue": "pop"
+        },
+        {
+          "id": "ch-01-b-03",
+          "title": "Allow or Deny",
+          "narration": "If the bucket is empty, the request is denied. Otherwise, we spend one token and proceed. Simple and fast!",
+          "on_screen_text": [
+            "TOKENS \u003c 1 ?",
+            "DENY OR ALLOW"
+          ],
+          "visual_mode": "motion_2d",
+          "visual_brief": "Full-bleed bold accent (bright coral/orange) poster beat. Big split-screen kinetic typography. Left: giant 'FALSE' block if tokens \u003c 1. Right: giant 'TRUE' block showing a token counter dropping by 1.",
+          "code_excerpt": "\tif b.tokens \u003c 1 {\n\t\treturn false\n\t}\n\tb.tokens -= 1\n\treturn true\n}",
+          "code_path": "token_bucket.go",
+          "claim_refs": [
+            "E1"
+          ],
+          "estimated_sec": 7.44,
+          "sfx_cue": "chime"
+        }
+      ],
+      "estimated_sec": 24.01
+    }
+  ]
+}

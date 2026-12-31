@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "title": "Lower-Third J-Cut Callout Overlay",
+  "format": "16:9",
+  "duration": 6,
+  "tempo": 120,
+  "transparent": true,
+  "profile": "insert",
+  "palette": {
+    "bg": "#060B14",
+    "ink": "#F8FAFC",
+    "paper": "#F8FAFC",
+    "accent": "#FF6B35",
+    "accent2": "#38BDF8",
+    "muted": "#0F172A"
+  },
+  "sound": { "style": "none" },
+  "scenes": [
+    {
+      "id": "badge",
+      "beats": 12,
+      "bg": "#060B14",
+      "layers": [
+        {
+          "kind": "lottie",
+          "preset": "pulse-ring",
+          "x": 0.22,
+          "y": -0.74,
+          "width": 76,
+          "height": 76,
+          "primaryColor": "accent",
+          "secondaryColor": "accent2",
+          "enter": { "type": "pop", "beats": 0.5 },
+          "exit": { "type": "fade", "beats": 0.5 }
+        },
+        {
+          "kind": "text",
+          "text": "J-CUT  •  1.2s AUDIO LEAD",
+          "font": "mono",
+          "x": 0.30,
+          "y": -0.74,
+          "align": "left",
+          "size": 28,
+          "color": "paper",
+          "box": {
+            "color": "#0F172A",
+            "opacity": 0.92,
+            "radius": 14,
+            "padding": [14, 22]
+          },
+          "enter": { "type": "slide-left", "beats": 0.6 },
+          "exit": { "type": "fade", "beats": 0.5 }
+        }
+      ]
+    }
+  ]
+}
