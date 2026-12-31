@@ -82,3 +82,15 @@ venv/
 !examples/vedl/*.srt
 !examples/vedl/sheets/*.jpg
 !examples/vedl/previews/*.webp
+
+# Checked-in agentic video, auto-lut, and local music/reels sample media,
+# contact sheets, and animated previews.
+!examples/agentic-video/footage/*.mp4
+!examples/agentic-video/footage/*.jpg
+!examples/agentic-video/sheets/*.jpg
+!examples/agentic-video/previews/*.webp
+!examples/auto-lut/rec709-shot.mp4
+!examples/auto-lut/log3g10-shot.mov
+!examples/auto-lut/sheets/*.jpg
+!examples/auto-lut/previews/*.webp
+!examples/music-and-reels/sheets/*.jpg

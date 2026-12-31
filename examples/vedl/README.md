@@ -10,9 +10,15 @@ unified Motion Studio 3D Gaussian Splats + transparent overlays.
 Every media file in [`media/`](media/) is self-contained and Apache 2.0 licensed, so
 you can run `check`, `sheet`, `render --draft`, `render`, `measure`, and
 `export-fcpxml` directly from this folder. Features introduced in CLI v1.9.0
-(`zoom`/`zoom_end`, per-clip `grade`/`gain`, `audio_lead`/`audio_trail`, `audio`,
-`sfx`, stacked bilingual captions, `motion`, and `.motion.json` `insert ... mode=overlay`)
-require CLI v1.9.0+ (plus the optional runtime for Example 05's Motion compositions).
+(`zoom`/`zoom_end`, per-clip `grade`/`gain`, `warmth` and neutral-chroma `saturation`,
+`audio_lead`/`audio_trail`, `audio`, `sfx`, stacked bilingual captions, `motion`, and
+`.motion.json` `insert ... mode=overlay`) require CLI v1.9.0+ (plus the optional
+runtime for Example 05's Motion compositions).
+
+Looking for autonomous prompt-driven editing or offline camera LUT generation?
+- **[Agentic Video & Sound Editing (`examples/agentic-video/`)](../agentic-video/README.md)** — `5am media edit agent`, multi-camera reference exposure matching, subject highlight protection, and `--contract` invariants
+- **[Offline Auto Color Grading & LUTs (`examples/auto-lut/`)](../auto-lut/README.md)** — `5am media edit auto-lut` for Rec.709, Apple Log, Sony S-Log3, Canon Log 2, and `--input-profile log3g10`
+- **[Offline Music Studio, Broadcast Ducking & Local Reels (`examples/music-and-reels/`)](../music-and-reels/README.md)** — `media generate music --engine local`, `media mix`, and `media reel --local --save-vedl`
 
 ## Capability map
 

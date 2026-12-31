@@ -1,0 +1,5 @@
+# Before: Raw 3-beat return cut (Cam A -> Cam B -> Cam A) with no exposure matching.
+clip "footage/cam-a-reference.mp4" 0 3.0 frame=fill
+clip "footage/cam-b-underexposed.mp4" 0 3.0 frame=fill
+clip "footage/cam-a-reference.mp4" 3.0 6.0 frame=fill
+normalize target=-16 peak=-1.5

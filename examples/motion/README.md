@@ -1,7 +1,8 @@
 <!-- Purpose: Showcase and runnable guide for all 5am motion sample films, including 2D MotionDoc reels, all 8 retained Lottie presets, declarative and scripted Three.js WebGL2, procedural 3D Gaussian Splat generation, SparkJS choreography, and 5am motion explain. -->
 # Motion films: samples for `5am motion`
 
-Ten runnable MotionDoc films and pipelines for [`5am motion`](../../docs/motion.md).
+Ten runnable MotionDoc films and pipelines for [`5am motion`](../../docs/motion.md) and
+[Motion 3D & Gaussian Splats](../../docs/motion-3d.md).
 Each film plays below as a silent animated WebP preview generated from an unmarked
 `5am motion render` export, followed by a 12-frame contact sheet from `5am motion sheet`
 (free, local). Lint them, inspect them, revise them, or export them yourself.

@@ -1,6 +1,9 @@
 # Motion graphics with `5am motion`
 
-`5am motion` makes motion-graphics films from a brief: kinetic type, shapes, counters, dials, charts, 3D point clouds, shaded voxels, native WebGL / Three.js 3D scenes, and your own photos and video clips, cut on a beat grid with a composed score and, if you like, a narrator. It runs the same engine as [Motion Studio](https://5am.app/ai-studio?mode=motion) on 5am.app, so a film made in the terminal is the same document, and renders the same pixels, as one made on the web.
+`5am motion` makes motion-graphics films from a brief: kinetic type, shapes, counters, dials, charts, 3D point clouds, shaded voxels, native WebGL / Three.js 3D scenes, 3D Gaussian Splats (`.spz`, `.ply`, `.splat`), and your own photos and video clips, cut on a beat grid with a composed score and, if you like, a narrator. It runs the same engine as [Motion Studio](https://5am.app/ai-studio?mode=motion) on 5am.app, so a film made in the terminal is the same document, and renders the same pixels, as one made on the web.
+
+> [!TIP]
+> Building Three.js scenes or 3D Gaussian Splats? See the dedicated [3D, Three.js and Gaussian Splatting guide](motion-3d.md) for side-by-side Motion Studio vs CLI workflows, GPU Dyno reveal shaders, `.mjs` script patterns, and full 1080p SparkJS video examples.
 
 A film is a **MotionDoc**: a small JSON file (`*.motion.json`). You can generate one, revise it in plain language, edit it by hand, narrate it, watch it play in your browser and look at it frame by frame for free, and export it as an MP4. Sample films with contact sheets: [`examples/motion/`](../examples/motion/README.md).
 
@@ -22,6 +25,7 @@ Requires CLI **v1.5.0** or later. Skia, `motion doctor`, `--engine` and the `lot
 | `stills`, `sheet` | the runtime, Node.js 20+, Skia and FFmpeg (a login only for library photos and clips) |
 | `preview` | the runtime, Node.js 20+, and a browser to watch in; films with video clips also Chrome or Chromium |
 | `doctor` | the runtime and Node.js 20+; it checks Skia and Chrome, and needs Chrome only with `FIVEAM_MOTION_ENGINE=chrome` |
+| `splat generate` | from CLI v1.9.0: works locally and offline with no runtime or login (FFmpeg needed only when `--from-audio` reads non-WAV video/audio) |
 | `render`, `finalize` | what `stills` needs, and a login with **write** scope |
 | `podcast clip`, `podcast episodes` | from CLI v1.8.92: a login (**write** scope for `clip`) and a show subscribed on [Episode Clips](https://5am.app/episode-clips); nothing else, since the clip is made on 5AM's servers |
 | `podcast subscribe`, `shows`, `pause`, `resume`, `unsubscribe` | from CLI v1.8.94: a login (**write** scope for all but `shows`); nothing else |
@@ -77,7 +81,7 @@ Every command prints one JSON document on stdout; progress goes to stderr. No co
 |---|---|
 | `generate`, `revise` | Gemini access (AI credits or your own key): one model call, plus at most one layout repair (from CLI v1.8.110, new films settle mechanical defects in code first, so many stay at one call) and one more try when a reply is cut off or is not valid JSON |
 | `narrate` | Gemini access: one speech call |
-| `lint`, `inspect`, `stills`, `sheet`, `preview`, `fonts` | free (`lint --qa` adds one AI visual QA call: ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key) |
+| `lint`, `inspect`, `stills`, `sheet`, `preview`, `fonts`, `splat generate` | free (`lint --qa` adds one AI visual QA call: ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key; `splat generate` is 100% local & offline from CLI v1.9.0) |
 | `render --draft` | free: a 360p draft with the sound and a DRAFT mark, made on your computer (from CLI v1.8.94) |
 | `render --alpha` | from CLI v1.8.95: a transparent film costs what `render` costs (an export is 6 seconds or longer); with `--draft`, free |
 | `render` | **20 AI credits** per export, on every account, including accounts with their own Gemini key; a podcast clip from `podcast` is **100 AI credits** (from CLI v1.8.4) |
@@ -92,7 +96,7 @@ On AI credits, each model call first reserves the most it could cost and then se
 
 ## Sample films
 
-Four showcase films, each with its MotionDoc and a contact sheet, are in [`examples/motion/`](../examples/motion/README.md). The three specs below, `mesh-voxels` from CLI v1.8.102 and the two `webgl` films from CLI v1.8.103, show the 3D and WebGL layers; copy them as they are. Every one passes `5am motion lint --strict`.
+Ten runnable showcase films and pipelines (kinetic type, charts, Lottie presets, Three.js WebGL2, SparkJS 3D Gaussian Splats, `splat generate`, and `motion explain`), each with its MotionDoc, animated preview, and contact sheet, are in [`examples/motion/`](../examples/motion/README.md). The three specs below, `mesh-voxels` from CLI v1.8.102 and the two `webgl` films from CLI v1.8.103, show the 3D and WebGL layers; copy them as they are. Every one passes `5am motion lint --strict`.
 
 ### Example: Pure-2D shaded 3D voxels (`mesh`)
 
@@ -426,10 +430,10 @@ export function setup(THREE, { width, height }) {
   return { scene, camera, bars, crown };
 }
 
-export function draw(state, { t, duration = 8, project }) {
+export function draw(state, { t, life, project }) {
   const p = Math.min(1, Math.max(0, t / 3.5));
   const ease = 1 - (1 - p) ** 3;
-  const angle = -0.3 + (t / duration) * 0.6;
+  const angle = -0.3 + (t / (life || 8)) * 0.6;
   state.camera.position.set(Math.sin(angle) * 13.8, 5.2, Math.cos(angle) * 13.8);
   state.camera.lookAt(0, 2.7, 0);
   state.camera.updateMatrixWorld();
@@ -460,7 +464,7 @@ export function draw(state, { t, duration = 8, project }) {
 
 ```sh
 5am motion generate --brief "..." [--format 16:9|9:16|1:1] [--duration 6-90] \
-  [--sound pulse|house|ambient|minimal|none] [--tempo 84-160] [--photo ...] \
+  [--sound pulse|house|chiptune|ambient|minimal|none] [--tempo 84-160] [--photo ...] \
   [--cues cues.json] [--audio voice.m4a] -o film.motion.json
 ```
 
@@ -633,6 +637,59 @@ From CLI v1.8.92. For a show you subscribe to (on [Episode Clips](https://5am.ap
 - **The rules are the web's:** two episodes per show a day, a paused show, episodes that cannot be clipped, and your AI credits (a clip short of credits waits for them in the Producer chat). Each refusal says why and what to do next.
 - **For scripts:** `clip` prints `{feedId, showTitle, episodeId, episodeTitle, alreadyClipped, version, next}`, where `version` has `id`, `version`, `status`, `estimateCredits`, `requiredCredits`, `url` and `progress`. `--json` prints only the `version` object, with `created` (false: the episode already had this clip).
 - `clip` and `episodes` are subcommands, so an episode file literally named `clip` or `episodes` is given to `motion podcast` as `./clip` or `./episodes`.
+
+### `explain`: grounded animated explanatory videos
+
+From CLI v1.9.0. `5am motion explain` turns any idea — scientific concepts, facts, tutorials, local codebases, documents, PDFs, photos, videos, or public HTTPS pages (`--url`) — into a verified, animated explanatory video under 10 minutes (`10` to `595` seconds) with optional narration and/or synced captions.
+
+```sh
+# Conceptual / scientific explainer with Google Search grounding + hybrid 2D/3D/WebGL + Nano Banana illustrations
+5am motion explain --prompt "How CRISPR-Cas9 edits DNA step by step" --duration 180 --style science --draft -o crispr.mp4
+
+# Codebase walkthrough (strictly skips .env*, keys, credentials, and .gitignore paths)
+5am motion explain ./cli/internal/vedl --prompt "How VEDL compiles edits" --style code-walkthrough --duration 120 --script-only -o vedl.mp4
+
+# Resume after reviewing/editing the script, or revise an existing workspace
+5am motion explain --from vedl.explainer --draft -o vedl.draft.mp4
+5am motion explain --from vedl.explainer --revise "Slow down chapter 2 and add a 3D diagram" -o vedl-v2.mp4
+
+# Captions-only silent explainer (no voice-over) with free local studio music
+5am motion explain --prompt "5 surprising facts about neutron stars" --narration off --captions pop --duration 60 --draft -o stars.mp4
+
+# Zero-cost preflight: check engines, chapter count, and export credit breakdown
+5am motion explain --prompt "How GPS uses general relativity" --duration 240 --dry-run --pretty
+```
+
+From CLI v1.9.0, `5am motion explain --max-repair-rounds 1` allows one model repair per chapter after the initial generation. Visual and semantic checks share that limit. Set it to `0` to disable repairs. For quiet dialogue, a boost requires matching source audio and applies only where the approved beat and the visible video layer overlap.
+
+From CLI v1.9.0, the explainer skips a directory scan with a warning when an applicable `.gitignore` cannot be read safely or exceeds the `1 MiB` limit (explicitly named files still work, subject to the sensitive-file guard). Companion splat manifests (`.splat.json`, falling back to `.manifest.json`) supply authoritative facts and cut times only when both their recorded byte count and `output_sha256` digest match the asset. Duration labels across seconds, milliseconds, minutes (`min`/`mins`/`minutes`), and hours (`hr`/`hrs`/`hours`) keep their units during grounding and alignment so values like `1.5 mins` evaluate to 90 seconds and cannot authorize unrelated bare table metrics.
+
+- **Accuracy first:** Local inputs are scanned into `evidence.json` (never reading `.env*`, private keys, or credential files). Naming a file yourself overrides `.gitignore`, but never that guard: a file inside a `secrets`, `.ssh`, `.aws`, `.gnupg`, `.kube`, or `.docker` folder, or a link to one, is skipped with a warning. `evidence.json` keeps excerpts of the files it read, so check the `.explainer` folder before you share it. External facts are verified with Gemini Google Search grounding (`--grounding auto|on|off`) into `facts.json` with web citations. A two-layer **Claim Verification Gate** checks verbatim code snippets, unit-, sign-, role-, and media-scoped on-screen and table numbers (retaining units, signs, and common punctuation such as `:` and `-` across both corpus and output so long-form clip durations like `"5.6-second"` or `"5.6 seconds"` stay unit-bound, never authorize unrelated percentages or bare table metrics, and stay scoped to their own clip `media_id`), typed role-bound and media-scoped `BoundFact` numbers (pinning durations per semantic role such as `audio_lead`, `clip_duration`, and `target_duration`, preserving explicit `0` values distinct from unknown probe durations, and scoping per clip `media_id` while retaining global facts), and bilingual (English + Persian) directional causality across narration, on-screen copy, and data tables before spending audio or render credits, and locks on-screen Motion layers to verified facts. **A paid export needs a script that passed this check**, before any export credit is spent. Errors stay on record when you resume, revise or edit: they clear only when the changed script passes a new check. If Gemini cannot be reached to check it (or returns a malformed audit response), the export waits too, and so does a previously required `facts.json` or `evidence.json` that is missing or cannot be read. Changing any words in the film counts as a changed script, the Sources card included. `--allow-unverified` exports it as it is. A `--draft` still renders, and its report lists the errors.
+- **Editing and resuming a script:** `--from <folder>` (or `--script <plan.json>`) makes the film the script describes. A `--format`, `--narration`, `--voice`, `--mood`, `--captions` or `--citations-card` you type always wins over it. The project keeps its settings, so the printed next command does not repeat them, and your edits stand. Its sources go with the script: resumed into another folder (`--work-dir`), it is still checked against them (an occupied destination project requires `--overwrite` / `--yes`, and early refusals before workspace mutation leave existing destination files and any prior `report.json` unchanged). Files you name on a resume are merged into `evidence.json` (preserving prior stable `E*`/`M*` IDs, refreshing edited files in place, assigning new unique IDs for added files, and remapping fresh `BoundFact` `media_id` references to those resolved stable IDs so repeated merges stay idempotent), and `--dry-run` counts the Sources card they add. `--duration`, `--style` and `--audience` shape the writing, so they need `--revise`. `--music` changes the soundtrack without redrawing the picture. Every chapter and beat needs its own `id` (letters, digits, `-` and `_`), or none at all to have one filled in.
+- **Audio-first, dialogue-preserving footage, forced-aligned captions & deep caching:** Narration (`--narration on|off`, `--voice`, `--mood`) is spoken per beat first (cached by content hash in `<work-dir>/audio/tts/`) so every animated scene cut lands on exact spoken cadence. On fresh runs and `--revise` (not on plain `--from`/`--script` resumes), when projected narration exceeds `--duration` by more than 10%, a pre-render budgeting pass automatically tightens non-protected narrator beats (leaving `clip_audio_mode: "keep"` dialogue untouched while enforcing word budgets, original language/script, bound-fact retention, and a fresh factual audit against sources, reverting if remeasured TTS runtime does not improve) before composing Motion scenes. Chapters past 84 seconds auto-split cleanly at a beat boundary to stay under Motion Studio's 90-second cap. When captions are enabled (disable with `--captions none`), `--align-words` (`stt` default via `gemini-3.5-transcribe`, or `proportional` for deterministic script-only word timing) controls narrator word timestamps: in `stt` mode, forced alignment keeps approved script wording verbatim with measured STT timestamps, falls back to `proportional` timing with a warning if STT fails or returns no usable words, and flags `narration_alignment_mismatch` (triggering review and blocking `--strict-qa`) when STT diverges past the `15%` WER threshold, drops a spoken beat, or omits, alters, changes the unit of (including seconds vs milliseconds, minutes, hours, or non-duration units such as percent), or swaps the role of any media-scoped bound fact regardless of WER (while accepting equivalent units such as `2300 milliseconds` and `2.3 seconds` and retaining approved wording; the pre-render rewrite guard applies the same unit- and role-preserving check). Beats demonstrating real spoken dialogue or audio/editing concepts (`clip_audio_mode: "keep"`, or `"duck_under_narrator"` to talk quietly over footage) preserve original clip audio (>= `-42 dBFS` verified on the final MP4, including when reusing a cached single-film render). Automatic preserved-dialogue subtitle projection targets `clip_audio_mode: "keep"` beats only: for each referenced clip, implicit sibling sidecars are searched in order — `<stem>.captions.en.json`, `<stem>.captions.json`, then `<stem>.transcript.json` — applying the directory scan's current `.gitignore` policy (including nested `.gitignore` rules, negations, and resolved symlink targets, failing closed if an applicable `.gitignore` is non-regular or unreadable; `evidence.json` records `explicit_input` provenance so only files directly named by the caller—never prior directory-scan entries or legacy catalogs without provenance—override `.gitignore`, and never the sensitive-file guard), the sensitive-file guard (including resolved symlinks and `--exclude`), non-blocking regular-file/size bounds (rejecting FIFOs and special files prior to open for sidecars, `.gitignore`, and companion `.splat.json` manifests), and beat-window overlap validation (preserving authored segment text verbatim when all words survive uncropped, and rebuilding from retained words only when cropped or empty) before falling back to bracketed transcript lines (or `on_screen_text` with a notice on silent explainers when no transcript exists). A beat's `caption_override` takes precedence whenever it differs from the source transcript (e.g., a translation, mapped line-by-line onto source timestamps when line counts align); all sidecar/transcript timestamps are source-clip seconds relative to beat start, trimmed to the beat window and shifted onto the output timeline. The final projected caption stream carries each beat's clip identity (`media_refs`) and is verified against media-scoped `BoundFacts` without altering verbatim dialogue, surfacing contradictions (`caption_fact_mismatch`) for review and blocking `--strict-qa`. Chapter checkpoint records store both the deep content hash (covering the `.motion.json` and the actual bytes of every referenced `.spz`/`.ply`/`.splat` Gaussian splat, script, image, video clip, and narration WAV) and the rendered output's SHA-256 digest and byte size so replacing either an input asset or an output file immediately invalidates the checkpoint on `--from` resume. When resuming into a separate `--work-dir`, both the destination and source checkpoints (and validated source chapter `.motion.json` files) are checked so unchanged verified chapters are reused without overwriting destination renders or double-charging. Paid checkpoint reuse requires a verifiable recorded output digest (and corrupt checkpoints stop paid exports — even after `--draft` or `--script-only` previews — instead of silently dropping source requirements): if a legacy checkpoint lacks an output SHA-256 digest, `--from` stops before rendering with the complete re-render credit cost (including the VEDL master fee when applicable) and recovery instructions — passing a fresh `--work-dir` preserves verification metadata and any verified chapters while re-rendering only legacy chapters.
+- **3D visibility on resume.** From CLI v1.9.0, when a chapter requires 3D, its stage must be renderable (`scene` or `script`, not an empty stub, bare top-level `splat`, or dropped overlay `group`) and visibly active (positive clamped `scale` and eased `opacity > 0.002`) for part of the chapter, matching the Motion Studio engine. A missing, empty, or hidden stage triggers `missing_required_3d_stage`, while custom script injection replaces declarative stages even inside nested groups. With `--webgl off`, the explainer regenerates cached chapters that contain WebGL layers, even hidden ones. Unchanged chapters (including PR H resumes, preserving persisted Visual QA reports) that satisfy the current setting remain eligible for reuse.
+- **Hybrid visual mix & studio audio:** Motion 2D kinetic graphics (`drawing` SVG diagrams/globes, `graph`, `counter`, `note` arrows, `cursor`, `mono` code plates) + pure-Skia `mesh` 3D + sandbox-tested Three.js `webgl` 3D scenes (`--webgl auto|on|off`, gracefully falling back to Skia `mesh` when Chrome is absent) + Style-Bible-matched Nano Banana illustrations/cutouts (`--images auto|off`, `--max-images 8`) + opt-in Omni 1.2 Flash video b-roll (`--ai-video`, `--max-ai-videos 2`). Free local studio music (`--music-engine local`) ducks under narration automatically (`--music none` or `--music-engine lyria` also supported). Timed sound effects (`--sfx auto|subtle|balanced|rich|off`) use VEDL's dedicated `sfx` bus (local DSP or complex Lyria foley + RMS onset trim + `gemini-decision-2` audio QA, isolated from voice loudness and music ducking) instead of Motion's procedural bleeps.
+- **Caption-safe layouts, semantic & Visual QA & single corner mark:** When `--captions` (`auto|clean|bold|minimal|karaoke|pop|none`) is active, Motion chapters automatically reserve the exact VEDL subtitle band (`--caption-pos bottom|top|center`) so burned captions never collide with headlines, charts, or labels. Each chapter runs both deterministic **MotionDoc semantic linting** (auto-stripping parenthetical hex color tokens from viewer text and flagging exposed hex/CSS tokens, cut-phase timing mismatches under Motion's normalized half-beat scene clock and transition reveal windows, media-scoped bound-fact contradictions resolved by scene ID or beat timing window, and `scene_overcrowded` simultaneous visible text-layer violations — from CLI v1.9.0, max `4` simultaneous visible text/badge/note/pill-text layers on requested or rendered 3D/WebGL/splat chapters including nested groups and film overlays, and max `5` on standard 2D chapters, enforced consistently across initial synthesis, repair rounds, and all `--from` resume paths (current digests, legacy digests, and cross-directory resumes) alongside active 3D stage verification (`missing_required_3d_stage`, rejecting dropped or `opacity: 0` stages when 3D is requested, while `--webgl off` recursively strips all 3D/WebGL/splat layers and aliases across groups and film overlays); single-headline, >=35% open-space, and single-marker composition targets are prompt guidance while `scene_overcrowded` is the deterministic sweep check; consolidate or stagger labels to resolve it) and contact-sheet Visual QA (`--max-repair-rounds`, retaining the highest-scoring clean round); from CLI v1.9.0, any unresolved chapter visual/semantic QA, alignment, or factual verification failure stops **before** spending paid export credits under `--strict-qa` (exit non-zero, `0` export credits charged), setting `review_required: true` with explicit `review_reasons` in `report.json`. On assembled VEDL exports, post-render `media edit measure` can only inspect the finished file: when `measure` flags a defect or cannot run (or when post-render dialogue QA flags silent demonstration audio), `review_required: true` is recorded and `--strict-qa` exits non-zero (keeping the rendered file and its export fee). Any outcome with `review_required: true` skips `--album` / `--new-album` upload, including on non-strict runs. The `"Made with 5AM.app"` mark is placed strictly in the bottom-left corner without duplicate VEDL corner marks.
+- **Length:** plans run 10 to 595 seconds. If the spoken narration really comes to 10 minutes or more, the run stops before any illustration or export and says how much to cut; lines you leave alone are not spoken again.
+- From CLI v1.9.0, `5am motion explain` checks the selected renderer before spending on a render job, including drafts. `--script-only` skips this check. Run `5am motion doctor` to diagnose Skia. For a manually selected checkout runtime, set `MOTION_SKIA_CANVAS` to the absolute path of the `package.json` where you installed `@napi-rs/canvas`.
+- From CLI v1.9.0, simple whooshes, impacts and transitions use local DSP. A complex cue can incur one metered Lyria generation, even if QA rejects it. The fallback is a quiet local accent or room tone. Use `--sfx off` to disable sound effects or `--sfx-diagnostics` to save rejected WAVs and QA reports under `<work-dir>/assets/sfx/rejected-sfx-*`. These files are private and off by default.
+- **What it costs:** `--dry-run`, `--script-only` / `--plan-only`, and `--draft` spend **0 export credits** (Gemini calls use your key or AI credits; local studio music is free). Paid exports reuse existing Motion + VEDL pricing: a short single-film explainer (`<= 90 s`, `--captions none`, and no `--sfx subtle`, `balanced` or `rich`) renders directly via Motion (**20 AI credits**); multi-chapter or captioned explainers, and any with those sound effects, render checkpointed chapters sequentially (**20 AI credits per chapter**; unchanged chapters with a verified checkpoint output digest are reused without double-charging on `--from` resume) plus one VEDL master export (**50 AI credits**). With `--from`, `--dry-run` quotes the saved script with the same settings and timing the run will use. Speech can only be timed once it is spoken: if it makes the export cost more than quoted, the run stops before charging any export credits and says the new price, and running it again goes ahead. That covers the export only: the Gemini calls made up to then (planning, speech) are metered as they happen, and lines already spoken are not spoken again.
+
+### `splat generate`
+
+From CLI v1.9.0. Compiles real audio recordings (`--from-audio`), CSV/JSON datasets (`--from-csv`), safe parametric math formulas (`--formula`), or a generic `SplatSpec` JSON (`--spec`) into Niantic `.spz` v2 or binary 3DGS `.ply` Gaussian splats plus a companion `<stem>.splat.json` manifest — 100% local and offline, **0 AI credits** (also available in MCP as `motion_splat_generate`).
+
+```sh
+5am motion splat generate --from-audio clip.mov --start 101.625 --duration 5 \
+  --highlight "0..1.25:J-cut audio lead:#FF6B35" -o voice.spz
+5am motion splat generate --from-csv metrics.csv --x date --y revenue --z margin \
+  --color region --style ribbon -o chart.spz
+5am motion splat generate --formula "x=cos(u)*(3+cos(v));y=sin(v);z=sin(u)*(3+cos(v))" \
+  --u 0..6.283 --v 0..6.283 --style surface -o torus.ply
+5am motion splat generate --spec waveform.spec.json -o waveform.spz
+```
+
+Key flags: `-o`/`--output`, `--spec`, `--from-audio` (`--start`, `--duration`, `--highlight`), `--from-csv` (`--x`, `--y`, `--z`, `--color`, `--size`, `--opacity`), `--formula` (`--t`, `--u`, `--v`, `--span`), `--style`, `--palette`, `--budget` (default `14000`), `--seed`, `--format spz|ply`, `--force` (bypass verified SHA-256 cache), and `--ffmpeg`. See [Procedural Gaussian Splats from Audio, Data and Math](https://5am.app/cli/docs/motion-3d#procedural-gaussian-splats-from-audio-data-and-math) in the 3D guide for full spec and manifest details.
 
 ### `lint`
 
@@ -869,6 +926,7 @@ A field whose value is marked *Num* in the tables takes one of three forms:
 | `outBounce` | bounces on arrival |
 | `hold` | stays on the previous value, then jumps at the key (a step). From CLI v1.8.94 a step lands on a frame of the export: before, the frame it fell in showed both values faintly, through the motion blur |
 | `smooth` | from CLI v1.5.1: see below |
+| `springSnappy`, `springSmooth`, `springBouncy`, `springGentle` | from CLI v1.9.0: analytic damped-spring physics curves (`f(0)=0`, `f(1)=1`) for keyframes and `camera.focus[].ease` |
 
 Most eases stop at every key. From CLI v1.5.1, `smooth` on every key after the first joins those keys into one continuous move that never stops at the keys in between, never overshoots, and only starts and ends gently: use it for a camera move through three or more keys (`generate` adds it to such camera moves when the model names no ease). On a single key it is a gentle ease in and out.
 
@@ -904,9 +962,9 @@ Most eases stop at every key. From CLI v1.5.1, `smooth` on every key after the f
 | `tempo` | BPM, 84 to 160 | 128 | The target tempo (see [Units and coordinates](#units-and-coordinates)). |
 | `units` | `frame`, `screen`, `px` | `frame` | From CLI v1.8.102: default coordinate space for layer `x`/`y` across the film (overrideable per layer). |
 | `watermarkCorner` | `bottom-right`, `top-right`, `bottom-left`, `top-left` | `bottom-right` | From CLI v1.8.102: which corner holds the mandatory "Made with 5AM.app" mark, so it never collides with bottom-right status chrome. |
-| `grain` | `false`, or `0` to `0.15` | `0.025` (exports) | From CLI v1.8.102: film grain intensity; set `false` for crisp pixel art, UI demos, or 3D renders. |
+| `grain` | `false`, `true`, or `0` to `1` | `0.28` (exports) | From CLI v1.8.102: film grain intensity (`true` uses the `0.28` baseline); set `false` for crisp pixel art, UI demos, or 3D renders. |
 | `motionBlur` | `false`, `true` | `true` (exports) | From CLI v1.8.102: set `false` to disable multi-sample shutter blur for crisp pixel/retro frames (also speeds up renders). |
-| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt" }` | none | From CLI v1.8.102: deterministic retro post-processing pass applied before overlays (also available per scene): `pixelate` (block size 2–64 design units), `posterize` (levels 2–64), `palette` (`"gameboy"`, `"pico8"`, `"nes"`, `"cga"`, `"ega"`, `"c64"`, `"amber"`, `"green"`, or custom hex array), `dither` (`"none"`, `"bayer4"`, `"bayer8"`), `crt` (`true` or `{ "scanlines", "vignette", "aberration" }`). |
+| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt", "bloom", "grade" }` | none | From CLI v1.8.102 (and `bloom` / `grade` from CLI v1.9.0): deterministic post-processing pass applied before overlays (also available per scene): retro `pixelate` (block size 2–32), `posterize` (2–16), `palette`, `dither` (`"none"`, `"bayer4"`, `"bayer8"`), `crt`, plus 2D cinematic `bloom` (`true` or `{ "strength", "threshold", "radius" }`) and filmic `grade` (`{ "contrast", "saturation", "temperature", "vignette" }`). |
 | `anchors` | `{ "<name>": { "units", "clock", "samples": [{ "at", "x", "y", "visible" }] } }` | none | From CLI v1.8.102: named 2D anchor tracks sampled over film seconds or beats for layers with `follow` (can also come from `anchorsSrc` or live `webgl`/`mesh` layers). |
 | `anchorsSrc` | `file:<path>.json` | none | From CLI v1.8.102: local JSON sidecar containing named anchor tracks (merged into `anchors` and hashed into the export receipt). |
 | `seed` | a whole number | taken from the title | Seeds everything random (particles, jitter, the score): the same seed draws the same frames. |
@@ -915,6 +973,7 @@ Most eases stop at every key. From CLI v1.5.1, `smooth` on every key after the f
 | `sound` | `{ "style": ... }`, or the style's name | `pulse` | The score, sound effects, or custom audio bed. See [Sound](#sound). |
 | `feel` | a feel's name | `punchy` | How every action motion moves. See [Feel](#feel). |
 | `hud` | `true`, `false` | `false` | A designer HUD over the film: title, bar counter, timecode and crop marks. From CLI v1.8.4, `generate` leaves it off unless the brief asks for a HUD, a timecode or a bar counter. |
+| `hudStyle` | `default`, `editorial` | `default` | From CLI v1.9.0: when `hud` is `true`, `editorial` draws delicate 4-corner registration brackets, a top-left mono scene/chapter index, and a thin top-right progress rule. |
 | `chapters` | `true`, `false` | `false` | A chapter scrubber along the bottom: a diamond per chapter, a tick per bar, a playhead, and the current chapter's name written in the `hand` face. Name chapters on the scenes that start them (`chapter`); 3 to 8 short lowercase names suit explainers and tutorials. |
 | `photos` | up to 12 photos | none | The photos the film may show. See [Photos and clips](#photos-and-clips). |
 | `clips` | up to 12 clips (4 before CLI v1.8.102) | none | The video clips it may play. |
@@ -996,7 +1055,7 @@ Match the face to the brief's voice (a poster face for hype, a serif for editori
 
 `generate --sound` and `revise --sound` set it.
 
-**Custom music bed & SFX controls (from CLI v1.8.102):** pass `"sound": { "style": "none", "src": "file:track.wav", "loop": true, "volume": 0.9, "lufs": -14, "in": 0, "offset": 0, "sfx": true }` to supply your own `.wav`/`.mp3`/`.m4a` bed (CLI local file). The engine normalizes the bed to `lufs` (default `-14`), loops or trims it to the film's duration, optionally layers Motion's beat-synced SFX (`sfx`, default `true` with `src`), and ducks under narration automatically. `offset` shifts beat-synced synth events by up to ±2 s.
+**Custom music bed & SFX controls (from CLI v1.8.102):** pass `"sound": { "style": "none", "src": "file:track.wav", "loop": true, "volume": 0.9, "lufs": -14, "in": 0, "offset": 0, "sfx": true }` to supply your own `.wav`/`.mp3`/`.m4a` bed (CLI local file). The engine normalizes the bed to `lufs` (default `-14`), scales it by `volume` (`0` to `2`), loops or trims it to the film's duration, optionally layers Motion's beat-synced SFX (`sfx`, default `true` with `src`), and ducks under narration automatically. `offset` (`0` to `60` s) shifts beat-synced synth events earlier by `offset` seconds.
 
 **The intro.** A film of 3 scenes or more whose first scene is 4 beats or shorter opens with a quiet intro over that scene: a pad fades in and the drums start on the next scene (about 2 seconds at 120 BPM). From CLI v1.8.102, `house` and `chiptune` always hit immediately on frame 0 without the quiet intro. For a Short in another style that must grab at once, `"sound": { "style": "pulse", "intro": false }` (from CLI v1.8.100) starts the groove on the first beat with a hit there, and (from CLI v1.8.101) lands the opening scene's `start: 0` layers settled on frame 0 so the hook shows immediately instead of fading or rising in from blank. Independently (from CLI v1.8.101), a `"pop"` entrance on scene 0 at `start: 0` starts from 65% scale rather than 0, so a pop-in hook stays visible on frame 0 while still punching into place.
 
@@ -1023,11 +1082,12 @@ Pick it from the brief's energy: playful is `bouncy`, calm or luxury `smooth` or
 | `beats` | 0.5 to 64 | 4 | Its length. |
 | `bg` | colour | `bg` | Its background. |
 | `gradient` | a gradient (below) | none | Blends the background into a second colour. |
+| `atmosphere` | `"none"`, `"aurora"`, `"perspective-grid"`, `"contours"`, `"paper"`, or `{ "type", "color", "color2", "opacity", "speed" }` | `"none"` | From CLI v1.9.0: deterministic animated studio backdrop rendered behind scene layers. |
 | `vignette` | 0 to 1, or `true` (0.35) | none | Darkens the edges toward the background's own hue: 0.2 is subtle on a light scene, 0.5 on a dark one. |
 | `chapter` | text, up to 24 characters | none | With `chapters`, the chapter that starts here; scenes without one continue the last. |
 | `enter` | a transition | a cut | How this scene arrives over the end of the one before. See [Transitions](#transitions); the first scene's is ignored. |
 | `camera` | a camera | still | Moves, zooms and shakes the whole scene. See [Camera](#camera). |
-| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt" }` | inherits doc `effects` | From CLI v1.8.102: per-scene retro post-processing override. |
+| `effects` | `{ "pixelate", "posterize", "palette", "dither", "crt", "bloom", "grade" }` | inherits doc `effects` | From CLI v1.8.102 (and `bloom` / `grade` from CLI v1.9.0): per-scene post-processing override. |
 | `layers` | up to 64 layers (24 before CLI v1.8.102) | none | What the scene draws, in order: later layers draw over earlier ones. See [Layers](#layers). |
 
 A **gradient** is `{ "type", "from", "to", "angle", "x", "y" }`:
@@ -1078,7 +1138,7 @@ Give a flying layer room to grow (centred, big) and the new scene something to l
 | `x`, `y` | *Num*, half-frame fractions, -3 to 3 | 0 | The point of the scene at the frame's centre: a pan. |
 | `rotate` | *Num*, degrees | 0 | Turns the view. |
 | `shake` | `{ "beats": [...], "amount" }` | none | A jolt on each listed scene beat (up to 16); `amount` is 0 to 80 units (default 14; 4 to 30 reads well). |
-| `focus` | up to 16 `{ "at", "to", "zoom", "beats" }` (`at` and `to` **required** in each) | none | Flights to a layer or a point, screen-recording style. |
+| `focus` | up to 16 `{ "at", "to", "zoom", "beats", "ease" }` (`at` and `to` **required** in each) | none | Flights to a layer or a point, screen-recording style. |
 
 Each `focus` key flies the camera to `to` and arrives at scene beat `at`, after a flight of `beats` (0.1 to 8, default 0.6), zoomed to `zoom` (0.2 to 12; default 1.5 on a layer, 1 on a point). `to` is a layer's id (followed while it moves, a cursor for instance), `"<photo set id>:<photo id>"` for one tile, or `[x, y]`. The camera stays there until the next key; `{ "at": 6, "to": [0, 0], "zoom": 1 }` flies back out. A word d units from the target lands d x zoom from the middle, so end the words a zoom would push past the frame's edge before the flight, or zoom less: `lint` reports them.
 
@@ -1109,6 +1169,10 @@ Every layer is an object with a `kind`. A scene keeps at most 64 layers (24 befo
 | `feel` | a feel's name, or `{ "preset", "intensity", "bounce", "speed" }` | the film's | This layer's own feel, tuned: `intensity` (0 to 3) scales travel and wobble, `bounce` (0 to 4) overshoot, and `speed` (0.25 to 4) durations, so 2 is twice as slow. A group passes its feel to its layers. |
 | `trail` | `{ "type", "count", "spacing", "color" }`, or the type's name | none | Copies left behind a layer that moves. |
 | `motion` | a path or a bounce (below) | none | Moves the layer; the engine does the physics. |
+| `blendMode` | `source-over`, `screen`, `lighter`, `multiply`, `overlay` | `source-over` | From CLI v1.9.0: canvas compositing mode for glowing accents, particles, or editorial depth. |
+| `shadow` | `true`, `false`, or `{ "x", "y", "blur", "color" }` | none (`true` on `image`/`video`/`path`) | From CLI v1.9.0: resolution-independent soft drop shadow or outer glow on any layer. |
+| `blur` | *Num*, 0 to 40 | none | From CLI v1.9.0: real optical Gaussian blur in design units (animatable for rack-focus pulls). |
+| `fillGradient` | `{ "type"?: "linear"\|"radial", "angle"?: Num, "stops": [[0..1, color], ...] }` | none | From CLI v1.9.0: multi-stop linear or radial gradient fill for `shape`, `text`, `bar`, and `graph`. |
 
 **`enter` and `exit` moves.** A directional move names the side the layer comes from, or leaves back through.
 
@@ -1122,7 +1186,8 @@ Every layer is an object with a `kind`. A scene keeps at most 64 layers (24 befo
 | `zoom` | shrinks in from big |
 | `spin` | spins in |
 | `wipe` | is revealed left to right |
-| `blur` | settles in from soft |
+| `blur` | settles in from soft (real Gaussian optical blur from CLI v1.9.0) |
+| `mask-up`, `mask-down` | from CLI v1.9.0: glides cleanly out of an invisible baseline clip slot |
 | `none` | no move |
 
 **Trails** draw the layer at earlier beats: `ghosts` (onion-skin outlines; 6 copies 0.12 beats apart by default), `comet` (a tail of shrinking copies; 14 copies 0.055 beats apart) or `path` (the dashed route it travelled). `count` is 1 to 40, `spacing` 0.01 to 2 beats, and `color` defaults to the layer's. A video cannot leave one.
@@ -1164,12 +1229,13 @@ Big type that animates by letter, word or line: headlines, subheads, labels and 
 | `unitExit` | a unit move | `none` | How each unit leaves, at the end. |
 | `unitBeats` | 0.05 to 4 | 0.5 (0.45 for `from-left` and `from-right`, 0.7 for `drop`) | Each unit's move. |
 | `mask` | `true`, `false` | `true` with `rise` | Clips units to their line, so they rise out of the baseline. |
-| `highlight` | `{ "word", "style", "color", "at" }` (`word` **required**) | none | Marks one word (`word` counts from 0) with `brackets` (the default), a `box`, an `underline` or its `color`, from beat `at`. The colour defaults to `accent`, except that `brackets` take the text's own colour. |
+| `highlight` | `{ "word", "style", "color", "at" }` (`word` **required**) | none | Marks one word (`word` counts from 0) with `brackets` (the default), a `box`, a `pill` capsule (from CLI v1.9.0), an `underline` or its `color`, from beat `at`. The colour defaults to `accent`, except that `brackets` take the text's own colour. |
+| `syntax` | `auto`, `go`, `ts`, `js`, `py`, `rust`, `json`, `bash`, `none` | none | From CLI v1.9.0: palette-aware syntax highlighting for `mono` code blocks (raises text cap to 480 characters). |
 | `dot` | `{ "color", "at", "hop" }`, or `true` | none | A round period that drops in after the text (default `accent`). With `"hop": true` (one line only) it hops across the letters, each letter entering as the dot reaches it, and lands as the period. |
 | `backColor` | colour | | The back face of letters that `spin-y`. |
 | `valign` | `top`, `middle`, `baseline`, `bottom` | `middle` | From CLI v1.8.94: which point of the block sits at the layer's `y`: its cap-height top, its middle, its first line's baseline, or its last line's. With `align`, one of nine anchors. |
 | `fit` | `shrink`, `none` | omit (wrap) | From CLI v1.8.94 (refined in CLI v1.8.101): omitted wraps at `maxWidth` and shrinks only unbreakable words or height overflow; explicit `"fit": "shrink"` keeps each line intact (no auto-wrapping; use `\n` for explicit breaks) and shrinks `size` to fit `maxWidth` and the frame (`fitScale < 1`); `"none"` keeps `size` exact and `lint` reports an overflow as a fix. |
-| `box` | `true`, or `{ "color", "padding", "radius", "opacity" }` | none | From CLI v1.8.94: a plate behind the block (default `paper`), `padding` design units around its cap-height box (one number, or `[x, y]`; default 45% of the cap height); the words take the ink that reads on its colour, whatever its opacity (on a faint box, set the text's `color`). From CLI v1.8.97 `lint` reads the words on the box as it shows, its colour at its `opacity` (and the colour's own alpha) over what is behind it, and never on the scene behind the box; before, a box under 0.5 opacity was ignored and its words were judged on the scene. In a transparent film a box counts at 0.5 or more. |
+| `box` | `true`, or `{ "color", "padding", "radius", "opacity", "borderColor", "borderWidth", "backdropBlur" }` | none | From CLI v1.8.94 (`borderColor`, `borderWidth`, `backdropBlur` frosted glass from CLI v1.9.0): a plate behind the block (default `paper`), `padding` design units around its cap-height box (one number, or `[x, y]`; default 45% of the cap height); the words take the ink that reads on its colour, whatever its opacity (on a faint box, set the text's `color`). From CLI v1.8.97 `lint` reads the words on the box as it shows, its colour at its `opacity` (and the colour's own alpha) over what is behind it, and never on the scene behind the box; before, a box under 0.5 opacity was ignored and its words were judged on the scene. In a transparent film a box counts at 0.5 or more. |
 | `data`, `row` | a table, its row | none | From CLI v1.8.94: `{field}` in `text` takes that row's field (see [The film timeline](#the-film-timeline-tables-tracks-and-overlays)). |
 
 `5am motion inspect --times` (from CLI v1.8.94) shows the size each text is drawn at (`fitScale` below 1 when it was shrunk) and every line's box in pixels.
@@ -1191,6 +1257,7 @@ The unit moves, for `unitEnter` and `unitExit`:
 | `blur` | settles in from soft and large |
 | `flip` | flips open vertically |
 | `fade` | fades in |
+| `mask-up`, `mask-down` | reveals or hides each unit through a crisp baseline clip mask (from CLI v1.9.0) |
 | `stretch` | arrives stretched wide and snaps back |
 | `spin-y` | turns like a card around its vertical axis, its back face in `backColor` |
 | `squeeze` | exit only: the letters close into the period like an accordion (give the text a `dot`), then the period glides to the layer's `x`/`y`; start a pill there as the text ends and the dot grows into it |
@@ -1214,6 +1281,7 @@ A filled vector shape that morphs from one shape to the next on the beat. For on
 | `ghost` | `true`, `false` | `true` | A faint outline trailing each morph. |
 | `gizmo` | `true`, `false` | `false` | An After Effects style bounding box, handles and a live rotation readout. |
 | `dissolve` | a beat | none | When it dissolves into a sunflower of dots. |
+| `backdropBlur` | 0 to 48 design units | none | From CLI v1.9.0: frosted-glass backdrop blur sampling the scene rendered behind a card or shape. |
 
 #### `path`: ribbons
 
@@ -1260,15 +1328,16 @@ A turning 3D form drawn as points, wires, both, or (from CLI v1.8.102) depth-sor
 | `render` | `points`, `wire`, `both`, `shaded` (from CLI v1.8.102), `solid` (from CLI v1.8.102) | `both` (`shaded` for `boxes`/`voxels`/`model`) | How it is drawn. `shaded` draws directional-lit back-to-front polygons; `solid` draws flat unlit fills. |
 | `boxes` | up to 512 `{ "x", "y", "z", "w", "h", "d", "color", "id" }` (positions/sizes are *Num*) | none | From CLI v1.8.102: instanced 3D boxes/bars drawn with depth-sorted shading. Each box with an `id` publishes its projected top-center 2D anchor for sibling `follow` layers. |
 | `voxels` | up to 1024 `[x, y, z, color?]` tuples | none | From CLI v1.8.102: shorthand for unit cubes on a voxel grid. |
+| `voxelSize` | 0.02 to 5 | `0.22` | From CLI v1.8.102: side length of each cube in `voxels`. |
 | `model` | `{ "src": "file:model.obj" \| "file:model.glb" }` or `{ "vertices": [[x,y,z], ...], "faces": [[i,j,k], ...], "colors": [...] }` | none | From CLI v1.8.102: custom rigid 3D mesh (local `.obj` or binary `.glb`, or inline vertices/faces, up to 4,000 each), normalized to unit radius and rendered shaded or wireframe. |
 | `size` | radius/scale, 40 to 900 | 280 | 180 to 340 reads well. |
 | `pointSize` | 0.5 to 10 | 2.4 | Each point's size. |
 | `spinX`, `spinY`, `spinZ` | degrees per beat, -360 to 360 | 0, 55, 0 | Its turn (`spinZ` from CLI v1.8.102). |
 | `tilt` | degrees, -90 to 90 | 22 | A fixed tilt toward the viewer. |
-| `light` | `[x, y, z]` | `[0.4, -0.8, -0.5]` | From CLI v1.8.102: directional light vector for `shaded` mode. |
-| `ambient` | 0 to 1 | `0.35` | From CLI v1.8.102: ambient lighting floor for `shaded` mode. |
-| `stroke` | colour | none | From CLI v1.8.102: optional edge outline colour on `shaded`/`solid` faces. |
-| `focal` | 200 to 6000 | `900` | From CLI v1.8.102: perspective focal length. |
+| `light` | `[x, y, z]` | `[0.4, -0.7, 0.6]` | From CLI v1.8.102: directional light vector for `shaded` mode. |
+| `ambient` | 0.05 to 1 | `0.32` | From CLI v1.8.102: ambient lighting floor for `shaded` mode. |
+| `stroke`, `strokeWidth` | colour; 0.25 to 20 units | none; `1.2` | From CLI v1.8.102: optional edge outline colour and width on `shaded`/`solid` faces. |
+| `focal` | 200 to 6000 | `1400` | From CLI v1.8.102: perspective focal length. |
 | `accent` | colour | `accent` | The colour of some of its points. |
 | `flyThrough` | `[start, end]` beats | none | The camera flies through it. |
 
@@ -1286,13 +1355,15 @@ Two authoring modes:
 
 | Field | Value | Default | What it does |
 |---|---|---|---|
-| `scene` | `{ "background", "camera", "lights", "objects", "fog" }` | none | Declarative Three.js scene. `background` is a colour or `"transparent"` (default). `camera` has `fov` (10–150), `pos`, `lookAt` (`[Num, Num, Num]`). `lights` (up to 8): `kind` (`ambient`, `directional`, `point`), `color`, `intensity`, `pos`. `objects` (up to 256): `kind` (`box`, `sphere`, `cylinder`, `plane`, `instancedBoxes`, `gltf`), `id`, `src` (for `gltf`: `file:model.glb`), `pos`, `rot`, `scale`, `size`, `radius`, `height`, `color`, `metalness`, `roughness`, `wireframe`, `instances` (up to 4,096 `{ x, y, z, w, h, d, color, id }`). Every object or instance with an `id` exports a live 2D anchor. |
-| `script` | `file:<path>.mjs` | none | Local ES module exporting `setup(THREE, info)` and `draw(state, frame)`. `state` with `{ scene, camera }` is rendered automatically after `draw`; return `{ anchors }` to publish live 2D `[0..1, 0..1]` anchors via `frame.project([x, y, z])`. |
+| `scene` | `{ "background", "environment", "bloom", "shadows", "toneMapping", "toneMappingExposure", "splatSortPrecision", "splatBlurAmount", "splatFocalDistance", "splatApertureAngle", "camera", "lights", "objects", "fog" }` | none | Declarative Three.js studio cinema scene (from CLI v1.8.103; PBR `environment: "studio"\|"none"`, `bloom`, `shadows`, `toneMapping: "none"\|"aces"`, `toneMappingExposure`, `torus`, `cone`, `icosahedron`, `tube`, GPU Gaussian `particles`, `emissive`, `transmission`, `clearcoat`, `ior`, `doubleSide`, plus full `@sparkjsdev/spark` 3D Gaussian Splatting `kind: "splat"` with `.spz`/`.ply`/`.splat`/`.ksplat`/`.sog`/`.rad`, GPU Dyno `splatEffect` reveals `fade`/`magic`/`spread`/`unroll`/`twister`/`rain`/`dissolve`, `splatProgress`, `recolor`, `maxSh`, `splatFalloff`, `maxStdDev`, `splatSortPrecision`, `splatBlurAmount`, and animatable DoF `splatFocalDistance`/`splatApertureAngle` from CLI v1.9.0). `background` is a colour or `"transparent"` (default). `camera` has `fov` (10–150), `pos`, `lookAt` (`[Num, Num, Num]`). `lights` (up to 8): `kind` (`ambient`, `directional`, `point`), `color`, `intensity`, `pos`. `objects` (up to 256): `kind` (`box`, `sphere`, `cylinder`, `plane`, `torus`, `cone`, `icosahedron`, `tube`, `particles`, `instancedBoxes`, `gltf`, `splat`), `id`, `src` (for `gltf`: `file:model.glb`, `.gltf`, or `.obj`; for `splat`: `file:scene.spz`), `fileType`, `splatEffect`, `splatProgress`, `recolor`, `maxSh`, `splatFalloff`, `maxStdDev`, `pos`, `rot` (degrees), `scale`, `size`, `radius`, `tubeRadius`, `height`, `points`, `count`, `shape`, `color`, `color2`, `emissive`, `emissiveIntensity`, `metalness`, `roughness`, `transmission`, `clearcoat`, `ior`, `opacity`, `doubleSide`, `flatShading`, `wireframe`, `castShadow`, `receiveShadow`, `instances` (up to 4,096 `{ x, y, z, w, h, d, color, id }`). Every object or instance with an `id` exports a live 2D anchor. |
+| `script` | `file:<path>.mjs` | none | Local ES module exporting `setup(THREE, info)` and `draw(state, frame)`. From CLI v1.9.0, `info` also injects `info.addons` (`EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`, `RoomEnvironment`, `Line2`, `LineGeometry`, `LineMaterial`, `RoundedBoxGeometry`, `GLTFLoader`, `OBJLoader`), `info.studio` (`applyEnvironment`, `setToneMapping`, `createBloomComposer`, `fresnelMaterial`, `glassMaterial`, `wireframeRevealMaterial`, GLSL Gaussian `particleField`, `glowLine`, `easeCamera`, plus `@sparkjsdev/spark` helpers `createSparkRenderer`, `updateSpark`, `loadSplat`, `splatRevealModifier`, `proceduralSplat`, `loadSpark`), `info.spark`, and `info.loadAssetBytes(path)`, awaits deterministic `SparkRenderer.update()` before rendering, respects `state.composer.render()` or `{ rendered: true }`, and renders on macOS Metal ANGLE GPU with automatic SwiftShader fallback. Return `{ anchors }` to publish live 2D `[0..1, 0..1]` anchors via `frame.project([x, y, z])`. |
+| `assets` | list of `file:` paths (up to 32) | none | From CLI v1.9.0: local 3D models (`.glb`, `.gltf`, `.obj`) or Gaussian splat captures (`.spz`, `.ply`, `.splat`, `.ksplat`, `.sog`, `.pcsogs`, `.rad`), preloaded and SHA-256 hashed for `script` modules via `info.loadAsset` / `info.loadAssetBytes`. Any other file is refused, and a script reaches only its own layer's files: these, and models its `params` name. |
+| `spark` | `true`, `false` | auto | From CLI v1.9.0: explicitly preload lazy `motion/spark-stage.js` (`@sparkjsdev/spark`) as `info.spark` for procedural `SplatMesh` scripts without file assets (auto-enabled whenever a `splat` object, `.spz`/`.ply`/`.splat` asset, or Spark API reference is detected). |
 | `params` | JSON object | none | Arbitrary data passed to `script` (`setup` and `draw`). |
 | `anchors` | list of strings (up to 64) | none | Optional declaration of anchor names published by `script` for sibling `follow` layers. |
 | `width`, `height` | 32 to 4000 design units | full frame | Viewport size of the 3D stage. |
 | `dpr` | 0.5 to 2 | `1` | Device pixel ratio cap for the WebGL canvas. |
-| `antialias` | `true`, `false` | `true` | WebGL MSAA antialiasing. |
+| `antialias` | `true`, `false` | `true` (`false` for splat scenes) | WebGL MSAA antialiasing (defaults to `false` on Gaussian Splat scenes as recommended by SparkJS). |
 
 ```json fragment
 [
@@ -1301,7 +1372,7 @@ Two authoring modes:
 ]
 ```
 
-For full runnable specs and sample videos, see [Example: Pure-2D shaded 3D voxels (`mesh`)](#example-pure-2d-shaded-3d-voxels-mesh), [Example: Declarative Three.js 3D bars (`webgl`)](#example-declarative-threejs-3d-bars-webgl), and [Example: Custom Three.js script with live anchors (`webgl` and `.mjs`)](#example-custom-threejs-script-with-live-anchors-webgl-and-mjs) under [Sample films](#sample-films).
+For full runnable specs, Motion Studio vs CLI behavior, `@sparkjsdev/spark` 3D Gaussian Splatting walkthroughs, and 1080p showcase videos, see the dedicated [3D, Three.js and Gaussian Splatting guide](motion-3d.md), plus [Example: Pure-2D shaded 3D voxels (`mesh`)](#example-pure-2d-shaded-3d-voxels-mesh), [Example: Declarative Three.js 3D bars (`webgl`)](#example-declarative-threejs-3d-bars-webgl), and [Example: Custom Three.js script with live anchors (`webgl` and `.mjs`)](#example-custom-threejs-script-with-live-anchors-webgl-and-mjs) under [Sample films](#sample-films).
 
 #### `particles`
 
@@ -1346,7 +1417,7 @@ A number that counts on the beat, on fixed digit slots so it never jitters.
 | `maxWidth` | 0.1 to 1.5 | safe width | From CLI v1.8.102: constrains the counter's fitted width as a fraction of the safe frame width. |
 | `box` | `true`, or `{ "color", "padding", "radius", "opacity" }` | none | From CLI v1.8.102: a plate behind the counter (like `text.box`), included in `lint` bounds and contrast checks. |
 | `data`, `row`, `field` | a table, its row, a field of it | none | From CLI v1.8.94: the number is that field of the row, gliding between rows as the row's track glides; no count-up (see [The film timeline](#the-film-timeline-tables-tracks-and-overlays)). |
-| `prefix`, `suffix` | up to 6 and 8 characters | none | Text around the number. |
+| `prefix`, `suffix` | up to 6 and 14 characters | none | Text around the number. |
 | `font` | `display`, `body`, `mono`, `hand` | `display` | The role whose face draws it. |
 | `weight` | 100 to 900 | 900 | |
 | `size` | 20 to 700 | 200 | The cap height. |
@@ -1582,6 +1653,21 @@ A pointer that drives the story: it travels to things, clicks, long-presses and 
 
 A move arrives at **scene** beat `at` on `to`: a layer's id (its anchor at that beat), `"<photo set id>:<photo id>"` for a tile, or `[x, y]`, plus `dx`/`dy` units. `click: true` clicks on arrival, `hold` keeps the button down that many beats (a long press, 0.05 to 8), and `drag: true` holds it while travelling there from the move before. Click exactly when the thing changes: a click at beat 3 means the pill state, the layer `start` or the camera flight it causes is at 3 too, or `lint` reports an idle click. Give the cursor the same `id` in scenes joined by a `morph`, so it glides across the cut.
 
+#### `connector`: cubic-Bezier node-graph wires
+
+From CLI v1.9.0 (aliases: `wire`, `link`, `edge`). Clean technical diagram connectors linking two frame-fraction coordinates or sibling layer / 3D anchor IDs (`"stage:sat"`), with circular socket ports (`o---o`), optional directional arrowheads, draw-on animation, and luminous traveling data pulses.
+
+| Field | Value | Default | What it does |
+|---|---|---|---|
+| `from`, `to` | `[x, y]` or sibling layer/anchor id (**required**) | | Endpoints in frame fractions or resolved layer/3D anchor coordinates. |
+| `curve` | `s-horizontal`, `s-vertical`, `arc`, `straight` | `s-horizontal` | Cubic-Bezier routing style. |
+| `width` | 0.5 to 40 design units | 2.5 | Stroke width. |
+| `dash` | `[dash, gap, ...]` | solid | Optional dashed stroke pattern. |
+| `ports` | `true`, `false` | `true` | Draws crisp circular socket ports at endpoints. |
+| `arrow` | `true`, `false` | `false` | Draws a directional arrowhead at the destination tip. |
+| `draw` | `[start, end]` beats | drawn | Arc-length stroke draw-on window. |
+| `pulse`, `pulseColor`, `pulseCount`, `pulseSpeed` | `boolean`; colour; 1–8; 0.05–4 | `false`, `accent`, `2`, `0.55` | Animates luminous signal beads with comet tails along the drawn wire. |
+
 #### `group`
 
 `{ "kind": "group", "layers": [...] }`: up to 64 layers (24 before CLI v1.8.102) that share one transform (position, scale, rotation, opacity, entrances) and pass down their `feel`. Groups nest at most 3 deep, and an empty group is dropped. A `fly` takes a top-level layer, never one inside a group.
@@ -1672,7 +1758,7 @@ From CLI v1.8.94, for films written by hand (`5am motion generate` does not writ
 
 **A track in any value.** Anywhere a *Num* goes, `{ "track": "<track>", "scale": 1, "offset": 0 }` is the track's value times `scale` plus `offset`, read on the film's clock: `"x": { "track": "progress" }`, a camera's `zoom`.
 
-**Films written by hand, in short:** `data`, `tracks`, `overlays`, `list`, `bar`, `drawing`, `webgl`, `anchors`, and `anchorsSrc` are not taught to `5am motion generate` yet.
+**Films written by hand, in short:** `data`, `tracks`, `overlays`, `list`, `bar`, `drawing`, `connector`, `webgl`, `anchors`, and `anchorsSrc` are not taught to `5am motion generate` yet.
 
 **A table on a layer.** `data` names a table and `row` the row to show: a track's name, or a row number. Then:
 

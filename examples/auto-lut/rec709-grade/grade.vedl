@@ -1,0 +1,2 @@
+source "../rec709-shot.mp4"
+grade lut "look-709.cube" mix=1

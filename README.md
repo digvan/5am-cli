@@ -1,11 +1,17 @@
-<!-- Purpose: Public repository overview and user guide for the 5am CLI, covering installation, IEDL image editing (Native Skia default engine), visual gallery generation, 5am motion, AI agents/workflows, and server agents. -->
+<!-- Purpose: Public repository overview and user guide for the 5am CLI, covering installation, agentic video editing, offline auto color grading & LUTs, VEDL timelines, IEDL image editing (Native Skia default engine), 5am motion & 3D Gaussian Splats, offline local music & reels, AI agents/workflows, and server agents. -->
 # 5am CLI — recipes, examples & guides
 
 Use the [5AM CLI](https://5am.app/cli) to manage media, edit images, create video/audio pipelines, and automate work through AI agents and managed workflows. This repository contains public documentation, agent skills, and runnable examples; it is not the CLI source distribution.
 
-**[Motion graphics with `5am motion`](docs/motion.md)** (from v1.5.0): films from a brief (kinetic type, counters, charts, Lottie presets, Three.js WebGL2, 3D Gaussian Splats, `motion explain`, your photos and clips, a narrator) by Motion Studio's engine, with a live preview, free contact sheets and [ten runnable sample films & pipelines](examples/motion/README.md). From v1.7.0 2D films render on Native Skia, with no browser.
+**[Agentic video & sound editing with `5am media edit agent`](examples/agentic-video/README.md)** (from v1.9.0): turn a folder of raw clips and photos into a finished, editable `.vedl` cut from a plain-English brief, with multi-camera reference exposure matching, subject highlight protection, `--contract` invariants, 3-tier sound design, and post-render Semantic QA — with [runnable Apache 2.0 multi-camera footage, contracts, and before/after renders](examples/agentic-video/README.md).
 
-**[VEDL video editing with `5am media edit`](examples/vedl/README.md)**: text-based timelines for cuts, animated zoom/pan, transitions, J/L-cuts, voice cleanup, bilingual captions, look-ahead music ducking, timed SFX, 3D `.cube` LUT + HSL grading, and embedded Motion Studio 3D splats and transparent overlays, with [five self-contained sample edits](examples/vedl/README.md).
+**[Offline auto color grading & LUTs with `5am media edit auto-lut`](examples/auto-lut/README.md)** (from v1.9.0): sample 11 frames offline with FFmpeg (0 credits, no login) to generate shot-specific 33³ `.cube` LUTs, `grade.vedl`, and external-editor 65³ Log-to-Rec.709 LUTs for Rec.709, Apple Log, Sony S-Log3, Canon EOS C50 Log 2, and explicit `--input-profile log3g10` — with [runnable Rec.709 and Log3G10 examples](examples/auto-lut/README.md).
+
+**[Motion graphics & 3D Gaussian Splats with `5am motion`](docs/motion.md)** (from v1.5.0; [3D & Splats guide](docs/motion-3d.md) from v1.9.0): films from a brief (kinetic type, counters, charts, all 8 Native Skia Lottie presets, Three.js WebGL2 with studio PBR/bloom, procedural & SparkJS 3D Gaussian Splats, grounded `motion explain` videos, your photos and clips, a narrator) by Motion Studio's engine, with a live preview, free contact sheets and [ten runnable sample films & pipelines](examples/motion/README.md). From v1.7.0 2D films render on Native Skia, with no browser.
+
+**[VEDL video editing with `5am media edit`](examples/vedl/README.md)**: text-based timelines for cuts, animated zoom/pan, transitions, J/L-cuts, voice cleanup, bilingual captions, look-ahead music ducking, timed SFX, primary `warmth` + neutral-chroma `saturation` + 3D `.cube` LUT + HSL grading, and embedded Motion Studio 3D splats and transparent overlays, with [five self-contained sample edits](examples/vedl/README.md).
+
+**[Offline Music Studio, broadcast ducking & local reels](examples/music-and-reels/README.md)**: zero-credits local studio music composition (`5am media generate music --engine local`), look-ahead speech-pocket ducking (`5am media mix`), and offline short-form reels (`5am media reel --local --save-vedl`).
 
 **[IEDL visual field guide](examples/image-edit/GALLERY.md)** — 113 examples using one concert photograph: before/after comparisons, 20 presets, mask previews, and downloadable recipes. Browse the Markdown gallery directly on GitHub. For interactive sliders, clone the repo and open [`examples/image-edit/index.html`](examples/image-edit/index.html) in a browser; GitHub itself shows HTML source.
 
@@ -15,7 +21,7 @@ The gallery uses **`iedl-1.1.0`** on the default **Native Skia (`@napi-rs/canvas
 
 ## Install and update
 
-**Current release: [v1.8.111](https://cli.5am.app/cli/v1.8.111/manifest.json)** (December 2026). Since v1.5.0:
+**Current release: [v1.9.0](https://cli.5am.app/cli/v1.9.0/manifest.json)** (December 2026). Since v1.5.0:
 
 - **v1.7.0**: image edits and Motion films render on Native Skia by default, with no browser (`--engine chrome` remains as the alternative); `5am motion doctor`.
 - **v1.8.0**: a video edit (`5am media edit render`) is a free draft with a small mark, and the unmarked export costs AI credits; agents can ask the account owner for credits or pay with a Link token.
@@ -49,6 +55,7 @@ The gallery uses **`iedl-1.1.0`** on the default **Native Skia (`@napi-rs/canvas
 
   In [Motion](docs/motion.md), `5am motion generate` now runs deterministic layout cleanup in code before asking for an AI repair (saving a repair call when code clears everything; `revise` still runs repair first). Adds `gemini-helium` (Gemini 4; accepts `--thinking minimal`, unlike `gemini-4-hydrogen`) for `5am ai ask` and visual clip selection. Marketing Director skills (`generate_motion_clip`, `produce_video_clip`, `render_vedl_clip`) require `creative_plan`, `business_name` (except `custom_doc`) and user media, with `style` rotation (`headline`, `cinematic`, `ask`, `quiet`), free music from `creative_plan.audio`, structured refusal codes, and claim/number verification (`needs_owner_check`). Also in v1.8.110, `5am media capture-url` adds `--allow-private-network` on the local CLI only (for trusted pages behind a VPN or fake-IP DNS proxy; never combined with `--allow-localhost`, rejected by MCP and managed workflows) and names the private range without listing individual DNS answers. See [SKILL.md](SKILL.md), [docs/motion.md](docs/motion.md), the [Music guide](https://5am.app/cli/docs/music), the [MCP guide](https://5am.app/cli/docs/mcp) and the [CLI guide](https://5am.app/cli/docs).
 - **v1.8.111**: `5am characters history <characterId>` reads a character's recent server-side conversation newest first (`--limit` 1–200, `--offset`, `--include-notices`, `--pretty`; character-bound tokens read only their own character). In `5am media screen-replace` (MCP `media_screen_replace`), `--fade-in SEC` waits for an opening lid too (`0` shows the screen at once, without a fade), and a phone filmed with its screen on is followed by its bezel's inner edge (pulling slightly off `--corners` onto it and keeping its own notch visible). In `5am media generate music`, `classical-guitar` plays solo fingerstyle (88 BPM default, major unless a minor-mood cue appears, without strings or French horns), `--match-audio` prints the detected key and BPM on stderr before composing and avoids doubling eighth-note tempos, every local style (including `melodic-house`) fails when required recordings are missing (warm `~/.5am/studio-samples/` with the printed command, or pass `--engine local --synth`; note `--synth` skips sample downloads only and does not override `--engine auto`, disable `npm` `node-web-audio-api` setup, or silence CLI update checks unless `FIVEAM_NO_UPDATE_CHECK=1`), and `5am media reel --local --music auto` likewise requires cached recordings for every style (or `--synth`). In `5am media edit measure`, frame counts come from decoded, presented frames (`showinfo`, avoiding off-by-one banners and preroll/corrupt packet inflation), and `fade-to-black` joins and `card` windows are exempt from `black_frames`. See [SKILL.md](SKILL.md), the [AI character guide](https://5am.app/cli/docs/ai-character), the [Music guide](https://5am.app/cli/docs/music), the [VEDL guide](https://5am.app/cli/docs/vedl), the [MCP guide](https://5am.app/cli/docs/mcp) and the [CLI guide](https://5am.app/cli/docs).
+- **v1.9.0**: **Agentic video & sound editing** (`5am media edit agent`, MCP `edit_agent`): turns a folder of raw clips and photos into a finished `.vedl` cut from a plain-English `--prompt`, optional `--duration`, `--sounds-prompt`, and strict `--contract` JSON invariants, with multi-camera reference exposure matching (named reference clip, automatic `A → B → A` return-cut anchoring, or `preserve`), foreground subject highlight protection, automatic headroom-aware framing when focus is unset, 3-tier sound design (source footage → local DSP for transitions/impacts/whooshes → Lyria with `--sfx-diagnostics`), context-aware bilingual subtitle translation, and Stage 6/7 visual + post-render multimodal Semantic QA (`~/.5am/cache/edit-analysis` caching). **Offline auto color grading & LUTs** (`5am media edit auto-lut`, 0 credits): samples 11 frames locally with FFmpeg to fit a shot-specific 33³ `look-709.cube`, `measurements.json`, and `grade.vedl` (plus 65³ external-editor Log-to-Rec.709 LUTs) across tagged Rec.709, Apple Log ProRes, Sony XAVC S-Log3 (`S-Gamut3`), experimental Canon EOS C50 Canon Log 2 (MXF/MP4), and explicit `--input-profile log3g10` (REDWideGamutRGB/Log3G10), with automatic camera Log-to-Rec.709 conversion on VEDL renders; primary `grade` adds `warmth` (`-1..+1`), `gamma` in `media edit generate`, and neutral-chroma `saturation` via FFmpeg `hue`. **VEDL v2 timeline**: `clip`/`cut` `zoom`/`zoom_end` & `focus_end`, per-clip `grade`/`gain`, `audio_lead` (J-cut) / `audio_trail` (L-cut), `audio` (up to 32 overlapping tracks), `sfx`, `motion` embedded Motion Studio compositions, `.motion.json` `insert ... mode=overlay`, stacked bilingual captions, and caption `background`/`outline` styling with safe-edge wrapping. **Motion Studio, 3D & Explain**: `5am motion explain` (MCP `motion_explain`) generates grounded 10–595 s narrated explainers from source files with factual verification and visual QA self-repair; `5am motion splat generate` (MCP `motion_splat_generate`, 0 credits offline; `--tools local` now serves 31 tools) compiles audio, CSV/JSON, math formulas, or specs into `.spz`/`.ply` 3D Gaussian Splats; WebGL2 adds `@sparkjsdev/spark` `kind: "splat"`, `environment: "studio"`, `UnrealBloomPass` bloom, PBR glass/clearcoat, `particles`, `info.studio`, and `info.addons`; Native Skia adds all 8 retained `lottie` presets, analytic `spring*` easings, `atmosphere`, `blendMode`, `shadow`, `blur`, `fillGradient`, `backdropBlur`, `syntax` highlighting, `hudStyle: "editorial"`, and `effects` `bloom`/`grade`. Also adds `5am mcp --allow-private-network` for `media_capture_url`, `198.18.0.0/15` fake-IP DNS guidance, and explicit transcript verification in `edit_validate`. See [SKILL.md](SKILL.md), [docs/motion.md](docs/motion.md), [docs/motion-3d.md](docs/motion-3d.md), [`examples/agentic-video/`](examples/agentic-video/README.md), [`examples/auto-lut/`](examples/auto-lut/README.md), [`examples/vedl/`](examples/vedl/README.md), and [`examples/motion/`](examples/motion/README.md).
 
 macOS and Linux:
 
@@ -173,7 +180,37 @@ Open `/tmp/my-iedl-gallery/index.html`. See the [builder guide](examples/image-e
 
 ![Contact sheet of a sample film](examples/motion/sheets/terminal-launch.png)
 
-See the [motion guide](docs/motion.md) for every command, the film format and troubleshooting, and [`examples/motion/`](examples/motion/README.md) for four sample films: the 5AM showreel, a vertical launch film, a square data story and a photo film.
+See the [motion guide](docs/motion.md) and [3D & Gaussian Splats guide](docs/motion-3d.md) for every command, the film format and troubleshooting, and [`examples/motion/`](examples/motion/README.md) for ten runnable sample films and pipelines: classic 2D/photo reels, all 8 Native Skia Lottie presets, declarative and scripted Three.js WebGL2, procedural 3D Gaussian Splats, SparkJS choreography, and an autonomous `5am motion explain` code walkthrough.
+
+## Agentic video editing & offline auto color grading (from v1.9.0)
+
+Build multi-camera edits from a plain-English brief with `5am media edit agent` (with automatic reference exposure matching, subject highlight protection, `--contract` invariants, and 3-tier sound design), or generate shot-specific 3D `.cube` LUTs offline with `5am media edit auto-lut`:
+
+```sh
+# 1. Validate footage and an EditorialContract offline (0 credits, no login)
+cd examples/agentic-video
+5am media edit agent ./footage \
+  --prompt "9s return cut matching exposure to cam-a-reference.mp4" \
+  --contract contracts/return-cut.contract.json --draft --dry-run -o /tmp/agent-dry.mp4
+
+# 2. Check, render a free draft, and run strict QA measurement on the reference-matched cut
+5am media edit render return-cut-matched.vedl --draft \
+  --transcript return-cut-matched.captions.json --transcript-timeline output \
+  -o /tmp/return-cut.draft.mp4
+5am media edit measure /tmp/return-cut.draft.mp4 --doc return-cut-matched.vedl \
+  --transcript return-cut-matched.captions.json --transcript-timeline output --strict
+
+# 3. Generate shot-specific Rec.709 and Log3G10 3D LUTs offline (0 credits)
+cd ../auto-lut
+5am media edit auto-lut rec709-shot.mp4 -o /tmp/rec709-grade
+5am media edit auto-lut log3g10-shot.mov --input-profile log3g10 -o /tmp/log3g10-grade
+```
+
+![Exposure match comparison: Cam A reference vs Cam B before and after](examples/agentic-video/sheets/exposure-match-comparison.jpg)
+
+![Before and after: Raw Log3G10 vs profile=log3g10 + auto-lut](examples/auto-lut/sheets/log3g10-before-after.jpg)
+
+Explore the full runnable suites in [`examples/agentic-video/`](examples/agentic-video/README.md), [`examples/auto-lut/`](examples/auto-lut/README.md), [`examples/vedl/`](examples/vedl/README.md), and [`examples/music-and-reels/`](examples/music-and-reels/README.md).
 
 ## What's here
 
@@ -182,9 +219,13 @@ See the [motion guide](docs/motion.md) for every command, the film format and tr
 | [`SKILL.md`](SKILL.md) | Current CLI command guidance for agents and workflow generation. |
 | [`skills/iedl/SKILL.md`](skills/iedl/SKILL.md) | Focused IEDL authoring instructions, with the portable language specification. |
 | [`docs/iedl.md`](docs/iedl.md) | IEDL grammar, capabilities, presets, coordinate semantics, and runtime contract. |
-| [`docs/motion.md`](docs/motion.md) | `5am motion`: commands, costs, clips, narration, the preview, the export sequence, the film format, and troubleshooting. |
-| [`examples/motion/`](examples/motion/README.md) | Ten runnable MotionDoc films and pipelines (2D/photo reels, all 8 Lottie presets, declarative and scripted Three.js WebGL2, procedural 3D Gaussian Splat generation, SparkJS choreography, and `motion explain`) with previews and contact sheets. |
+| [`docs/motion.md`](docs/motion.md) | `5am motion`: commands, costs, clips, narration, `motion explain`, the preview, the export sequence, the film format, and troubleshooting. |
+| [`docs/motion-3d.md`](docs/motion-3d.md) | Three.js WebGL2, studio PBR/bloom, procedural `5am motion splat generate`, and `@sparkjsdev/spark` 3D Gaussian Splats. |
+| [`examples/agentic-video/`](examples/agentic-video/README.md) | Runnable `5am media edit agent` multi-camera exposure matching, subject highlight guardrails, validated `--contract` JSON files, before/after VEDL timelines, and contact sheets. |
+| [`examples/auto-lut/`](examples/auto-lut/README.md) | Runnable offline `5am media edit auto-lut` Rec.709 and REDWideGamutRGB/Log3G10 3D `.cube` LUT + `grade.vedl` bundles, before/after comparisons, and supported camera profile matrix. |
 | [`examples/vedl/`](examples/vedl/README.md) | Five self-contained VEDL video-editing examples (cuts, zoom/pan, transitions, titles/cards, J/L-cuts, voice cleanup, bilingual captions, look-ahead music, SFX, per-clip/LUT/HSL color grading, and embedded Motion splats/overlays) with Apache 2.0 sample media, previews, and contact sheets. |
+| [`examples/music-and-reels/`](examples/music-and-reels/README.md) | Offline local Music Studio (`media generate music --engine local`), broadcast look-ahead ducking (`media mix`), and zero-credits offline reels (`media reel --local --save-vedl`). |
+| [`examples/motion/`](examples/motion/README.md) | Ten runnable MotionDoc films and pipelines (2D/photo reels, all 8 Lottie presets, declarative and scripted Three.js WebGL2, procedural 3D Gaussian Splat generation, SparkJS choreography, and `motion explain`) with previews and contact sheets. |
 | [`examples/image-edit/`](examples/image-edit/README.md) | Interactive HTML field guide, sample image, 113 recipes, real renders, masks, reports, [`engine_benchmark.md`](examples/image-edit/engine_benchmark.md), and rebuild script. |
 | [`docs/server-agent.md`](docs/server-agent.md) | Server-agent architecture, datasets, query operations, systemd deployment, and security. |
 | [`examples/install-agent.sh`](examples/install-agent.sh) | Install a persistent server agent under systemd. |

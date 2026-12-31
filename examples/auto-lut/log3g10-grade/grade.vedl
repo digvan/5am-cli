@@ -1,0 +1,2 @@
+source "../log3g10-shot.mov" profile=log3g10
+grade lut "look-709.cube" mix=1

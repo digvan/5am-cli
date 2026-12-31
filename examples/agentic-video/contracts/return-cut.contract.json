@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "order_strict": true,
+  "exact_beat_count": true,
+  "target_duration_s": 9.0,
+  "duration_tolerance_s": 1.0,
+  "required_beats": [
+    {
+      "beat_id": "open_ref",
+      "kind": "clip",
+      "source": "cam-a-reference.mp4",
+      "in_s": 0.0,
+      "out_s": 3.0,
+      "audio_mode": "keep"
+    },
+    {
+      "beat_id": "reverse_match",
+      "kind": "clip",
+      "source": "cam-b-underexposed.mp4",
+      "in_s": 0.0,
+      "out_s": 3.0,
+      "audio_mode": "keep"
+    },
+    {
+      "beat_id": "return_ref",
+      "kind": "clip",
+      "source": "cam-a-reference.mp4",
+      "in_s": 3.0,
+      "out_s": 6.0,
+      "audio_mode": "keep"
+    }
+  ],
+  "protected_audio": [
+    {
+      "source": "cam-a-reference.mp4",
+      "in_s": 0.2,
+      "out_s": 2.8,
+      "min_play_count": 1
+    },
+    {
+      "source": "cam-b-underexposed.mp4",
+      "in_s": 0.2,
+      "out_s": 2.8,
+      "min_play_count": 1
+    }
+  ]
+}

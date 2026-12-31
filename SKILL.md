@@ -1,6 +1,6 @@
 ---
 name: 5am
-description: Reference for the `5am` CLI — the command-line client and MCP server (`5am mcp`) for the 5AM Media Hub (`https://5am.app`). Use when the user asks to sign in/out (`5am login`, `5am logout`, `5am whoami`), check or buy AI credits (`5am credits`), check for or install CLI/runtime updates (`5am update`), upload/download/organize media, publish videos or photos to YouTube, Instagram, or the 5AM Reels feed, manage albums, generate AI media (image/video/music/audio/text) or free offline local music (`media generate music --engine local`), build deterministic offline reels from local clips/photos (`media reel --local`), edit videos with VEDL (`media edit`), cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel, transcribe a video or podcast, build a memory collage / photo-montage video (Ken Burns + crossfades), generate and render reusable image-edit recipes (IEDL), AI smart-crop photos, make Motion Studio 2D/3D/WebGL motion graphics films from a brief (`5am motion`), render a podcast WAV into a video, mix voice over music with automatic ducking, create or chat with AI characters, manage webhooks, run multi-character orchestration in the Playground, drive clip-outreach batches and pipelines, or do anything via the `5am` binary. Trigger on phrases like "5am", "5am login", "5am logout", "5am credits", "5am update", "5am mcp", "upload to 5am", "5am album", "5am character", "publish to YouTube with 5am", "publish to Instagram with 5am", "5am reels", "offline reel", "media reel --local", "generate an image with 5am", "generate a video with 5am", "local music with 5am", "vedl", "iedl", "turn this video into shorts", "make tiktoks from", "make reels from", "clip maker", "5am studio", "highlight reel", "transcribe this video", "memory collage", "smart crop", "5am characters chat", "5am characters webhooks", "5am playground", "wrap audio as video", "podcast to mp4", "mix voice over music", "motion graphics", "kinetic typography", "5am motion", "motion studio", "5am pipeline", "5am outreach".
+description: Reference for the `5am` CLI — the command-line client and MCP server (`5am mcp`) for the 5AM Media Hub (`https://5am.app`). Use when the user asks to sign in/out (`5am login`, `5am logout`, `5am whoami`), check or buy AI credits (`5am credits`), check for or install CLI/runtime updates (`5am update`), upload/download/organize media, publish videos or photos to YouTube, Instagram, or the 5AM Reels feed, manage albums, generate AI media (image/video/music/audio/text) or free offline local music (`media generate music --engine local`), build deterministic offline reels from local clips/photos (`media reel --local`), edit videos with VEDL (`media edit`), run agentic multi-clip video & sound editing (`media edit agent`), cut a long video into short clips for Shorts/Reels/TikTok (subtitles + AI titles burned in), build an AI highlight reel, transcribe a video or podcast, build a memory collage / photo-montage video (Ken Burns + crossfades), generate and render reusable image-edit recipes (IEDL), AI smart-crop photos, make Motion Studio 2D/3D/WebGL & 3D Gaussian Splat motion graphics films from a brief (`5am motion`), build grounded multi-chapter explanatory videos (`5am motion explain`), generate offline 3D Gaussian splats from audio/CSV/math (`5am motion splat generate`), render a podcast WAV into a video, mix voice over music with automatic ducking, create or chat with AI characters, manage webhooks, run multi-character orchestration in the Playground, drive clip-outreach batches and pipelines, or do anything via the `5am` binary. Trigger on phrases like "5am", "5am login", "5am logout", "5am credits", "5am update", "5am mcp", "upload to 5am", "5am album", "5am character", "publish to YouTube with 5am", "publish to Instagram with 5am", "5am reels", "offline reel", "media reel --local", "generate an image with 5am", "generate a video with 5am", "local music with 5am", "vedl", "iedl", "media edit agent", "agentic video editor", "turn this video into shorts", "make tiktoks from", "make reels from", "clip maker", "5am studio", "highlight reel", "transcribe this video", "memory collage", "smart crop", "5am characters chat", "5am characters webhooks", "5am playground", "wrap audio as video", "podcast to mp4", "mix voice over music", "motion graphics", "kinetic typography", "5am motion", "motion explain", "motion splat generate", "gaussian splat", "motion studio", "5am pipeline", "5am outreach".
 when_to_use: User mentions the `5am` CLI, `5am mcp`, 5AM Media Hub, `5am.app`, or wants to perform any media, music-generation, video-editing, motion-graphics, image-editing, publishing, credits, or AI-character workflow from the terminal. Also invoke when the user pastes a `5am ...` command, asks how to update/login/logout/check credits, or asks to script against 5AM.
 ---
 
@@ -15,19 +15,20 @@ The `5am` binary is a Go CLI (and MCP server via `5am mcp`) for the 5AM Media Hu
 | **Setup, login, logout & updates** | `5am login`, `5am logout`, `5am whoami`, `5am account`, `5am doctor`, `5am update` | Free | [Setup, login & logout](#setup-login--logout), [Checking for updates](#checking-for-updates-cli--runtime) |
 | **AI credits & BYOK keys** | `5am credits`, `5am credits history`, `5am credits buy`, `5am keys list\|set\|delete` | Login required | [Credits & costs](#credits--costs-quick-guide), [API keys](#api-keys-third-party-providers) |
 | **Media library, albums & social publishing** | `5am media list\|semantic-search\|upload\|download\|update\|delete`, `5am media publish --youtube\|--instagram`, `5am albums ...`, `5am reels ...` | Login required; uploads, YouTube/Instagram/Reels publishing = **0 AI credits** | [Albums](#albums), [Media](#media), [Reels](#reels-on-the-public-feed-5am-reels-from-cli-v18100-library-videos--titles-from-v18101) |
-| **Video editing (VEDL) & offline local reels** | `5am media edit check\|inspect\|stills\|sheet\|render\|finalize\|measure\|tighten\|export\|export-fcpxml`, `5am media reel --local`, `5am media clips`, `5am media highlight`, `5am media transcribe` | **Works offline / signed out** for local reels, checks, stills, sheets & free watermarked drafts (`"Powered by 5AM"`); paid unmarked export = **50 AI credits** | [Video editing & VEDL](#ai-highlight-reels--the-video-edit-dsl--media-edit--media-transcribe--media-highlight), https://5am.app/cli/docs/vedl |
-| **Motion Studio films (2D / 3D / WebGL)** | `5am motion generate\|revise\|narrate\|podcast\|lint\|inspect\|stills\|sheet\|preview\|render\|finalize\|doctor` | **Works offline / signed out** for `lint`, `inspect`, `stills`, `sheet`, `render --draft`; paid export = **20 AI credits** (100 for podcast clip); includes the `"Made with 5AM.app"` mark | [Motion Studio](#motion-studio-films--5am-motion), https://5am.app/cli/docs/motion |
+| **Video editing (VEDL) & offline local reels** | `5am media edit agent\|auto-lut\|check\|inspect\|stills\|sheet\|render\|finalize\|measure\|tighten\|export\|export-fcpxml`, `5am media reel --local`, `5am media clips`, `5am media highlight`, `5am media transcribe` | **Works offline / signed out** for local reels, checks, stills, sheets & free watermarked drafts (`"Powered by 5AM"`); paid unmarked export = **50 AI credits** | [Video editing & VEDL](#ai-highlight-reels--the-video-edit-dsl--media-edit--media-transcribe--media-highlight), https://5am.app/cli/docs/vedl |
+| **Motion Studio films (2D / 3D / WebGL)** | `5am motion generate\|revise\|narrate\|podcast\|explain\|splat generate\|lint\|inspect\|stills\|sheet\|preview\|render\|finalize\|doctor` | **Works offline / signed out** for `splat generate`, `lint`, `inspect`, `stills`, `sheet`, `render --draft`; paid export = **20 AI credits** (100 for podcast clip; `explain` = 20 cr single-film or N×20 + 50 VEDL master); includes the `"Made with 5AM.app"` mark | [Motion Studio](#motion-studio-films--5am-motion), https://5am.app/cli/docs/motion |
 | **Image editing (IEDL)** | `5am media image-edit validate\|inspect\|render\|batch\|generate` | Local recipes free & offline; AI generation/selection uses Gemini access | [Image editing](#image-editing-through-the-cli), https://5am.app/cli/docs/iedl |
 | **AI media generation & local ffmpeg tools** | `5am media generate image\|video\|music\|audio\|text`, `5am media convert\|resize\|smartcrop\|concat\|mix\|visualize\|collage` | Local tools & `media generate music --engine local` are **free & offline**; Gemini models use AI credits or BYOK key | [Media generation](#media-generation-text--media), https://5am.app/cli/docs/music, https://5am.app/cli/docs/ai-video-clip |
 | **AI Characters, Playground & Server Agents** | `5am characters`, `5am characters chat`, `5am characters webhooks`, `5am skills`, `5am playground`, `5am data`, `5am agent` | Login required | [AI Characters](#ai-characters), https://5am.app/cli/docs/ai-character |
 | **Clip outreach & pipeline** | `5am outreach ...`, `5am pipeline ...`, `5am media public-link ...` | Login required; 20 AI credits per rendered outreach clip | [Pipeline](#pipeline-5am-pipeline), [Clip outreach](#clip-outreach-5am-outreach), https://5am.app/cli/docs/outreach |
-| **MCP server for AI agents** | `5am mcp` (`--tools all\|local\|podcast\|edit,media,...`) | Six toolsets (`--tools local` serves 30 offline tools signed out) | https://5am.app/cli/docs/mcp |
+| **MCP server for AI agents** | `5am mcp` (`--tools all\|local\|podcast\|edit,media,...`) | Six toolsets (`--tools local` serves 31 offline tools signed out; 99 total) | https://5am.app/cli/docs/mcp |
 
 ## Public docs, changelists & feedback
 
 - **Public documentation (live guides — fetch or link these for full syntax, flags, and examples):**
   - Main CLI guide: https://5am.app/cli/docs
   - Motion Studio films (`5am motion`): https://5am.app/cli/docs/motion
+  - 3D, Three.js & Gaussian Splatting (`5am motion` & Motion Studio): https://5am.app/cli/docs/motion-3d
   - Video Edit DSL (`5am media edit` / VEDL): https://5am.app/cli/docs/vedl
   - Image Edit DSL (`5am media image-edit` / IEDL): https://5am.app/cli/docs/iedl
   - AI video clips, podcasts, collages & offline local reels: https://5am.app/cli/docs/ai-video-clip
@@ -45,7 +46,7 @@ The `5am` binary is a Go CLI (and MCP server via `5am mcp`) for the 5AM Media Hu
 - **stdout = JSON, stderr = progress/footers.** Always pipe stdout to `jq` when consuming output. Never grep stderr for results.
 - **Exit codes are meaningful** — branch on them: `0` ok, `1` generic, `2` auth (401/403/missing token), `3` validation (4xx, and a command line the CLI refuses: an unknown command, subcommand or flag, a bad flag value, a missing argument or required flag, an input path that does not exist), `4` network/timeout, `5` server (5xx), `6` CLI version below the supported floor (run `5am update`).
 - **Errors are JSON on stderr**: `{"error", "category", "hint"}`. Category `not_found` (exit `3`) is a 404: the id does not exist or this account cannot see it. Category `credits` means AI credits stopped the command (exit `3` when they ran out, `5` when credits are paused platform-wide); its `credits` object says `reason` (`exhausted` | `paused`), `needed` / `available` (credits, when known) and `export: true` for an export, which a Gemini key does not pay for. Tell the user; never retry it in a loop. Category `network` with an error that starts "the network proxy at … refused to connect to 5am.app" (exit `4`) means this computer's own proxy (`HTTPS_PROXY`, an agent sandbox's egress) blocked the request before it left: 5AM never saw it, so neither your token nor the account is the problem. Tell the user the computer's network has to allow 5am.app; it is not an auth failure, and `5am login` will not fix it.
-- **Offline / signed-out vs signed-in commands.** Many local workflows need **no login and 0 credits**: `media edit` (check, inspect, stills, sheet, measure, free watermarked `--draft` renders), `media reel --local`, `media generate music --engine local`, `motion lint|inspect|stills|sheet|render --draft`, local `media image-edit` recipes, `media convert|resize|concat|mix|visualize|collage`, and `5am mcp --tools local`. Everything touching the 5AM library, albums, publishing, AI credits, characters, or paid exports requires auth: if `5am whoami` fails with exit `2`, run `5am login` (or set `FIVEAM_TOKEN`) first.
+- **Offline / signed-out vs signed-in commands.** Many local workflows need **no login and 0 credits**: `media edit` (auto-lut, check, inspect, stills, sheet, measure, free watermarked `--draft` renders), `media reel --local`, `media generate music --engine local`, `motion lint|inspect|stills|sheet|render --draft`, local `media image-edit` recipes, `media convert|resize|concat|mix|visualize|collage`, and `5am mcp --tools local`. Everything touching the 5AM library, albums, publishing, AI credits, characters, or paid exports requires auth: if `5am whoami` fails with exit `2`, run `5am login` (or set `FIVEAM_TOKEN`) first.
 - **Pass `--yes` for destructive ops in scripts.** Without it, `delete` commands prompt.
 - **Use `--pretty` only for human display.** Never parse `--pretty` output.
 - **Use `--json` on `chat` to get structured tool-call / media-URL data.** Default chat mode prints text to stdout and footers to stderr.
@@ -154,11 +155,11 @@ Check balances, inspect spend, or create a user-approved payment link before run
 5am keys list                                       # shows gemini_access.mode (byok | credits | none) + ai_credits
 ```
 
-- **Always free (0 AI credits):** `login`, `logout`, `whoami`, `account`, `doctor`, `update`, `credits`, album and media listing, upload, download and metadata updates without AI options, `media publish` (YouTube/Instagram), `reels create|publish|unpublish`, `media convert|resize|concat|mix|visualize|collage` with local inputs and no AI options, `media generate music --engine local`, `media reel --local`, `media edit check|inspect|stills|sheet|measure` (without `--qa`), and `motion lint|inspect|stills|sheet|preview` (without `--qa`). A draft waives the export fee. `media clips --draft` and `media highlight --draft` can still spend credits on transcription and selection.
-- **Gemini model calls (AI credits OR your own Gemini API key):** `media generate`, `media transcribe`, `media clips`, `media highlight`, `media smartcrop`, `media semantic-search`, `ai ask`, `motion generate|revise|narrate|podcast`, and `--qa` visual checks (~`0.08–0.17` credits / under 1 credit). No Gemini key is needed while the account has AI credits; with a saved BYOK Gemini key (`GEMINI_API_KEY` or `5am keys set gemini`), Gemini calls spend `0` 5AM credits.
+- **Always free (0 AI credits):** `login`, `logout`, `whoami`, `account`, `doctor`, `update`, `credits`, album and media listing, upload, download and metadata updates without AI options, `media publish` (YouTube/Instagram), `reels create|publish|unpublish`, `media convert|resize|concat|mix|visualize|collage` with local inputs and no AI options, `media capture-url`, `media mockup`, `media screen-replace`, `media generate music --engine local`, `media reel --local`, `media edit check|inspect|stills|sheet|measure` (without `--qa`), `motion splat generate`, and `motion lint|inspect|stills|sheet|preview` (without `--qa`). A draft waives the export fee. `media clips --draft`, `media highlight --draft`, `media edit agent --draft`, and `motion explain --draft` can still spend credits on Gemini/Lyria calls.
+- **Gemini model calls (AI credits OR your own Gemini API key):** `media generate`, `media transcribe`, `media clips`, `media highlight`, `media edit agent`, `media smartcrop`, `media semantic-search`, `ai ask`, `motion generate|revise|narrate|podcast|explain`, and `--qa` visual checks (~`0.08–0.17` credits / under 1 credit). No Gemini key is needed while the account has AI credits; with a saved BYOK Gemini key (`GEMINI_API_KEY` or `5am keys set gemini`), Gemini calls spend `0` 5AM credits.
 - **Flat-fee exports (AI credits on every account, even with a BYOK Gemini key):**
-  - **VEDL / Clip Maker unmarked export** (`media edit render`, `media highlight`, `media clips`, `media edit export-fcpxml`): **50 AI credits per newly exported clip**. For example, five new clips cost 250 credits plus any model calls.
-  - **Motion export** (`motion render`): **20 AI credits** (**100** for a `motion podcast` clip; keeps the `"Made with 5AM.app"` mark on all CLI exports by design).
+  - **VEDL / Clip Maker unmarked export** (`media edit render`, `media edit agent`, `media highlight`, `media clips`, `media edit export-fcpxml`): **50 AI credits per newly exported clip** (plus **20 AI credits** per uncached `.motion.json` composition referenced by `motion` / `insert` from CLI v1.9.0; 0 extra when cached). For example, five new clips cost 250 credits plus any model calls.
+  - **Motion export** (`motion render`, `motion explain`): **20 AI credits** (**100** for a `motion podcast` clip; `motion explain` costs 20 cr single-film or `N × 20 + 50` for multi-chapter/captioned VEDL masters; keeps the `"Made with 5AM.app"` mark on all CLI exports by design).
   - **Agent best practice:** Iterate with free `--draft` / `stills` / `sheet`, run `--dry-run` to inspect price and balance, ask the user before exporting or buying credits, and if an export's payment is refused after rendering, recover it with `5am media edit finalize <id>` or `5am motion finalize <requestId>` (never render again).
 
 ## Account
@@ -539,16 +540,17 @@ From CLI v1.8.109, all three commands run locally for **0 AI credits**. Capture 
 ```
 
 - **Capture** requires Node.js 22+ and Chrome or Chromium (`--browser` or `CHROME_PATH`). Choose `--viewport desktop|mobile|WxH`, `--wait-ms 0..5000`, `--selector`, `--full-page`, `--dark` or `--hide-selectors`. Inspect the PNG for sign-in, consent or CAPTCHA screens.
-  - From CLI v1.8.110, if the initial DNS check finds a private address, the error names its range without listing the individual DNS answers. Managed workflows and MCP accept only public HTTPS targets on port 443.
+  - From CLI v1.8.110, if the initial DNS check finds a private address, the error names its range without listing the individual DNS answers. Managed workflows accept only public HTTPS targets on port 443.
   - On the local CLI, reserve `--allow-localhost` for trusted development servers because loopback captures bypass the proxy.
-  - From CLI v1.8.110, use `--allow-private-network` only on the local CLI for trusted pages behind a VPN or fake-IP DNS proxy. **Never retry automatically with this flag.** The page, embedded resources and third-party scripts can reach `10/8`, `172.16/12`, `192.168/16`, `100.64/10`, `198.18/15` and `fc00::/7`. HTTPS on port 443 is still required. Loopback, link-local and known metadata addresses stay blocked. Never combine this flag with `--allow-localhost`.
+  - From CLI v1.8.110, use `--allow-private-network` for trusted pages behind a VPN or fake-IP DNS proxy. **Never retry automatically with this flag.** The page, embedded resources and third-party scripts can reach `10/8`, `172.16/12`, `192.168/16`, `100.64/10`, `198.18/15` and `fc00::/7`. HTTPS on port 443 is still required. Loopback, link-local and known metadata addresses stay blocked. Never combine this flag with `--allow-localhost`.
+  - From CLI v1.9.0, a refusal for `198.18.0.0/15` mentions fake-IP DNS as a possible cause. Verify the destination and trust in all subresources. Ask the user before retrying. Over MCP, only the user starting `5am mcp --allow-private-network` can enable this for every capture in the session.
 - **Mockup** requires Node.js 22+ and Skia (`5am update --runtime-only`). Use `--frame browser|iphone|split-iphone|thumbnail|endcard` with `--aspect 16:9|9:16|1:1`. Thumbnails are 1280×720. Omit the screenshot for an endcard. From CLI v1.8.110, thumbnails fit the whole screenshot beside up to three headline lines. For a text-only thumbnail, omit the screenshot and supply `--headline` (up to four lines). Both layouts cap subtitles at two lines. Branding options include `--url-bar`, `--clock`, `--headline`, `--sub`, `--cta`, `--brand-name`, `--logo`, `--bg`, `--accent`, `--accent2`, `--paper` and `--font`.
-- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`. From CLI v1.8.110, tracking uses the device rim in a reference frame and can probe later frames. When the lid opens or tracking starts late, `--fade-in auto` waits for three stable tracked frames. If there are none, the original screen stays visible. From CLI v1.8.111, `--fade-in SEC` waits too: `0` then shows the screen at once, without a fade. From CLI v1.8.111, a phone with a lit screen is followed by its bezel's inner edge, `--corners` a little off are pulled onto it, and its own notch stays visible: film the phone with its screen on and bright. `--fit cover` crops to fill the screen by default and `--fit contain` shows the whole image with black bars.
+- **Screen replacement** requires FFmpeg and Python 3.10+ with `opencv-python-headless`, `numpy` and `Pillow`. Supply a local clip (up to 4K and 900 frames) and a photo, screenshot or recording for `--screen`. Use `--device auto|laptop|phone`, `--chrome auto|macos|iphone|none` (`none` for a photo), `--corners auto|x1,y1,...,x4,y4` (normalized), `--url-bar`, `--clock`, `--hand-mask auto|skin|none`, `--lighting auto|warm|neutral|none`, `--grain`, `--fade-in auto|SEC` and `--qa-sheet`. Inspect the contact sheet for alignment, especially when `tracking.frames_tracked` is below `tracking.frames_total`. From CLI v1.8.110, tracking uses the device rim in a reference frame and can probe later frames. When the lid opens or tracking starts late, `--fade-in auto` waits for three stable tracked frames. If there are none, the original screen stays visible. From CLI v1.8.111, `--fade-in SEC` waits too: `0` then shows the screen at once, without a fade. From CLI v1.8.111, a phone with a lit screen is followed by its bezel's inner edge, `--corners` a little off are pulled onto it, and its own notch stays visible: film the phone with its screen on and bright. From CLI v1.9.0, each side of `--corners` is corrected on its own, a thin dark app header or footer and the bright display around a narrow notch are replaced too, a dim photo at the top of the old screen or a bright window behind the phone no longer shifts or squares off the new one, and a warm photo beside a finger is replaced with the rest, while the finger stays whole where a shadow falls across it. Check the QA sheet when two fingers touch under a tinted shadow (part of one can be covered), when an app bar is as black as the bezel, the bezels are of unequal width, or the background is as dark as the bezel, and give exact corners there: place the corners on the edge of the display, not of the phone. `--fit cover` crops to fill the screen by default and `--fit contain` shows the whole image with black bars.
 - **MCP** exposes `media_capture_url`, `media_mockup` and `media_screen_replace` with `--tools media` or `--tools all`. The `local` preset omits them. From CLI v1.8.110, use `options.fit` for the screen fit. For a text-only thumbnail, set `frame` to `thumbnail`, pass `options.headline` and omit `screenshot`. See [tool arguments](https://5am.app/cli/docs/mcp#local-product-demos).
 
 ## Media generation (text → media)
 
-Requires API keys configured via `5am keys set` (see API Keys). All generators write the resulting file locally **and** return a JSON manifest on stdout (`media generate text` is the exception — it prints the text itself).
+Gemini models run on 5AM AI credits or your own saved API key (`5am keys set`, see API Keys); `media generate music --engine local` (`--local`) runs completely free and offline with no login or API key. All generators write the resulting file locally **and** return a JSON manifest on stdout (`media generate text` is the exception — it prints the text itself).
 
 **Take the next step's input path from the manifest's `output`, never from the string you passed to `--output`.** `media generate image` keeps a `.png`, `.jpg`/`.jpeg` or `.webp` `--output` and converts the provider's bytes to that format when they differ (Gemini answers JPEG; the JSON then carries `converted_from`), but any other extension, or none, takes the bytes' own, so `--output cover` writes `cover.jpg` (or `cover_1.jpg` beside an existing `cover.jpg`, never over it). The stderr line says which happened, and `output` is always the path that exists:
 
@@ -563,7 +565,7 @@ Reusing `owl.png` on the second line is the bug this note exists to prevent: it 
 5am media generate image --prompt "a cybernetic owl" --provider gemini --output owl.png
 5am media generate video --prompt "a flowing river in autumn" --output river.mp4
 5am media generate music --prompt "lo-fi hip hop for studying" -o chill.mp3
-# From CLI v1.8.105: --engine auto (default: Lyria signed in, free local studio signed out), local, or lyria.
+# From CLI v1.8.105: --engine auto (default: Lyria signed in, free local studio signed out), local (shorthand: --local), or lyria.
 # From CLI v1.8.106, local music reports pre-encode peak, rms_db and lufs.
 # Local styles (also exposed as enums on MCP media_generate_music; jazz/rock/pop/hiphop/dance from CLI v1.8.107):
 #   Electronic & Band Studio (-14 LUFS): melodic-house, progressive-house, tech-house, classic-house, jazz, rock, pop, hiphop, dance
@@ -845,10 +847,15 @@ Transcription + edit generation use Gemini access (AI credits or your own Gemini
 
 5am media transcribe talk.mp4                                     # → talk.transcript.json (or --format srt|vtt)
 5am media edit generate --transcript talk.transcript.json --source talk.mp4 -o talk.vedl
+# From CLI v1.9.0: multi-clip agentic video & sound editor over a folder of clips/photos
+5am media edit agent ./footage --prompt "30s launch teaser with strong hook" --duration 30 --aspect 9:16 --draft -o teaser.mp4
+5am media edit agent ./footage --prompt "Product story" --sounds-prompt "subtle whooshes and upbeat electronic track" --duration 25 --draft -o story.mp4
+5am media edit agent ./footage --prompt "Family mini-film with J-cuts" --subtitle-language en --semantic-qa auto --strict-qa --duration 35 --draft -o story-en.mp4
+5am media edit agent --vedl teaser.vedl --prompt "Tighten to 20s and warm up the grade" --duration 20 --draft -o teaser-v2.mp4
 5am media edit render talk.vedl -o cut.mp4 [--aspect 9:16] [--fit contain|cover|blur] [--transcript talk.transcript.json] [--upload-album <id|name>]
 5am media edit render talk.vedl -o draft.mp4 --draft              # free, with the "Powered by 5AM" mark
 5am media edit render talk.vedl -o cut.mp4 --dry-run              # the export's price and whether it can be paid; renders nothing
-5am media edit finalize [id]                                      # pay for and deliver an export whose fee was refused
+5am media edit finalize [id] [-o path]                            # pay for and deliver an export whose fee was refused
 5am media edit export talk.vedl --new-album "Edit sources"        # → web video-editor project (login required)
 5am media edit export-fcpxml clip-01.vedl -o clip-01.fcpxml [--include-media media] [--dry-run]
                                                                   # → Final Cut Pro project (FCPXML 1.10, Resolve opens it) + .srt; the clip fee
@@ -881,15 +888,15 @@ edit's) and `edit_tighten` (the quiet pauses and fillers out of the cut lines,
 returning the changed lines). Every tool takes the script inline (`vedl`, with `base_dir` for its
 media) or as a path. The
 resources `vedl://guide` (a primer) and `vedl://ops/{name}` teach the language.
-`edit_generate` and `media_highlight` start an edit from a recording. The same
+`edit_generate`, `edit_agent` (from CLI v1.9.0: end-to-end multi-clip agentic video and sound editing over a folder of clips/photos), and `media_highlight` start an edit from recordings. The same
 server also serves the media commands (`media_list`, `media_upload`,
 `media_transcribe`, ...), IEDL image recipes (`image_edit_*`, recipes inline as
 `recipe_text`; `iedl://guide`), motion films (`motion_*`; `motion://guide`),
 albums (`albums_*`) and clip outreach with the pipeline's review queue and clip
 pages (`outreach_*`, `pipeline_*`, `media_public_link_*`; `outreach://guide`),
 each running the matching `5am` command; `--tools edit,image` serves fewer, and
-the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft; includes `media_reel` from CLI v1.8.107) and `--tools podcast`
-(an episode to clips) serve 30 and 27 tools instead of the full list; from CLI v1.8.95 an
+the presets `--tools local` (what runs signed out: free drafts; signed in, edit_render and motion_render export unless draft: true / options.draft; includes `media_reel` from CLI v1.8.107 and `motion_splat_generate` from CLI v1.9.0) and `--tools podcast`
+(an episode to clips) serve 31 and 27 tools instead of the full list (99 tools across all six toolsets); from CLI v1.8.95 an
 empty `--tools` serves `local`. The Claude Desktop bundle (from CLI v1.8.95)
 starts on `local` too: its "Toolsets or preset" setting takes `all` for the
 library and AI tools, and its optional token setting is a personal access token
@@ -939,6 +946,21 @@ Key facts for agents:
   with `caption "text" at T for D` lines to burn styled captions without a
   transcript file (`check`, `inspect`, and `measure` do not warn about a
   missing transcript when `caption` lines are present, from CLI v1.8.105).
+  From CLI v1.9.0 a line takes its own place: `pos=bottom|center|top`, or
+  `y=0.05..0.95` (its middle, as a share of the height), not both. Lines on
+  screen together need different places: `check`, `inspect`, `stills`, `sheet`
+  and `render` warn once per pair even for a single shared frame (exit code unchanged).
+  From CLI v1.9.0, a wrapped caption near the frame edge may move inward.
+  Check a still and adjust the time or position of a crowded lower third.
+  `edit_inspect` includes the requested `y` in compact results. `edit_validate`
+  reports a missing or malformed explicit transcript unless `media: false`.
+  Web export maps each `y=` to its nearest position. Simultaneous cues at
+  that position get separate items and can still overlap.
+- **Caption background and outline** (from CLI v1.9.0), on `captions`:
+  `background=auto|none|box|pill`, `background_color=`,
+  `background_opacity=0..1`, `outline=0..12` (px on a 1080p short edge),
+  `outline_color=`. A pill needs a measurable font: Arabic script and unknown
+  fonts draw a box, with a warning.
 - **`text font=`** (from CLI v1.8.105) sets the title font family per overlay,
   inheriting `brand font=`, then `captions font=`, then an explicit `--font`
   file (from CLI v1.8.106), before falling back to the system default.
@@ -970,7 +992,32 @@ Key facts for agents:
   `normalize` or the music style, black frames no fade, fade-to-black join, or
   (from CLI v1.8.111) `card` window explains, frozen video and dead air (warnings
   at a cut), the music bed between lines, and every title, caption and card
-  against the title-safe margin. Each finding has a stable `code`; `--strict`
+  against the title-safe margin. From CLI v1.9.0, Motion dry runs use the
+  export's selected FFmpeg binary. An insert ending past the native duration
+  requests the full interval before frame rounding. Unavailable caption
+  references produce `captions_unverified`. `measure` resolves cached
+  `.motion.json` segments and overlays read-only via verified v1 `.receipt.json`
+  receipts (`deep_hash`, `output_size`, full streaming `output_sha256`, valid
+  video/alpha streams, and presented picture duration — the cache key includes
+  the exact requested duration; encoded video may fall short by up to 0.10 s for
+  frame rounding, and longer video is trimmed to the requested length; `from=`
+  offsets on `.motion.json` inserts are preserved with `from+for` coverage;
+  pre-v1.9.0 receiptless cache files regenerate once on a later render while
+  `measure` stays read-only) without
+  billing or Chrome (`motion_unresolved`: `warn` by default, `error` under
+  `--strict`, both setting `ok: false`, keeping unresolved inputs out of preview
+  graphs) and adds error-severity verification checks: grade-matched
+  `framing_mismatch` (verifies interior-frame geometry parity against preview on
+  animated `zoom`/`zoom_end`/`focus_end` moves while preserving resolved
+  `pip`/`overlay` inserts and ASS cards/titles), `captions_missing` (verifies
+  incremental burned-in transcript subtitle pixels across up to 8 evenly spaced
+  spoken cues down to `max(1/fps, 0.08 s)` against a layer-preserving sibling
+  reference when transcript captions are enabled and `libass` is present), and
+  `captions_unverified` (emitted independently alongside `caption_verification`
+  counts whenever `unavailable > 0` or a non-empty transcript yields no
+  sampleable cues, including mixed failures and `--no-layers --strict`). Each
+  finding has a stable `code`;
+  `--strict`
   exits 1 when any is a warning or an error, also when libass or the embedded
   fonts are missing or a `frame=face` was never resolved. Through CLI v1.8.8 the
   `outside_title_safe`/`in_ui_zone` box was the union of every layer on screen
@@ -1032,11 +1079,193 @@ Key facts for agents:
   transparent file (ProRes 4444 `.mov` from `motion render --alpha`, or a PNG
   with alpha): fitted inside the frame, never cropped, the picture showing
   through where it is clear; a file without alpha covers it (a warning).
+- From CLI v1.9.0, `5am media edit agent` keeps MP4 analysis copies (including audio when present), JPEG contact sheets and JSON clip descriptions in `~/.5am/cache/edit-analysis/`. It can reuse them across workspaces when the full file contents match. Treat this folder as private media. After edits finish, you can remove it to clear these copies. Each project still has its own workspace, and transcripts have a separate cache. Use `--force-transcribe` to refresh transcripts, analysis and any needed video proxies. It can still reuse contact sheets and saves fresh results to disk.
+- From CLI v1.9.0, ask for an `xfade`, crossfade or dissolve explicitly to use one between shots from the same camera. For J-cuts and L-cuts, the `semantic_qa.checks` entries `audio_lead_s` and `audio_trail_s` report the compiled overlap in seconds under `metric` and whether the rendered window contains audible sound under `passed`.
+- From CLI v1.9.0, `5am media edit generate` can set `gamma` (0.1 to 3) and `warmth` (−1 to 1). In generated grade operations, a later setting replaces the earlier value for that field. Use `gamma=1` or `warmth=0` to reset it.
+- **Agentic multi-clip editor (`media edit agent`, from CLI v1.9.0):**
+  Pass a folder or list of local videos/photos with `--prompt "<goal>"`,
+  optional `--duration <sec>`, optional `--contract <file.json>`, and optional
+  `--sounds-prompt "<audio goal>"` to produce a complete, editable `.vedl` cut,
+  `<out>.captions.json`, and `<out>.agent/` sidecar files (`contract.json` once
+  an eligible winner commits, `catalog.json`, immutable `plan-round-0.json`,
+  `plan.json`, `report.json`, generated SFX/music, QA sheets, `semantic-qa.json`),
+  returning JSON report fields including deterministic `summary`, separate
+  `model_summary`, `timeline_summary`, `contract_path`, and `contract_report`. Uses
+  `gemini-helium` (default) with native `auto`
+  video processing (`--video-mode auto|agentic|static`), reuses Clip Maker's
+  cached word-timed STT (`~/.5am/transcripts/`), and uses `gemini-decision-2`
+  for intent classification, large-folder contact-sheet triage (`--max-deep-videos 8`),
+  moment reranking, native-audio SFX QA with immediate local fallback,
+  and a Visual QA self-repair pass (`--max-repair-rounds 1`, keeping the highest-scoring
+  cut and reporting `review_required`/`review_reasons`; pass `--strict-qa` to stop
+  before rendering when QA fails, and before `--upload-album`/`--export-project` when
+  the finished file does not measure clean or cannot be measured). Enforces an
+  `EditorialContract` (`<work-dir>/contract.json`, or read-only input `--contract <file.json>`
+  / MCP `options.contract`: same-file `<work-dir>/contract.json` reuse is preserved untouched,
+  while aliasing other managed workspace/output/caption/translated-caption files fails in preflight
+  in both execution and `--dry-run`; regular JSON <= `1 MiB`, `<= 256` entries per beats/
+  protected_audio/facts/aliases list, `<= 32` highlights per beat, `<= 96` distinct protected
+  plays, no null entries or mixed shorthand+`highlights[]`, beats default to `required: true` with
+  explicit optional `beat_id`s enforced when supplied and required beats matched first, and
+  validated `required_facts` — requiring an explicit numeric `value`, scoped per owning segment/overlay
+  (ranking exact overlay start/duration placements ahead of nearby matches and reporting `ambiguous_overlay`
+  on ties) and clip `media_id` for numeric (including `min`/`mins`/`minutes` and hours), directional, and
+  order-independent `cut_time` checks, and enforced
+  on visible MotionDoc layers (incl. empty-scene title cards and time-varying oscillator/keyframe visibility)
+  alongside per-candidate size+SHA-256-verified splat manifests with contract-tolerance conflict reporting
+  when paired with a structural/audio/duration rule) resolved against discovered footage before Gemini calls (including
+  `--dry-run`, which reports effective `target_duration_s`, rebinding across catalog reorders via
+  `source_path`), validating at pre-synthesis, post-compile, and post-sound gates (real placed
+  J/L-cut overlaps allowed under `no_extra_audio_tracks`, distinct locked dialogue occurrences
+  matched 1-to-1, source-pinned & one-sided waveform highlights anchored to the actual candidate
+  slice with preserved clock hints, optional label matching, `out_s <= in_s` rejected for explicit
+  ends and `0.40s` minimum parity, renderer-matched active `webgl`/group/overlay `splat`/`gsplat`
+  refs + `.spz` size/`output_sha256`/independent manifest source verified across multi-splat scenes,
+  visible picture floor `min(0.10s, 5% of beat)` against full-frame cutaways unless
+  `allow_full_cover: true`, explicit contract failures rejected before delivery even without
+  `--strict-qa` with diagnostic `contract-report.json`), committing `.vedl`/captions/`plan.json`/
+  `contract.json` transactionally only when Layer A passes or on valid `--plan-only` (writing
+  failed Layer A drafts to disjoint `review-candidate*` paths, surfacing write errors and report
+  warnings, and persisting fingerprints via unique temp files so prior published files and `.tmp`
+  siblings stay byte-identical), and routing visual-only defects (including `motion_verified`) to
+  structurally immutable visual patches that preserve finalized sound (including empty sanitized
+  sound) with zero extra sound calls and reject zero-net-change patches. Links in a scanned
+  folder that point outside it are skipped.
+  From CLI v1.9.0, omit focus coordinates for automatic framing across the entire
+  animated zoom path (spanning full cross-aspect geometric crop bounds, optimizing
+  against midpoint reciprocal-zoom bow and constraining automatic zoom span when
+  both endpoints can clear or preserving subject headroom and tight-endpoint
+  clearance with a warning when a wide endpoint such as `1.0x` cannot hide
+  overhead clutter; pass `focus_x=0, focus_y=0` in visual repair patches to clear
+  an existing explicit focus). Reserve explicit coordinates for intentional
+  framing and pans.
+  Older catalogs can recover missing crop measurements from validated sheets
+  (confined inside a non-symlink `<work-dir>/sheets` `os.Root` with FD-anchored
+  `Rename` and full-decode JPEG validation).
+  From CLI v1.9.0, name the reference video in the edit brief when matching
+  cameras, or request that deliberate lighting changes be preserved. On a
+  return cut, consistent subject and frame measurements can identify the
+  reference automatically. Check warnings for limited exposure matches.
+  Bright subject highlights constrain gamma during corrective pull-downs.
+  Primary saturation adjustments keep neutral grays centered.
+  Clip and global grades are normalized first against surviving compiled segments
+  (discarded clips and dropped Motion segments never distort timeline grades or
+  interrupt adjacent cut hints) and share limited-range
+  highlight headroom across `exposure`, `brightness`, `contrast`, and `gamma`.
+  Plans animated `clip` `zoom`/`zoom_end` punch-ins
+  (lossless cover-crop zoom headroom checked on the limiting axis), zoom- and cover-geometry-aware
+  headroom/ceiling-clearing focus seeding (`zoom`/`zoom_end > 1.005` or cross-aspect fill,
+  optimizing across the full animated zoom path), `focus_end` pans, subject-ROI shot-matched `grade`/`gain`
+  with combined per-clip + global highlight-headroom guardrails (`exposure`, `contrast`,
+  `brightness`, `gamma`, effective post-guardrail limited-range residual repair hints, and root-confined
+  non-symlink full-decode JPEG triage sheet caching), half-open `[start, end)` `text` timing
+  so consecutive titles hand off cleanly without boundary-frame overlap, pre-encode VEDL typography safe-area checks
+  (`text_caption_collision`, `text_margin_clip` [escalating to `error` only when >96%-width overflow remains after VEDL `fitText` render shrink while keeping authored-floor shrink advisories as warnings],
+  `watermark_collision`, `text_overlap` using VEDL
+  scaled/wrapped/conservative wide-glyph fit, `DefaultCardPosFor` omitted card positions, actual
+  caption cues + `CaptionsOp.Size`, 1 ms overlap checks, horizontal extents, and
+  `LowerThirdPlacement` clearance; auto-fixed moves warn while unresolved errors trigger
+  Stage 6/7 repair feedback, block typography regressions in Stage 6/7, and gate
+  `review_required`/`--strict-qa`), and
+  J/L-cut `audio_lead`/`audio_trail` (with J/L-cut-synced captions); when the
+  prompt asks for diagrams, explainers, or 3D audio/data Gaussian splats
+  (`--motion auto|on|off`, `--browser`), synthesizes procedural `.spz` splats
+  (`splatgen`) and editable `.motion.json` scenes, emitting declarative VEDL
+  `motion` / `insert ... mode=overlay` lines cached by deep content hash; pass
+  `--subtitle-language <lang>` (and optional `--bilingual-captions`) to translate
+  burned captions while preserving exact speech timing. Sound design uses a 3-tier
+  engine (Tier 1 speech-free source-footage slices -> Tier 2 pure-Go deterministic
+  DSP transitions/impacts/UI/room-tone -> Tier 3 Lyria SFX with Decisions v2 QA
+  and automatic Tier 2 DSP fallback, plus unified muted-clip/speech protection
+  across every ambience track; `--sfx-density auto|off|subtle|balanced|rich`)
+  plus free local Music Studio background music by default (`--music-engine
+  local|auto|lyria`, `--music auto|none|<file>`, `--music-style`, `--synth`).
+  From CLI v1.9.0, both `media edit agent` and `motion explain` use local DSP
+  for simple cues even when the model suggests Lyria. Complex cues get one
+  metered take. Failed QA substitutes a quiet local accent or room tone.
+  `--no-sfx-retry` remains compatible on the editor. Opt into `--sfx-diagnostics`
+  to retain rejected WAV and QA files in the work directory. Keep those private.
+  Translations use nearby original dialogue to resolve pronouns across cuts.
+  Widescreen waveform lessons reserve separate title and label bands.
+  Also supports `--fit blur|cover|contain`, `--model`, `--captions
+  auto|clean|bold|minimal|karaoke|pop|none`, `--cards auto|on|off`, `--language`,
+  `--force-transcribe`, `--no-transcribe`, `-r`/`--recursive`, `--include`,
+  `--exclude`, `--max-clips`, `--work-dir`, `--yes`, `--upload-album`,
+  `--new-upload-album`, `--export-project`, `--font`, `--ffmpeg`, `--node`,
+  `--runtime`; passing `-o foo.vedl` automatically implies `--plan-only`. Before
+  charging any export fee, stages a free draft MP4 for two-layer post-render
+  Semantic QA (`--semantic-qa auto|on|off`: Layer A deterministic checks for
+  camera motion vs static framing, `motion_rendered`/`motion_overlay_rendered`,
+  `motion_doc_semantics` [raw hex/CSS tokens, cut-phase timing, bound facts, `scene_overcrowded`
+  (max 4 simultaneous text/pill-text/overlay layers on transparent/3D/splat scenes, max 5 on 2D)],
+  `±2`-frame framing parity, dialogue PCM audibility, ambience speech-leak/cue-timing
+  guards, burned caption pixels, and revision fingerprints; Layer B Gemini Helium
+  audiovisual review with side-by-side repair comparison and atomic per-round
+  audio/motion rollback). Follows
+  standard VEDL export rules (50 AI credits unmarked, plus 20 AI credits per
+  uncached `--motion` composition materialized for a paid export while cached
+  Motion renders reuse the deep-hashed cache at 0 extra credits; `--draft` free
+  watermarked; `--plan-only` stops after writing `.vedl`/captions/audio with 0
+  export fee; `--dry-run` probes inputs and quotes the export fee without
+  calling Gemini).
+  Pass `--vedl <existing.vedl>` with a new `--prompt` for fast follow-up revisions.
+- **Declarative Motion Studio scenes in VEDL (`motion`, from CLI v1.9.0):**
+  `motion "film.motion.json" [for DUR] [frame=fill|fit|blur] [audio=keep|mute] [gain=dB]`
+  (up to 16 per script; `for` 1.5–90 s) and `insert "overlay.motion.json" at TIME for DUR mode=overlay`
+  interleave 2D/3D/SparkJS Gaussian Splat Motion compositions directly on a VEDL
+  timeline. Pre-rendered and cached automatically by a deep SHA-256 over the
+  `.motion.json` and every referenced `.spz`/`.ply`/script/media/narration file
+  so in-place asset swaps immediately invalidate the cache. Paid renders,
+  `media edit export`, and `media edit export-fcpxml` charge 20 AI credits per
+  uncached Motion composition (on top of the 50-credit VEDL/XML fee for
+  `render`/`export-fcpxml`; cached Motion renders cost 0 extra credits;
+  `media edit render --dry-run` and `export-fcpxml --dry-run` report
+  `motion_compositions`, `motion_exports_needed`, and `estimated_motion_credits`
+  without rendering or charging). Plain `media edit check` and `inspect` validate
+  `.motion.json` references without running Chrome/Skia (`check --qa` renders
+  free drafts to build its contact sheet).
+- **Editorial clip framing, per-clip grade/gain & J/L-cut `audio` (from CLI v1.9.0):**
+  `clip "path" START END` accepts `focus_end=X,Y`, `zoom=1..3`, `zoom_end=1..3`
+  (also on `cut`), per-clip `grade="exposure=...,brightness=...,contrast=...,saturation=...,gamma=...,warmth=..."`,
+  `gain=-40..+18`, and J/L-cut `audio_lead=` / `audio_trail=` (`0..15` s).
+  `audio "path" at|atsrc TIME [for DUR] [from=TIME] [gain=dB] [fade_in=SEC] [fade_out=SEC] [role=dialogue|ambience]`
+  layers up to 32 overlapping tracks (`role=dialogue` joins the speech bus for
+  loudness staging and look-ahead music ducking; `role=ambience` mixes before
+  the true-peak limiter without triggering speech ducking).
+- **Timed sound effects (`sfx`, from CLI v1.9.0):**
+  `sfx "path" at|atsrc TIME [for DUR] [from=TIME] [gain=dB] [fade_in=SEC] [fade_out=SEC]`
+  places up to 32 timed SFX cues (`for` 0.05–60 s, `gain` −40..+12 dB,
+  `fade_in`/`fade_out` 0–5 s, default `0`). Excluded from voice loudness measurement and
+  music look-ahead ducking; mixed onto the program/music bus immediately before
+  the 4× oversampled true-peak limiter, which runs at −1.5 dBTP even without
+  `music` or `normalize`; remapped by `edit tighten`; exported to Web Video Editor
+  `"Sound Effects"` tracks and FCPXML `audioRole="effects"` (without the fades).
 - `music`/`normalize` reuse the `media mix` staging/duck math and its style
   presets: the bed dips before each sentence (from the transcript, else the
   speech it hears; `duck_mode=sidechain` for the old compressor), and
   `normalize` evens out recordings of different loudness first (`match=off`
   leaves them); the render result's `mix` says which duck ran and the gains.
+  From CLI v1.9.0, `5am media edit auto-lut shot.MOV -o shot-grade`
+  samples 11 frames offline with FFmpeg and writes a new directory. Use
+  tagged limited-range Rec.709 MOV/MP4, Apple Log ProRes (BT.2020), or
+  full-range Sony XAVC S-Log3/S-Gamut3 (10-bit 4:2:2 AVC with Sony
+  camera metadata indicating Rec.709 coding).
+  From CLI v1.9.0, the experimental Canon EOS C50 profile interprets
+  matching private labels in XF-AVC MXF and XF-HEVC MP4 as Canon Log 2 /
+  Cinema Gamut. Both require full-range 10-bit 4:2:2 and a Rec.709
+  matrix. Keep the original MP4 camera metadata track intact.
+  From CLI v1.9.0, for known REDWideGamutRGB / Log3G10 exports with
+  unspecified primaries and transfer, run
+  `5am media edit auto-lut shot.MOV --input-profile log3g10 -o shot-grade`.
+  This requires full-range 10-bit 4:2:0 or 4:2:2 HEVC MOV/MP4 with a
+  Rec.709 matrix. The generated `source` line retains `profile=log3g10`.
+  Do not use this setting for Nikon N-Log.
+  Missing or unsupported profiles otherwise stop generation. Run `media edit check`
+  and `media edit render --draft` on `shot-grade/grade.vedl`. Keep
+  `look-709.cube` beside the edit. Adjust `mix` for the creative layer.
+  VEDL converts confirmed Apple Log, supported Sony S-Log3, Canon Log 2 and explicit Log3G10 before grading.
+  The optional `base` and `combined` paths are for external editors working
+  directly with the matching Log signal. Never stack them with VEDL input conversion.
   `grade lut "look.cube" [mix=0.7]` applies a 3D LUT (a Rec.709 creative look;
   camera-log LUTs look wrong). Grading degrades with warnings on old ffmpeg.
 - `edit tighten` takes the quiet pauses and filler words (um, uh, erm...) out
@@ -1359,6 +1588,16 @@ error}`).
 5am motion podcast episodes --feed https://feeds.example.com/show.xml   # episode ids, 20 a page (free)
 5am motion podcast clip --episode <episode id>                      # or --feed <show id> --episode <episode id>
 5am motion podcast pause --feed <show>                              # resume --feed <show>; unsubscribe --feed <show> --yes removes it
+# grounded animated explanatory videos (< 10 min, from CLI v1.9.0): concept, codebase, files, photos, videos, splats (positional inputs), or --url
+5am motion explain --prompt "How CRISPR-Cas9 works" --duration 180 --style science --draft -o crispr.mp4
+5am motion explain ./src --prompt "Explain the architecture" --style code-walkthrough --script-only -o arch.mp4
+5am motion explain --from arch.explainer --draft -o arch.draft.mp4   # resume from edited script/workspace; --revise "..." for targeted updates; resuming into another occupied workspace requires --overwrite/--yes (early refusals leave existing destination files and report.json unchanged); --strict-qa stops before spending paid export credits when chapter/factual QA fails and keeps the charged render while exiting non-zero if post-render VEDL measure or dialogue QA fails; any outcome with review_required: true skips --album/--new-album upload (including non-strict runs); paid checkpoint reuse requires a recorded output digest (legacy checkpoints without one stop before rendering with the complete re-render credit cost including VEDL master when applicable; a fresh --work-dir preserves verification metadata, source chapter .motion.json files, and verified chapters while re-rendering legacy chapters; corrupt checkpoints stop paid exports even after --draft or --script-only previews); a paid export stops until the script passes its fact check (including missing, empty, or corrupt required facts.json or evidence.json; ask the user before --allow-unverified) and when the spoken film costs more export credits than quoted (tell the user the new price before running it again)
+5am motion explain --prompt "How GPS uses relativity" --duration 240 --dry-run   # free preflight + credit breakdown
+# procedural 3D Gaussian Splats (.spz v2 / .ply + .splat.json manifest, 0 credits, offline, from CLI v1.9.0)
+#   --highlight spans fitting [start..start+duration] resolve source-first when origin is omitted; in a --spec JSON, set "origin":"excerpt" or "origin":"source" explicitly
+5am motion splat generate --from-audio clip.mov --start 101.625 --duration 5 --highlight "0..1.25:J-cut audio lead:#FF6B35" -o voice.spz
+5am motion splat generate --from-csv metrics.csv --x date --y revenue --z margin --color region --style ribbon -o chart.spz
+5am motion splat generate --formula "x=cos(u)*(3+cos(v));y=sin(v);z=sin(u)*(3+cos(v))" --u 0..6.283 --v 0..6.283 -o torus.ply
 5am motion lint coffee-v2.motion.json
 5am motion lint coffee-v2.motion.json --strict      # from CLI v1.8.94: exit 3 on any unknown field, warning or fix
 5am motion lint coffee-v2.motion.json --qa          # from CLI v1.8.104: render a temp contact sheet and run automated visual QA (~0.08-0.17 credits / under 1 credit; 0 with BYOK key)
@@ -1379,6 +1618,8 @@ error}`).
 |---|---|---|
 | `generate`, `revise` | Gemini access (AI credits or the user's key): 1 call, plus at most one layout repair (from CLI v1.8.110, new films tidy mechanical defects in code first, saving the repair call when resolved; `revise` runs repair first) and one retry of a reply cut off at its length limit or not valid JSON; on credits each call holds its worst case first and settles at what it used (`5am credits history`) | `output` (the film file), `title`, `format`, `duration`, `scenes`, `photos`, `calls`, `repaired`, `fixes`, `issues`, `warnings` |
 | `narrate` | Gemini access: 1 speech call (made even when the take is refused) | `output` (the `.narration.json`), `audio` (the WAV), `duration`, `filmDuration`, `voice`, `mood`, `model` |
+| `explain` | From CLI v1.9.0: `--dry-run`, `--script-only`, and `--draft` spend **0 export credits** (Gemini research/planning/TTS/images use your key or AI credits; local studio music is free). Paid export: **20 credits** for single-film fast path (`<= 90s`, `--captions none`, no `--sfx subtle/balanced/rich`), or **N × 20** (checkpointed chapters) **+ 50** (VEDL master); `--from ... --dry-run` quotes the saved script | `output`, `title`, `style`, `audience`, `format`, `delivery_path`, `duration_s`, `work_dir`, `plan_path`, `facts_path`, `evidence_path`, `vedl_path`, `captions_path`, `music_path`, `script_only`, `draft`, `grounded`, `citations`, `verification`, `chapters`, `assets`, `sfx_cues`, `measure`, `review_required`, `review_reasons`, `next`, `warnings`, `motion_credits`, `vedl_credits`, `total_export_credits` |
+| `splat generate` | From CLI v1.9.0: **free & offline** (`0` AI credits; also in MCP `motion_splat_generate` and `--tools local`) | `output`, `manifest_path`, `format`, `kind`, `style`, `splat_count`, `bytes`, `content_hash`, `output_sha256`, `cached`, `bounds`, `recommended_camera`, `time_to_x`, `highlights`, `axes` |
 | `lint` | free, offline (`--qa`: one AI visual QA call, ~0.08–0.17 credits / under 1 credit, or 0 with a saved Gemini key) | `fixes`, `issues` (level `fix`/`note`; from CLI v1.8.107 apply stacked-text shifts together and recheck any unresolved stacks flagged by a note), `warnings`, `unknown` (fields the engine ignores, with the one meant), `frames`, `width`, `height`, `fonts` (from CLI v1.8.100: `{id, label, roles}` per face each role draws, Inter and JetBrains Mono included, `hand` only when used), `fontFiles`, `hash`, `timeline` (each scene's first beat, seconds and frames; from CLI v1.8.94); `--strict` exits 3 on any unknown, warning or fix |
 | `inspect` | free; without moments offline, with `--times`/`--frames` (up to 48) it needs the engine | `timeline` (`scenes[]`: `startBeat`, `endBeat`, `start`, `end`, `startFrame`, `endFrame`, `transition`; `beatSec`, `tempo`, `frames`); with moments `frames[]`, each with `scene`, `transition` and `layers[]`: `path`, `kind`, `label`, `visible` or `hidden` (`before-start`, `after-end`, `transparent`, `off-frame`, `empty`), `box`/`corners` in export pixels, and for text `font`, `fitScale` (below 1: shrunk), `overflow`, `lines` |
 | `stills` / `sheet` | free (watermarked); up to 48 frames per call | `files` / `output`, `frames`; with `--boxes` also `inspect` (the layers, one entry per frame; `--compact`: the visible ones' path, label and box) and the boxes drawn |
@@ -1452,9 +1693,22 @@ Agent rules:
   - **Native 3D / WebGL (`webgl`, aliases `three`/`threejs`/`canvas`; renders from CLI v1.8.103, as v1.8.102's runtime lacked the file it loads) — Chrome only (does not run on Skia):** declarative Three.js `scene` (`box`, `sphere`, `cylinder`, `plane`, `instancedBoxes` up to 4,096, `gltf`) or CLI-local JS hook (`script: "file:scene.mjs"` with `setup`/`init` + `draw`, `THREE`, `project()`, `anchors`, isolated in a sandboxed iframe). Automatically switches to headless Chrome WebGL2 (SwiftShader fallback on CPU boxes, including when `FIVEAM_MOTION_ENGINE=skia` is set in workflows); explicit `--engine skia` refuses it.
   - **Pure-2D shaded 3D in `mesh` — runs on both Skia and Chrome:** `render: "shaded" | "solid"`, `boxes` (512), `voxels` (1024), and `model` (`file:*.obj`, `file:*.glb`, or inline vertices/faces).
   - **2D anchors & placement units:** `units: "frame" | "screen" | "px"` (doc or layer), live anchors from `webgl`/`mesh`, inline `anchors` or `anchorsSrc: "file:anchors.json"`, and `follow: { anchor, dx, dy }`.
-  - **Retro FX & audio:** `grain: false | 0..0.15`, `motionBlur: false`, `pixelated: true` on `image`/`video`, doc/scene `effects` (`pixelate`, `posterize`, `palette`, `bayer4`/`bayer8`, `crt`); `sound.style: "chiptune"`, `house` immediate frame-0 downbeat, `sound.sfx: true` with `style: "none"`, and custom `sound.src: "file:bed.wav"` (LUFS-normalized + SFX + ducking).
+  - **Retro FX & audio:** `grain: false | true | 0..1` (default `0.28` on exports), `motionBlur: false`, `pixelated: true` on `image`/`video`, doc/scene `effects` (`pixelate`, `posterize`, `palette`, `bayer4`/`bayer8`, `crt`); `sound.style: "chiptune"`, `house` immediate frame-0 downbeat, `sound.sfx: true` with `style: "none"`, and custom `sound.src: "file:bed.wav"` (LUFS-normalized + SFX + ducking).
   - **Charts, dials, shapes, layout & caps:** `shape: "rect"` (`width`, `height`, `radius`, `fills: ["none"]`), `graph` `style: "blocks"`, 32-char `labels`, per-value `format` array + `#` optional decimals, `dial.readoutScale`, `dial` always-accent partial arc, `counter` `box`/`maxWidth`/`group`, `text.maxWidth` `0.1..1.5`, `press-start-2p` true cap height, `watermarkCorner`, caps raised to **64 layers/scene**, **24 overlays**, **12 clips**, and **2 s** minimum duration for lint/stills/sheet/preview/`--draft` (paid exports stay 6 s).
   - **Lint, clips & credits:** `lint --strict` catches bar-chart label collisions, missing `file:` asset paths, mid-scene text swaps, dial-ring overlaps, and watermark collisions; fractional-bar hand-authored films preserve exact scene beats; `file:` clips auto-probe missing `width`/`height`/`duration` via `ffprobe`; `5am credits` / `5am keys list` keep whole-number `*_credits` fields and add `*_credits_exact` / `summary_exact` when fractional; `motion render --dry-run` prints the full bucket breakdown (`totalCredits`, `allowanceCredits`, `purchasedCredits`, `lifetimeCredits`, `maxSingleChargeCredits`, `canAfford`).
+- **From CLI v1.9.0 (Studio Cinema Aesthetics):**
+  - **2D Cinema Primitives & Materials:** cubic-Bezier `connector` layer (socket ports, draw-on, traveling data pulses), `scene.atmosphere` (`aurora`, `perspective-grid`, `contours`, `paper`), `effects.bloom` (2D quarter-res bright-pass bloom) & `effects.grade`, `hudStyle: "editorial"` (4-corner registration brackets + chapter index), physics spring eases (`springSnappy`, `springSmooth`, `springBouncy`, `springGentle`, also on `camera.focus[].ease`), `shadow`, optical `blur`, `blendMode`, `fillGradient`, frosted-glass `backdropBlur` on `shape` & `text.box` (+ `borderColor`/`borderWidth`), `mask-up`/`mask-down` reveals, `highlight.style: "pill"`, palette-aware `text.syntax` code highlighting, calligraphic `note` write-on, and true solid `mesh` primitives (`sphere`/`torus`/`cone`/`cylinder`).
+  - **Three.js / WebGL2 Studio Cinema Rig & 3D Gaussian Splatting (`@sparkjsdev/spark`):** declarative `webgl.scene` gains `environment: "studio"`, `bloom`, `shadows`, `toneMapping: "none"|"aces"`, `toneMappingExposure`, `torus`/`cone`/`icosahedron`/`tube`/Gaussian `particles`, PBR `transmission`/`clearcoat`/`emissive`/`doubleSide`, `.glb`/`.gltf`/`.obj` models, plus full 3D Gaussian Splatting (`kind: "splat"`, `.spz`/`.ply`/`.splat`/`.ksplat`/`.sog`/`.rad`, GPU Dyno `splatEffect` reveals `fade`/`magic`/`spread`/`unroll`/`twister`/`rain`/`dissolve`, `splatProgress`, `recolor`, `maxSh`, `splatSortPrecision`, `splatBlurAmount`, and animatable DoF `splatFocalDistance`/`splatApertureAngle` via lazy-loaded `motion/spark-stage.js` with deterministic per-subframe sorting). Custom `.mjs` scripts receive `info.addons` (`EffectComposer`, `RenderPass`, `UnrealBloomPass`, `OutputPass`, `RoomEnvironment`, `Line2`, `LineGeometry`, `LineMaterial`, `RoundedBoxGeometry`, `GLTFLoader`, `OBJLoader`), `assets` (3D models and splat captures only, seen by their own layer's script), `info.studio` helpers (`applyEnvironment`, `setToneMapping`, `createBloomComposer`, `fresnelMaterial`, `glassMaterial`, `wireframeRevealMaterial`, GLSL Gaussian `particleField`, `glowLine`, `easeCamera`, `createSparkRenderer`, `updateSpark`, `loadSplat`, `splatRevealModifier`, `proceduralSplat`, `loadSpark`), `info.spark`, and `info.loadAssetBytes` (preloading `webgl.assets: ["file:capture.spz"]`), with ANGLE Metal GPU acceleration on macOS (override via `FIVEAM_WEBGL_SWIFTSHADER=1`) and live WebGL preview in `5am motion preview` and Web Studio.
+  - From CLI v1.9.0, `5am motion explain` checks the selected renderer before model work for a render. Run `5am motion doctor` to troubleshoot. For a custom checkout, set `MOTION_SKIA_CANVAS` to the absolute path of the `package.json` where you installed `@napi-rs/canvas`.
+  - From CLI v1.9.0, `5am motion explain --max-repair-rounds 1` allows one model repair per chapter after the initial generation. Visual and semantic checks share that limit. Set it to `0` to disable repairs. For quiet dialogue, a boost requires matching source audio and applies only where the approved beat and the visible video layer overlap.
+  - From CLI v1.9.0, a required 3D stage needs a renderable payload (`scene` or
+    `script`, not an empty stub, bare top-level `splat`, or dropped overlay `group`)
+    and a visibly active interval (positive clamped `scale`, eased `opacity > 0.002`)
+    matching the Motion Studio engine. Check animated opacity and scale when diagnosing
+    `missing_required_3d_stage`. Custom script injection replaces nested declarative
+    stages inside groups, PR H resumes preserve persisted Visual QA reports, and with
+    `--webgl off`, cached chapters containing WebGL layers regenerate even if hidden.
+  - **`motion explain` Upgrades:** fail-closed `.gitignore` directory scanning (skipping affected subtrees with a warning when an applicable `.gitignore` is unreadable or exceeds 1 MiB) and strict companion splat manifest verification (requiring both matching byte count and `output_sha256`, falling back from `.splat.json` to `.manifest.json`), role-bound and media-scoped `BoundFact` numeric (preserving explicit `0` values, unit-/sign-/media-scoped grounding across seconds/ms/`min`/`mins`/`minutes`/hours on on-screen copy and data tables so duration phrases never authorize unrelated bare metrics, stable ID remapping across evidence merges) + bilingual (English/Persian) directional causality verification, pre-render narration duration budgeting on fresh/`--revise` runs (non-protected narrator beats only, preserving word budgets, language, unit/role-verified bound facts, and fresh source audits), forced-aligned narrator captions (`--align-words stt|proportional`, approved script wording with STT word timestamps, 15% WER + unit/role-aware bound-fact checks catching ms/`min`/`mins`/hr/non-duration shifts) + preserved-dialogue (`clip_audio_mode: "keep"` only) guarded sidecar (`.captions.en.json`, `.captions.json`, `.transcript.json`, honoring current `.gitignore` with `explicit_input` provenance, fail-closed non-regular-file guards on sidecars/`.gitignore`/companion manifests, and preserving uncropped authored text) / `caption_override` subtitle projection with media-scoped final caption fact verification, deterministic MotionDoc semantic linting (style-token hygiene, empty-scene title cards, renderer-accurate normalized beat-clock/transition/keyframe/oscillator cut-phase sync, scene-ID & beat-window media-scoped bound-fact parity, and `scene_overcrowded` simultaneous visible text-layer caps of 4 on requested/rendered 3D chapters including nested groups/overlays or 5 on 2D chapters with minimalist headline/open-space brief guidance, active 3D stage preservation across repair and all resume paths (`missing_required_3d_stage`), and recursive `--webgl off` stripping across groups/overlays/aliases), deterministic pixel-telemetry smoke assertions on 3D WebGL scripts (coverage, bloom clipping, temporal motion delta), art-direction visual QA (`visual_hierarchy`, `depth_and_lighting`, `scene_variety`, `anti_slop`), and automatic domain bridges for `.spz`/`.ply`/`.splat`/`.ksplat`/`.sog`/`.rad` 3D Gaussian Splats (with header inspection), `.glb`/`.gltf`/`.obj` 3D models, `.csv`/`.tsv` tables, and audio energy envelopes.
 - **Overwriting:** `generate`, `revise -o`, `stills`, `sheet` and `render`
   refuse an existing file unless `--overwrite` (`revise --in-place` replaces
   its film by design).
