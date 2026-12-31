@@ -1093,7 +1093,7 @@ Key facts for agents:
   `model_summary`, `timeline_summary`, `contract_path`, and `contract_report`. Uses
   `gemini-helium` (default) with native `auto`
   video processing (`--video-mode auto|agentic|static`), reuses Clip Maker's
-  cached word-timed STT (`~/.5am/transcripts/`), and uses `gemini-decision-2`
+  cached word-timed STT (`~/.5am/transcripts/`), and uses AI
   for intent classification, large-folder contact-sheet triage (`--max-deep-videos 8`),
   moment reranking, native-audio SFX QA with immediate local fallback,
   and a Visual QA self-repair pass (`--max-repair-rounds 1`, keeping the highest-scoring

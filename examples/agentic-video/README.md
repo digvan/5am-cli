@@ -1,7 +1,7 @@
 <!-- Purpose: Runnable agentic video and sound editing examples for `5am media edit agent` demonstrating multi-camera reference exposure matching, subject highlight protection, EditorialContract JSON invariants, J-cuts, 3-tier sound design, and Stage 7 Semantic QA. -->
 # Agentic Video & Sound Editing (`5am media edit agent`)
 
-From CLI **v1.9.0**, `5am media edit agent` turns a folder of raw clips and photos into a finished, editable `.vedl` cut from a plain-English `--prompt`, optional target `--duration`, and optional `--sounds-prompt`. Under the hood it runs a 7-stage pipeline: concurrent probing, `gemini-decision-2` triage, Clip Maker's shared word-timed transcript cache, **Gemini Helium** (`auto` video understanding), deterministic cinematography & exposure guardrails, optional Motion Studio / 3D Gaussian Splat synthesis, 3-tier sound design (source footage → local DSP → Lyria), and Stage 6/7 visual + post-render multimodal Semantic QA.
+From CLI **v1.9.0**, `5am media edit agent` turns a folder of raw clips and photos into a finished, editable `.vedl` cut from a plain-English `--prompt`, optional target `--duration`, and optional `--sounds-prompt`. Under the hood it runs a 7-stage pipeline: concurrent probing, AI triage, Clip Maker's shared word-timed transcript cache, **Gemini Helium** (`auto` video understanding), deterministic cinematography & exposure guardrails, optional Motion Studio / 3D Gaussian Splat synthesis, 3-tier sound design (source footage → local DSP → Lyria), and Stage 6/7 visual + post-render multimodal Semantic QA.
 
 This folder ships real, self-contained Apache 2.0 multi-camera footage, validated `--contract` JSON files, runnable before/after `.vedl` timelines, and real contact sheets rendered with **CLI v1.9.0**.
 
