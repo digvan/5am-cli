@@ -1091,7 +1091,7 @@ Key facts for agents:
   `plan.json`, `report.json`, generated SFX/music, QA sheets, `semantic-qa.json`),
   returning JSON report fields including deterministic `summary`, separate
   `model_summary`, `timeline_summary`, `contract_path`, and `contract_report`. Uses
-  `gemini-helium` (default) with native `auto`
+  AI with native `auto`
   video processing (`--video-mode auto|agentic|static`), reuses Clip Maker's
   cached word-timed STT (`~/.5am/transcripts/`), and uses AI
   for intent classification, large-folder contact-sheet triage (`--max-deep-videos 8`),
@@ -1199,7 +1199,7 @@ Key facts for agents:
   `motion_doc_semantics` [raw hex/CSS tokens, cut-phase timing, bound facts, `scene_overcrowded`
   (max 4 simultaneous text/pill-text/overlay layers on transparent/3D/splat scenes, max 5 on 2D)],
   `±2`-frame framing parity, dialogue PCM audibility, ambience speech-leak/cue-timing
-  guards, burned caption pixels, and revision fingerprints; Layer B Gemini Helium
+  guards, burned caption pixels, and revision fingerprints; Layer B AI
   audiovisual review with side-by-side repair comparison and atomic per-round
   audio/motion rollback). Follows
   standard VEDL export rules (50 AI credits unmarked, plus 20 AI credits per
