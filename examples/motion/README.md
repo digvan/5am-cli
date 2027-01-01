@@ -229,13 +229,17 @@ The contact sheets are free. Animated previews come from unmarked exported MP4s 
 credits per film):
 
 ```sh
+# Use img2webp with -kmin 1 -kmax 1 (independent keyframes) to avoid lossy
+# inter-frame delta ghosting on dark backgrounds and smooth transitions.
 for f in five-am-reel terminal-launch data-story concert-promo \
          lottie-presets webgl-studio-orb webgl-neon-pillars \
          splat-waveform splat-spark-script; do
   5am motion sheet "$f.motion.json" -o "sheets/$f.png" --count 12 --overwrite
   5am motion render "$f.motion.json" -o "/tmp/$f.mp4" --fps 30 --overwrite
-  ffmpeg -y -i "/tmp/$f.mp4" -an -c:v libwebp_anim -q:v 70 -compression_level 6 -loop 0 \
-    -vf "fps=15,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" "previews/$f.webp"
+  rm -rf "/tmp/$f-frames" && mkdir -p "/tmp/$f-frames"
+  ffmpeg -y -i "/tmp/$f.mp4" -an \
+    -vf "fps=12,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" "/tmp/$f-frames/f%04d.png"
+  img2webp -loop 0 -d 83 -kmin 1 -kmax 1 -lossy -q 82 -m 4 /tmp/"$f"-frames/f*.png -o "previews/$f.webp"
 done
 ```
 

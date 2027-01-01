@@ -93,4 +93,7 @@ venv/
 !examples/auto-lut/log3g10-shot.mov
 !examples/auto-lut/sheets/*.jpg
 !examples/auto-lut/previews/*.webp
+!examples/music-and-reels/footage/*.mp4
+!examples/music-and-reels/footage/*.jpg
 !examples/music-and-reels/sheets/*.jpg
+!examples/music-and-reels/previews/*.webp

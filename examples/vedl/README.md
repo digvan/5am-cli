@@ -173,12 +173,16 @@ Contact sheets and `--draft` renders are free. Unmarked MP4 exports cost 50 AI c
 per VEDL edit (plus 20 AI credits per uncached `.motion.json` composition in Example 05):
 
 ```sh
+# Use img2webp with -kmin 1 -kmax 1 (independent keyframes) so smooth fades and
+# dark-to-dark crossfades never accumulate lossy delta-frame ghosting.
 for f in 01-cuts-zoom-transitions-text 03-music-sfx-sound-design \
          04-grade-lut-hsl-color 05-motion-splat-overlay-master; do
   5am media edit sheet "$f.vedl" -o "sheets/$f.jpg" --overwrite
   5am media edit render "$f.vedl" -o "/tmp/$f.mp4"
-  ffmpeg -y -i "/tmp/$f.mp4" -an -c:v libwebp_anim -q:v 70 -compression_level 6 -loop 0 \
-    -vf "fps=15,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" "previews/$f.webp"
+  rm -rf "/tmp/$f-frames" && mkdir -p "/tmp/$f-frames"
+  ffmpeg -y -i "/tmp/$f.mp4" -an \
+    -vf "fps=12,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" "/tmp/$f-frames/f%04d.png"
+  img2webp -loop 0 -d 83 -kmin 1 -kmax 1 -lossy -q 82 -m 4 /tmp/"$f"-frames/f*.png -o "previews/$f.webp"
 done
 
 # Example 02 with stacked bilingual captions:
@@ -188,8 +192,10 @@ done
 5am media edit render 02-jcut-lcut-voice-captions.vedl \
   --transcript 02-jcut-lcut-voice-captions.bilingual.json --transcript-timeline output \
   -o /tmp/02-jcut-lcut-voice-captions.mp4
-ffmpeg -y -i /tmp/02-jcut-lcut-voice-captions.mp4 -an -c:v libwebp_anim -q:v 70 -compression_level 6 -loop 0 \
-  -vf "fps=15,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" previews/02-jcut-lcut-voice-captions.webp
+rm -rf /tmp/02-frames && mkdir -p /tmp/02-frames
+ffmpeg -y -i /tmp/02-jcut-lcut-voice-captions.mp4 -an \
+  -vf "fps=12,scale='if(gt(iw,ih),-2,360)':'if(gt(iw,ih),360,-2)':flags=lanczos" /tmp/02-frames/f%04d.png
+img2webp -loop 0 -d 83 -kmin 1 -kmax 1 -lossy -q 80 -m 4 /tmp/02-frames/f*.png -o previews/02-jcut-lcut-voice-captions.webp
 ```
 
 ## License
