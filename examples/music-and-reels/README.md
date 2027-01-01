@@ -49,32 +49,36 @@ Stage a music bed under spoken dialogue using look-ahead VAD ducking (`--duck-mo
 
 ## 3. Offline Local Reels (`5am media reel --local`)
 
-Assemble clips and photos into a vertical 9:16 draft reel with automatic blurred backdrop (`--fit blur`), title, timed captions, and a saved portable `.vedl` script:
+Assemble real clips and photos ([`footage/`](footage/): three coffee roastery videos + three editorial stills) into a vertical 9:16 draft reel with automatic crossfades, opening title, timed captions, music bed, and a saved portable `.vedl` script:
 
 - **Saved script:** [`studio-reel.vedl`](studio-reel.vedl) (generated directly by **CLI v1.9.0** `5am media reel --local --save-vedl`)
-- **Contact sheet:** rendered directly from `studio-reel.vedl`
+- **Preview & contact sheet:** rendered directly from `studio-reel.vedl`
+
+![Offline local reel animated preview](previews/studio-reel.webp)
 
 ![Offline local reel contact sheet](sheets/studio-reel.jpg)
 
 Run it from `examples/music-and-reels/`:
 
 ```sh
-# Build a fresh 9s 9:16 offline reel directly from local clips + photos
+# Build a fresh 12s 9:16 offline reel directly from the included footage/ clips + photos
 5am media reel --local \
-  ../agentic-video/footage/cam-a-reference.mp4 \
-  ../agentic-video/footage/cam-b-underexposed.mp4 \
-  ../agentic-video/footage/broll-studio.jpg \
-  --duration 9 --aspect 9:16 \
-  --title "Studio Session" \
+  footage/01-latte-pour.mp4 \
+  footage/02-roaster-drum.mp4 \
+  footage/03-pourover-brew.mp4 \
+  footage/04-storefront.jpg \
+  footage/05-window-table.jpg \
+  --duration 12 --aspect 9:16 \
+  --title "Otterbloom Coffee" \
+  --caption "Small-batch roasted every morning" \
   --caption "Offline local reel — zero credits" \
-  --caption "Generated with 5am media reel --local" \
   --captions-style bold \
   --music ../vedl/media/bed.mp3 \
   --save-vedl /tmp/studio-reel.vedl \
   -o /tmp/studio-reel.mp4
 
-# Preview the plan without rendering
-5am media reel --local --folder ../agentic-video/footage --duration 12 --dry-run -o /tmp/preview.mp4
+# Preview the plan for an entire folder without rendering
+5am media reel --local --folder ./footage --duration 12 --dry-run -o /tmp/preview.mp4
 
 # Check or re-render the committed studio-reel.vedl directly
 5am media edit check studio-reel.vedl

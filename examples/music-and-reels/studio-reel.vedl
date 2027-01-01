@@ -1,11 +1,13 @@
-clip "../agentic-video/footage/cam-a-reference.mp4" 1.367 4.633 frame=blur
-clip "../agentic-video/footage/cam-b-underexposed.mp4" 1.367 4.633 frame=blur
-still "../agentic-video/footage/broll-studio.jpg" for 3.266 frame=blur
+clip "footage/01-latte-pour.mp4" 0.64 3.36 frame=fill
+clip "footage/02-roaster-drum.mp4" 0.64 3.36 frame=fill
+clip "footage/03-pourover-brew.mp4" 0.64 3.36 frame=fill
+still "footage/04-storefront.jpg" for 2.72 motion=zoom frame=fill
+still "footage/05-window-table.jpg" for 2.72 motion=zoom frame=fill
 transition xfade 0.4
-text "Studio Session" at 0.3 for 3.5 pos=top size=64 color=white
+text "Otterbloom Coffee" at 0.3 for 3.5 pos=top size=64 color=white
 captions style=bold pos=bottom size=44
-caption "Offline local reel — zero credits" at 0.4 for 3.5
-caption "Generated with 5am media reel --local" at 4.499 for 3.5
+caption "Small-batch roasted every morning" at 0.4 for 2.8
+caption "Offline local reel — zero credits" at 6 for 3.5
 music "../vedl/media/bed.mp3" style=promo
 normalize target=-14 peak=-1.5
 fade in 0.3

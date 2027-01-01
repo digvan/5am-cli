@@ -14,13 +14,21 @@ In a multi-camera shoot, cameras frequently differ by a full stop or more. From 
 - **Deliberate lighting differences:** Ask the editor to keep intentional lighting changes (`exposure_reference: "preserve"`), and cross-shot matching steps aside.
 - **Subject highlight protection & neutral chroma:** Guardrails measure both frame P90 and foreground subject P95 (`SubjectP95Luma`), share limited-range headroom across `exposure`, `brightness`, `contrast`, `gamma`, and `warmth`, stop gamma or positive brightness from canceling a pull-down on bright subjects, keep neutral grays centered via FFmpeg `hue=s=`, and preserve Stage 6/7 visual-repair exposure patches on non-reference shots.
 
-### Before vs. after (real `5am v1.9.0` render)
+### Before vs. after (real photographic footage rendered with `5am v1.9.0`)
 
-[`footage/cam-a-reference.mp4`](footage/cam-a-reference.mp4) (0.0 EV) cuts to [`footage/cam-b-underexposed.mp4`](footage/cam-b-underexposed.mp4) (−1.0 EV) and returns to Cam A. Reference exposure matching leaves Cam A untouched and lifts Cam B (`exposure=0.96,saturation=1.06`) with neutral gray patches centered:
+[`footage/cam-a-reference.mp4`](footage/cam-a-reference.mp4) (steaming coffee roaster, 0.0 EV) cuts to [`footage/cam-b-underexposed.mp4`](footage/cam-b-underexposed.mp4) (pour-over camera, −0.95 EV) and returns to Cam A. Reference exposure matching leaves Cam A untouched and lifts Cam B (`exposure=0.96,saturation=1.06`) while keeping white ceramic highlights and neutral kraft packaging intact:
 
 ![Exposure match comparison: Cam A reference vs Cam B before and after](sheets/exposure-match-comparison.jpg)
 
 ![Matched return-cut animated preview](previews/return-cut-matched.webp)
+
+### Real talking-head subject exposure matching & highlight protection
+
+On live talking-head footage, subject highlight guardrails measure foreground skin P95 (`SubjectP95Luma`) alongside frame P90 so lifting an underexposed shot or shadows never clips bright highlights or shifts neutral tones:
+
+![Real subject reference exposure match](sheets/real-subject-exposure-match.jpg)
+
+![Real highlight-protected grade comparison](sheets/real-highlight-guardrail.jpg)
 
 | Artifact | What it shows |
 | --- | --- |

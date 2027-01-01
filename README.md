@@ -206,9 +206,11 @@ cd ../auto-lut
 5am media edit auto-lut log3g10-shot.mov --input-profile log3g10 -o /tmp/log3g10-grade
 ```
 
-![Exposure match comparison: Cam A reference vs Cam B before and after](examples/agentic-video/sheets/exposure-match-comparison.jpg)
+![Sony S-Log3 auto-lut before and after](examples/auto-lut/previews/sony-slog3-floral-comparison.webp)
 
-![Before and after: Raw Log3G10 vs profile=log3g10 + auto-lut](examples/auto-lut/sheets/log3g10-before-after.jpg)
+![REDWideGamutRGB Log3G10 auto-lut before and after](examples/auto-lut/previews/log3g10-c304-comparison.webp)
+
+![Exposure match comparison: Cam A reference vs Cam B before and after](examples/agentic-video/sheets/exposure-match-comparison.jpg)
 
 Explore the full runnable suites in [`examples/agentic-video/`](examples/agentic-video/README.md), [`examples/auto-lut/`](examples/auto-lut/README.md), [`examples/vedl/`](examples/vedl/README.md), and [`examples/music-and-reels/`](examples/music-and-reels/README.md).
 
